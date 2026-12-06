@@ -1,0 +1,116 @@
+{
+  "items": [
+    {
+      "id": "item_demolition_notice",
+      "name": "拆迁公告抄件",
+      "category": "quest",
+      "description": "老吴贴在公告栏的通知抄件，上面写着家属院即将拆迁。",
+      "icon_path": "res://assets/placeholders/items/item_demolition_notice.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_cassette_flyer",
+      "name": "二手店磁带宣传单",
+      "category": "quest",
+      "description": "心仪已久的磁带播放器售价 25.00 元，需在第 10 天结束前买下。",
+      "icon_path": "res://assets/placeholders/items/item_cassette_flyer.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_milk_cup",
+      "name": "睡前温牛奶",
+      "category": "quest",
+      "description": "父母每晚睡前递来的牛奶，喝完总是格外犯困。",
+      "icon_path": "res://assets/placeholders/items/item_milk_cup.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_candy",
+      "name": "水果硬糖",
+      "category": "gift",
+      "description": "小卖部里最受欢迎的玻璃纸硬糖，送给小伙伴能提升好感。",
+      "icon_path": "res://assets/placeholders/items/item_candy.png",
+      "affection_bonus": 10
+    },
+    {
+      "id": "item_flower_bookmark",
+      "name": "干花书签",
+      "category": "gift",
+      "description": "夹在旧书里的干花书签，女孩子们都很喜欢。",
+      "icon_path": "res://assets/placeholders/items/item_flower_bookmark.png",
+      "affection_bonus": 15
+    },
+    {
+      "id": "item_cassette_player",
+      "name": "磁带播放器",
+      "category": "quest",
+      "description": "二手店的磁带播放器，售价 25.00 元。",
+      "icon_path": "res://assets/placeholders/items/item_cassette_player.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_comic_book",
+      "name": "连环画",
+      "category": "gift",
+      "description": "赠送小伙伴的连环画。",
+      "icon_path": "res://assets/placeholders/items/item_comic_book.png",
+      "affection_bonus": 10
+    },
+    {
+      "id": "item_fresh_flower",
+      "name": "鲜花",
+      "category": "gift",
+      "description": "花店里的鲜花，可作为礼物。",
+      "icon_path": "res://assets/placeholders/items/item_fresh_flower.png",
+      "affection_bonus": 15
+    },
+    {
+      "id": "item_garden_trowel",
+      "name": "园艺铲",
+      "category": "quest",
+      "description": "调查花坛时涉及的园艺铲。",
+      "icon_path": "res://assets/placeholders/items/item_garden_trowel.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_gold_earring",
+      "name": "伯劳鸟金耳环",
+      "category": "quest",
+      "description": "与花坛调查相关的伯劳鸟金耳环。",
+      "icon_path": "res://assets/placeholders/items/item_gold_earring.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_hairpin_half",
+      "name": "半截女式发卡",
+      "category": "quest",
+      "description": "从花坛土里翻出的半截旧女式发卡。",
+      "icon_path": "res://assets/placeholders/items/item_hairpin_half.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_monitor_tape",
+      "name": "监控录像带",
+      "category": "quest",
+      "description": "小卖部监控回放使用的录像带。",
+      "icon_path": "res://assets/placeholders/items/item_monitor_tape.png",
+      "affection_bonus": 0
+    },
+    {
+      "id": "item_toolbox_oil",
+      "name": "润滑油",
+      "category": "gift",
+      "description": "可赠送的工具箱润滑油。",
+      "icon_path": "res://assets/placeholders/items/item_toolbox_oil.png",
+      "affection_bonus": 10
+    },
+    {
+      "id": "item_withered_flower",
+      "name": "枯萎鲜花",
+      "category": "quest",
+      "description": "花坛调查中涉及的枯萎鲜花。",
+      "icon_path": "res://assets/placeholders/items/item_withered_flower.png",
+      "affection_bonus": 0
+    }
+  ]
+}

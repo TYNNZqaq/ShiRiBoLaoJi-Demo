@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "status": "placeholder",
+  "system_hooks": {
+    "day_5": {
+      "doudou_sick": true,
+      "night_xuya_steal_flower_1": true
+    },
+    "day_7": {
+      "weather": "rain",
+      "monitor_broken": true,
+      "free_slots": 3
+    },
+    "day_8": {
+      "zhang_discharge_if_visited_3_days": true,
+      "night_earring_found": true
+    },
+    "day_9": {
+      "xuya_grounded": true,
+      "lin_missing_evening": true
+    },
+    "day_10": {
+      "tram_unsealed": true,
+      "gu_home_requires_prior_help": true,
+      "settlement_slot": 7
+    }
+  },
+  "events": []
+}

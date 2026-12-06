@@ -1,0 +1,63 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldSceneBase.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/scenes/building_b_day.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/scenes/building_b_night.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlayerZhiyong.tscn" id="4"]
+
+[node name="StreetResidentialB" type="Node2D"]
+script = ExtResource("1")
+scene_id = "S6"
+world_kind = "StreetResidentialB"
+
+[node name="BackgroundDay" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+centered = false
+
+[node name="BackgroundNight" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("3")
+centered = false
+
+[node name="RainOverlay" type="ColorRect" parent="."]
+visible = false
+offset_right = 3024.0
+offset_bottom = 1296.0
+color = Color(0.12, 0.2, 0.3, 0.28)
+mouse_filter = 2
+
+[node name="SealOverlay" type="Node2D" parent="."]
+visible = false
+
+[node name="SealLabel" type="Label" parent="SealOverlay"]
+offset_left = 1750.0
+offset_top = 650.0
+offset_right = 2750.0
+offset_bottom = 720.0
+theme_override_colors/font_color = Color(1, 0.83, 0.22, 1)
+theme_override_font_sizes/font_size = 44
+text = "施工 / 安全封条"
+
+[node name="WalkableBounds" type="ReferenceRect" parent="."]
+offset_left = 100.0
+offset_top = 1040.0
+offset_right = 2924.0
+offset_bottom = 1220.0
+editor_only = true
+mouse_filter = 2
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="NpcAnchors" type="Node2D" parent="."]
+
+[node name="PlayerZhiyong" parent="." instance=ExtResource("4")]
+
+[node name="SceneCamera" type="Camera2D" parent="."]
+position = Vector2(1512, 648)
+zoom = Vector2(0.833333, 0.833333)
+limit_left = 0
+limit_top = 0
+limit_right = 3024
+limit_bottom = 1296
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

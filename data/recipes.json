@@ -1,0 +1,24 @@
+{
+  "recipes": [
+    {
+      "id": "RECIPE_01",
+      "inputs": [
+        "CLUE_A3",
+        "CLUE_A4",
+        "CLUE_A9"
+      ],
+      "output_clue_id": "CLUE_DED_01",
+      "summary": "抗拒拆迁 + 花坛撞毁异常紧张 → 花坛藏有秘密"
+    },
+    {
+      "id": "RECIPE_02",
+      "inputs": [
+        "CLUE_A7",
+        "CLUE_C04",
+        "CLUE_C06"
+      ],
+      "output_clue_id": "CLUE_DED_02",
+      "summary": "唐姓大学生 + 98年南下传闻 + 花坛女式发卡 → 旧案遗物疑云"
+    }
+  ]
+}

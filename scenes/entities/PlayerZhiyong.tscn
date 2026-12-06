@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/PlayerZhiyong.gd" id="1"]
+[sub_resource type="CapsuleShape2D" id="Body"]
+radius = 32.0
+height = 80.0
+
+[node name="PlayerZhiyong" type="CharacterBody2D"]
+position = Vector2(900, 1160)
+script = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -32)
+shape = SubResource("Body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -172)
+scale = Vector2(0.78, 0.78)

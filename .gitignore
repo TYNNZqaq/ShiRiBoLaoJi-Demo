@@ -1,0 +1,20 @@
+# Godot 4 引擎缓存与导入临时文件
+.godot/
+
+# AI 方案、提示词与过程产出
+codex_plan/
+AGENTS.md
+
+# 原始美术源目录（不随工程源码提交）
+场景不大全/
+智勇Sprite_Sheet/
+美术/
+
+# 测试过程日志、临时存档与验收截图（保留 smoke_test.gd）
+tests/*.log
+tests/*.json
+tests/.runtime/
+tests/*.png
+tests/*.png.import
+tests/visual_smoke/
+tests/screenshots/

@@ -1,0 +1,139 @@
+{
+  "events": [
+    {
+      "id": "A_1",
+      "title": "通知拆迁",
+      "day": 1,
+      "slot": 3,
+      "trigger_mode": "hotspot",
+      "scene_id": "S0",
+      "speaker_id": "lao_wu",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A1"
+      ],
+      "dialogue_text": "无",
+      "reward_items": [
+        "item_demolition_notice"
+      ]
+    },
+    {
+      "id": "A_2",
+      "title": "玩耍 1",
+      "day": 1,
+      "slot": 5,
+      "trigger_mode": "forced",
+      "scene_id": "S0",
+      "speaker_id": "gulin",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A2_1",
+        "CLUE_A2_2"
+      ],
+      "dialogue_text": "无"
+    },
+    {
+      "id": "A_3",
+      "title": "争吵",
+      "day": 1,
+      "slot": 7,
+      "trigger_mode": "hotspot",
+      "scene_id": "S1",
+      "speaker_id": "zhengxiuxiu",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A3"
+      ],
+      "dialogue_text": "无"
+    },
+    {
+      "id": "A_4",
+      "title": "讨论",
+      "day": 1,
+      "slot": 7,
+      "trigger_mode": "hotspot",
+      "scene_id": "S6",
+      "speaker_id": "wangxiufang",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A4"
+      ],
+      "dialogue_text": "无"
+    },
+    {
+      "id": "A_5",
+      "title": "玩耍 2",
+      "day": 1,
+      "slot": 7,
+      "trigger_mode": "play_talk",
+      "scene_id": "S0",
+      "speaker_id": "chen_xiaowen",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A5"
+      ],
+      "dialogue_text": "无"
+    },
+    {
+      "id": "A_6",
+      "title": "玩耍 4",
+      "day": 2,
+      "slot": 7,
+      "trigger_mode": "play_talk",
+      "scene_id": "S0",
+      "speaker_id": "chen_xiaowen",
+      "cost_slots": 0,
+      "reward_clues": [
+        "CLUE_A4"
+      ],
+      "dialogue_text": "无"
+    },
+    {
+      "id": "A_7",
+      "title": "玩耍 6",
+      "day": 3,
+      "slot": 7,
+      "trigger_mode": "play_talk",
+      "scene_id": "S0",
+      "speaker_id": "zhaojianguo",
+      "cost_slots": 0,
+      "reward_clues": [
+        "CLUE_A7"
+      ],
+      "dialogue_text": "无"
+    },
+    {
+      "id": "A_8",
+      "title": "进货盘点 2",
+      "day": 4,
+      "slot": 1,
+      "trigger_mode": "hotspot",
+      "scene_id": "S1",
+      "speaker_id": "heyigang",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A8"
+      ],
+      "dialogue_text": "无",
+      "slots": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "A_9",
+      "title": "午饭 4（撞坏花坛）",
+      "day": 4,
+      "slot": 4,
+      "trigger_mode": "forced",
+      "scene_id": "S2",
+      "speaker_id": "zhengxiuxiu",
+      "cost_slots": 1,
+      "reward_clues": [
+        "CLUE_A9"
+      ],
+      "dialogue_text": "无"
+    }
+  ]
+}

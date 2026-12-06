@@ -1,0 +1,229 @@
+{
+  "clues": [
+    {
+      "id": "CLUE_A1",
+      "title": "拆迁通知",
+      "description": "居委会老吴张贴了老厂家属院拆迁通知。",
+      "category": "main",
+      "blood_stage": 0,
+      "source_tag": "D1_3 公告栏",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A2_1",
+      "title": "万青表姐到来",
+      "description": "顾琳表姐万青从大学回来小住，每天去花店买花送顾琳。",
+      "category": "main",
+      "blood_stage": 0,
+      "source_tag": "D1_5 玩耍1",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A2_2",
+      "title": "雅琳鲜花矛盾",
+      "description": "顾琳把花分给其他小伙伴，却唯独没有分给许雅。",
+      "category": "main",
+      "blood_stage": 0,
+      "source_tag": "D1_5 玩耍1",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A3",
+      "title": "父母反对拆迁",
+      "description": "何一刚与郑秀秀因拆迁通知发生激烈争吵，强烈抗拒搬离。",
+      "category": "main",
+      "blood_stage": 1,
+      "source_tag": "D1_7 争吵",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A4",
+      "title": "多次抗拒拆迁",
+      "description": "邻居们议论何一刚夫妇过去也曾多次带头反对拆迁。",
+      "category": "main",
+      "blood_stage": 1,
+      "source_tag": "D1_7 讨论",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A5",
+      "title": "旧日告状积怨",
+      "description": "陈小雯透露顾琳曾在学校偷拿许雅东西，被许雅告老师后结怨。",
+      "category": "main",
+      "blood_stage": 0,
+      "source_tag": "D1_7 玩耍2",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A7",
+      "title": "唐姓大学生",
+      "description": "老一辈提起小区九年前曾住着一位非常优秀的唐姓女大学生。",
+      "category": "main",
+      "blood_stage": 1,
+      "source_tag": "D3_7 玩耍6",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A8",
+      "title": "小卖部窗外花坛",
+      "description": "盘点时发现父母总习惯性透过小卖部窗户盯着外面的花坛。",
+      "category": "main",
+      "blood_stage": 1,
+      "source_tag": "D4_1 盘点",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_A9",
+      "title": "花坛撞毁与异常紧张",
+      "description": "工人开车撞坏花坛一角，父母反应异常激烈，对花坛关注过度。",
+      "category": "main",
+      "blood_stage": 2,
+      "source_tag": "D4_4 午饭4",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C01",
+      "title": "开店八年的掩饰",
+      "description": "父母声称守着小卖部八年只是为了街坊便利与生计。",
+      "category": "fuzzy",
+      "blood_stage": 0,
+      "source_tag": "C-01",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C02",
+      "title": "蔡姨袖口与抱怨",
+      "description": "蔡阿姨袖口沾有暗色印子，且抱怨顾琳练琴太吵。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-02",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C03",
+      "title": "万青的视线",
+      "description": "买花路上万青曾多次驻足打量小区花坛。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-03",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C04",
+      "title": "半截女式发卡",
+      "description": "张师傅工具箱里收着一支从花坛土里翻出的半截旧女式发卡。",
+      "category": "fuzzy",
+      "blood_stage": 1,
+      "source_tag": "C-04",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C05",
+      "title": "琴声冲突",
+      "description": "顾琳练琴时蔡阿姨曾敲门抱怨。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-05",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C06",
+      "title": "九八年南下传闻",
+      "description": "街坊误传当年那位单身女职工辞职去南方做生意了。",
+      "category": "fuzzy",
+      "blood_stage": 1,
+      "source_tag": "C-06",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C07",
+      "title": "电车噪音与八年老店",
+      "description": "赵建国提起轻轨噪音大，但智勇父母八年前仍执意买下小卖部。",
+      "category": "fuzzy",
+      "blood_stage": 1,
+      "source_tag": "C-07",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C08",
+      "title": "矮个子黑影",
+      "description": "邻居误以为夜里翻花坛的矮个子黑影是外来偷贼。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-08",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C09",
+      "title": "泥靴与耳环传言",
+      "description": "商业街传言有流窜小偷，且有人看到蔡阿姨穿着泥靴。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-09",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C10",
+      "title": "踩花旧怨",
+      "description": "王秀芳吐槽小卖部夫妻对花坛护得跟命一样，连小孩踩一脚都要大吵。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-10",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C11",
+      "title": "花坛底下的宝贝",
+      "description": "大壮说大人不让靠近花坛是因为底下埋着宝贝，旁边小雅在发呆。",
+      "category": "fuzzy",
+      "blood_stage": 1,
+      "source_tag": "C-11",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C12",
+      "title": "小雅的怨气",
+      "description": "陈小雯说许雅好像想报复顾琳。",
+      "category": "smoke",
+      "blood_stage": 0,
+      "source_tag": "C-12",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C13",
+      "title": "流浪猫炸毛",
+      "description": "流浪猫最近夜里总对着花坛某一处土堆炸毛乱叫。",
+      "category": "fuzzy",
+      "blood_stage": 1,
+      "source_tag": "C-13",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_C14",
+      "title": "打听关店作息",
+      "description": "许雅一边羡慕玫瑰一边偷偷打听小卖部晚上几点关门。",
+      "category": "fuzzy",
+      "blood_stage": 0,
+      "source_tag": "C-14",
+      "polaroid_icon": "clue_default"
+    },
+    {
+      "id": "CLUE_DED_01",
+      "title": "推理：反常护坛与拒迁",
+      "description": "父母不仅多次抗拒拆迁，还在花坛被撞后极度恐慌——花坛下一定藏着不可告人的秘密。",
+      "category": "deduced",
+      "blood_stage": 2,
+      "source_tag": "推理合成 01",
+      "polaroid_icon": "clue_deduced"
+    },
+    {
+      "id": "CLUE_DED_02",
+      "title": "推理：旧案女式遗物",
+      "description": "九年前唐姓女大学生“南下”后音讯全无，而花坛土里竟翻出女式发卡。",
+      "category": "deduced",
+      "blood_stage": 2,
+      "source_tag": "推理合成 02",
+      "polaroid_icon": "clue_deduced"
+    }
+  ]
+}

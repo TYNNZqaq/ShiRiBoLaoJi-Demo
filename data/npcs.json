@@ -1,0 +1,334 @@
+{
+  "npcs": [
+    {
+      "id": "he_zhiyong",
+      "name": "何智勇",
+      "gender": "男",
+      "age": 10,
+      "relation": "主角",
+      "household_id": "home_zhiyong",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/he_zhiyong_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/he_zhiyong_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "睡前习惯喝牛奶，最近总觉得很困"
+      ]
+    },
+    {
+      "id": "heyigang",
+      "name": "何一刚",
+      "gender": "男",
+      "age": 38,
+      "relation": "父亲（小卖部老板）",
+      "household_id": "home_zhiyong",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/heyigang_bust.png",
+      "avatar_path": "res://assets/characters/avatars/heyigang_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "脾气暴躁，极度看重门前花坛"
+      ]
+    },
+    {
+      "id": "zhengxiuxiu",
+      "name": "郑秀秀",
+      "gender": "女",
+      "age": 36,
+      "relation": "母亲（小卖部老板娘）",
+      "household_id": "home_zhiyong",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhengxiuxiu_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhengxiuxiu_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "多次抗拒拆迁"
+      ]
+    },
+    {
+      "id": "gulin",
+      "name": "顾琳",
+      "gender": "女",
+      "age": 10,
+      "relation": "同院小伙伴",
+      "household_id": "home_gu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/gulin_bust.png",
+      "avatar_path": "res://assets/characters/avatars/gulin_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "表姐万青每天送她鲜花"
+      ]
+    },
+    {
+      "id": "wanqing",
+      "name": "万青",
+      "gender": "女",
+      "age": 20,
+      "relation": "顾琳表姐（大学生）",
+      "household_id": "home_gu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/wanqing_bust.png",
+      "avatar_path": "res://assets/characters/avatars/wanqing_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "暑假来小住，每天去花店买花"
+      ]
+    },
+    {
+      "id": "xuya",
+      "name": "许雅",
+      "gender": "女",
+      "age": 10,
+      "relation": "同院小伙伴",
+      "household_id": "home_xu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/xuya_bust.png",
+      "avatar_path": "res://assets/characters/avatars/xuya_avatar.png",
+      "enter_rule": "d9_affection_20",
+      "notes": [
+        "和顾琳有过矛盾，很羡慕鲜花"
+      ]
+    },
+    {
+      "id": "wangxiufang",
+      "name": "王秀芳",
+      "gender": "女",
+      "age": 65,
+      "relation": "豆豆奶奶",
+      "household_id": "home_doudou",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/wangxiufang_bust.png",
+      "avatar_path": "res://assets/characters/avatars/wangxiufang_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "曾因豆豆踩花与小卖部大吵"
+      ]
+    },
+    {
+      "id": "zhaojianguo",
+      "name": "赵建国",
+      "gender": "男",
+      "age": 67,
+      "relation": "大壮爷爷",
+      "household_id": "home_zhao",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhaojianguo_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhaojianguo_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "熟悉老厂区九年前的旧事"
+      ]
+    },
+    {
+      "id": "zhang_shifu",
+      "name": "张师傅",
+      "gender": "男",
+      "age": 52,
+      "relation": "小区维修工",
+      "household_id": "home_zhang",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/zhang_shifu_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/zhang_shifu_avatar.png",
+      "enter_rule": "d3_d10_hospital",
+      "notes": [
+        "D3 起生病住院，连续探望 3 天可提前出院修监控"
+      ]
+    },
+    {
+      "id": "cai_ayi",
+      "name": "蔡阿姨",
+      "gender": "女",
+      "age": 44,
+      "relation": "夜班邻居",
+      "household_id": "home_cai",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/cai_ayi_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/cai_ayi_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "早晚固定来小卖部购物"
+      ]
+    },
+    {
+      "id": "chen_xiaowen",
+      "name": "陈小雯",
+      "gender": "女",
+      "age": 10,
+      "relation": "同院小伙伴",
+      "household_id": "home_chen",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/chen_xiaowen_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/chen_xiaowen_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "消息灵通"
+      ]
+    },
+    {
+      "id": "chen_parents",
+      "name": "陈小雯父母",
+      "gender": "未知",
+      "age": 38,
+      "relation": "陈小雯父母",
+      "household_id": "home_chen",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/chen_parents_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/chen_parents_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "听说过九八年单身女职工辞职去南方的传闻"
+      ]
+    },
+    {
+      "id": "zhao_dazhuang",
+      "name": "赵大壮",
+      "gender": "男",
+      "age": 9,
+      "relation": "同院小伙伴",
+      "household_id": "home_zhao",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/zhao_dazhuang_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/zhao_dazhuang_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "赵建国的孙子"
+      ]
+    },
+    {
+      "id": "zhou_qingqing",
+      "name": "周青青",
+      "gender": "女",
+      "age": 9,
+      "relation": "同院小伙伴",
+      "household_id": "home_zhou",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/zhou_qingqing_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/zhou_qingqing_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "喜欢喂小区流浪猫"
+      ]
+    },
+    {
+      "id": "zhou_parents",
+      "name": "周青青父母",
+      "gender": "未知",
+      "age": 37,
+      "relation": "周青青父母",
+      "household_id": "home_zhou",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/zhou_parents_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/zhou_parents_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "网购较多，曾误判夜间翻花坛的矮个子黑影为外来偷贼"
+      ]
+    },
+    {
+      "id": "lao_wu",
+      "name": "居委会老吴",
+      "gender": "男",
+      "age": 55,
+      "relation": "居委会工作人员",
+      "household_id": "none",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/lao_wu_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/lao_wu_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "负责张贴拆迁通知"
+      ]
+    },
+    {
+      "id": "doudou",
+      "name": "豆豆",
+      "gender": "未知",
+      "age": "未知",
+      "relation": "同院小伙伴",
+      "household_id": "home_doudou",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/doudou_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/doudou_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "王秀芳的孙辈，D5 生病"
+      ]
+    },
+    {
+      "id": "xuya_parents",
+      "name": "许雅父母",
+      "gender": "未知",
+      "age": "未知",
+      "relation": "许雅父母",
+      "household_id": "home_xu",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/xuya_parents_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/xuya_parents_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "D9 许雅被禁足"
+      ]
+    },
+    {
+      "id": "gulin_parents",
+      "name": "顾琳父母",
+      "gender": "未知",
+      "age": "未知",
+      "relation": "顾琳父母",
+      "household_id": "home_gu",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/gulin_parents_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/gulin_parents_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "与顾琳同住"
+      ]
+    },
+    {
+      "id": "gu_yiwei",
+      "name": "顾一薇",
+      "gender": "未知",
+      "age": "未知",
+      "relation": "顾琳姑姑",
+      "household_id": "home_gu",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/gu_yiwei_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/gu_yiwei_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "D10 来到顾琳家"
+      ]
+    },
+    {
+      "id": "li_jingguan",
+      "name": "李警官",
+      "gender": "未知",
+      "age": "未知",
+      "relation": "现场警官",
+      "household_id": "none",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/li_jingguan_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/li_jingguan_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "D10 电车道口现场询问"
+      ]
+    },
+    {
+      "id": "tram_driver",
+      "name": "电车司机",
+      "gender": "未知",
+      "age": "未知",
+      "relation": "电车司机",
+      "household_id": "none",
+      "has_official_art": false,
+      "portrait_path": "res://assets/placeholders/portraits/tram_driver_bust.png",
+      "avatar_path": "res://assets/placeholders/avatars/tram_driver_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "D10 电车道口现场询问"
+      ]
+    }
+  ]
+}

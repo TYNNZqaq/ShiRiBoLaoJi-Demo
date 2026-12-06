@@ -1,0 +1,110 @@
+{
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "time_rules": {
+    "total_days": 10,
+    "slots_per_day": 7,
+    "free_slots_total": 49,
+    "night_start_slot": 6,
+    "rain_day": 7,
+    "play_max_talks": 3,
+    "slot_labels": {
+      "1": "07:00-09:00",
+      "2": "09:00-11:00",
+      "3": "11:00-13:00",
+      "4": "13:00-15:00",
+      "5": "15:00-17:00",
+      "6": "17:00-19:00",
+      "7": "19:00-21:00"
+    },
+    "critical_slots": [
+      "D1_3",
+      "D1_5",
+      "D1_7",
+      "D2_7",
+      "D3_7",
+      "D4_1",
+      "D4_4",
+      "D5_5",
+      "D5_7",
+      "D6_5",
+      "D6_7",
+      "D7_3",
+      "D7_4",
+      "D7_6",
+      "D7_7",
+      "D8_5",
+      "D8_7",
+      "D9_5",
+      "D9_7",
+      "D10_5",
+      "D10_7"
+    ]
+  },
+  "economy": {
+    "tape_target_price": 25.0,
+    "monitor_replay_cost": 0.5,
+    "initial_money": 0.0
+  },
+  "task_rules": {
+    "max_daily_swaps": 2,
+    "max_unfinished_swaps": 2,
+    "max_active_tasks_grid": 9
+  },
+  "deduction_rules": {
+    "min_clues": 2,
+    "max_clues": 4
+  },
+  "dialogue_hard_constraint": {
+    "fixed_body_text": "无"
+  },
+  "npc_rules": {
+    "xuya_home_affection": 20,
+    "task_affection": 5,
+    "talk_affection": 2,
+    "zhang_visit_days": 3
+  },
+  "ending_rules": {
+    "core_clues": [
+      "CLUE_DED_01",
+      "CLUE_DED_02"
+    ],
+    "culprit_ids": [
+      "heyigang",
+      "zhengxiuxiu"
+    ]
+  },
+  "monitor_rules": {
+    "reward_clues": [
+      "CLUE_A8"
+    ],
+    "repair_day": 8
+  },
+  "initial_inventory": [
+    "item_cassette_flyer",
+    "item_milk_cup",
+    "item_candy",
+    "item_flower_bookmark"
+  ],
+  "world_scenes": {
+    "S0": "StreetResidentialA",
+    "S1": "ZhiyongHome",
+    "S2": "ZhiyongHome",
+    "S3": "StreetResidentialA",
+    "S4": "StreetResidentialB",
+    "S5": "StreetResidentialB",
+    "S6": "StreetResidentialB",
+    "S7": "StreetResidentialA",
+    "S8": "TramCrossing",
+    "S9": "TramCrossing"
+  },
+  "play_npcs": [
+    "gulin",
+    "xuya",
+    "chen_xiaowen",
+    "zhao_dazhuang",
+    "zhou_qingqing"
+  ]
+}
