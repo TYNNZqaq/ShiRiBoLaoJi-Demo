@@ -12,4 +12,5 @@ func _ready() -> void:
 	avatar.texture = load(String(npc.get("avatar_path", "res://assets/placeholders/avatars/unknown_silhouette_256.png"))) as Texture2D
 	avatar.scale = Vector2(0.5, 0.5)
 	avatar.position.y = -100
-	caption.position.y = -12
+	caption_base_y = -12.0
+	caption.position.y = caption_base_y

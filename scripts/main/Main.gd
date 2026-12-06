@@ -16,7 +16,7 @@ func _ready() -> void:
 		call_deferred("_on_settlement")
 
 
-func change_world_scene(scene_id: String, _spawn_point: String = "default") -> void:
+func change_world_scene(scene_id: String, spawn_point: String = "default") -> void:
 	var world_name: String = String(GameConfig.config_data.get("world_scenes", {}).get(scene_id, "StreetResidentialA"))
 	if current_world != null:
 		$WorldContainer.remove_child(current_world)
@@ -26,6 +26,7 @@ func change_world_scene(scene_id: String, _spawn_point: String = "default") -> v
 	current_world.scene_id = scene_id
 	current_world.interaction_requested.connect(_on_interaction)
 	$WorldContainer.add_child(current_world)
+	current_world.apply_spawn_point(spawn_point)
 	LoopSaveManager.set_flag("current_scene", scene_id)
 	UIManager.scene_changed.emit(scene_id)
 
@@ -34,7 +35,7 @@ func _on_interaction(context: Dictionary) -> void:
 	if UIManager.has_modal():
 		return
 	if context.get("kind", "") == "scene":
-		UIManager.change_world_scene(String(context["scene_id"]))
+		UIManager.change_world_scene(String(context["scene_id"]), String(context.get("spawn_point", "default")))
 	elif context.get("kind", "") == "flowerbed":
 		UIManager.show_flowerbed_closeup(not current_world.closeup_active)
 	elif UIManager.has_method("handle_world_action"):

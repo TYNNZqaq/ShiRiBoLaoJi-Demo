@@ -86,10 +86,10 @@ func visit_zhang_hospital() -> bool:
 	return true
 
 
-func get_npcs_by_household(household_id: String) -> Array[Dictionary]:
+func get_npcs_by_household(household_id: String, include_group_alias: bool = false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for npc: Dictionary in npcs_by_id.values():
-		if npc.get("household_id", "") == household_id:
+		if npc.get("household_id", "") == household_id and (include_group_alias or not bool(npc.get("is_group_alias", false))):
 			result.append(npc.duplicate(true))
 	return result
 

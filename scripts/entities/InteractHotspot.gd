@@ -11,13 +11,16 @@ var nearby: bool = false
 var caption: Label
 var prompt: Label
 var interaction_icon: TextureRect
+var caption_base_y: float = -42.0
+var _proximity_shown: bool = false
+var _caption_tween: Tween
 
 
 func _ready() -> void:
 	add_to_group("interact_hotspot")
 	input_pickable = true
 	caption = Label.new()
-	caption.position = Vector2(-150, -42)
+	caption.position = Vector2(-150, caption_base_y)
 	caption.size = Vector2(300, 74)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -27,6 +30,8 @@ func _ready() -> void:
 	caption.add_theme_constant_override("shadow_offset_x", 2)
 	caption.add_theme_constant_override("shadow_offset_y", 2)
 	caption.text = title
+	caption.modulate.a = 0.0
+	caption.hide()
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(caption)
 	prompt = Label.new()
@@ -47,10 +52,35 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	refresh_proximity_prompt()
+
+
+func refresh_proximity_prompt(immediate: bool = false) -> void:
 	var player: PlayerZhiyong = get_tree().get_first_node_in_group("player") as PlayerZhiyong
 	nearby = player != null and player.get_interaction_distance_to(self) < INTERACTION_RADIUS
-	prompt.visible = nearby and not UIManager.has_modal()
-	interaction_icon.visible = prompt.visible
+	var should_show: bool = nearby and not UIManager.has_modal()
+	prompt.visible = should_show
+	interaction_icon.visible = should_show
+	if should_show == _proximity_shown and not immediate:
+		return
+	_proximity_shown = should_show
+	if _caption_tween != null:
+		_caption_tween.kill()
+	if immediate:
+		caption.position.y = caption_base_y
+		caption.modulate.a = 1.0 if should_show else 0.0
+		caption.visible = should_show
+		return
+	if should_show:
+		caption.visible = true
+		caption.position.y = caption_base_y + 10.0
+		_caption_tween = create_tween().bind_node(self).set_parallel(true)
+		_caption_tween.tween_property(caption, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_caption_tween.tween_property(caption, "position:y", caption_base_y, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_caption_tween = create_tween().bind_node(self)
+		_caption_tween.tween_property(caption, "modulate:a", 0.0, 0.12)
+		_caption_tween.tween_callback(caption.hide)
 
 
 func _unhandled_input(event: InputEvent) -> void:

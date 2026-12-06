@@ -7,9 +7,9 @@
       "age": 10,
       "relation": "主角",
       "household_id": "home_zhiyong",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/he_zhiyong_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/he_zhiyong_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/he_zhiyong_bust.png",
+      "avatar_path": "res://assets/characters/avatars/he_zhiyong_avatar.png",
       "enter_rule": "always",
       "notes": [
         "睡前习惯喝牛奶，最近总觉得很困"
@@ -127,9 +127,9 @@
       "age": 52,
       "relation": "小区维修工",
       "household_id": "home_zhang",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/zhang_shifu_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/zhang_shifu_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhang_shifu_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhang_shifu_avatar.png",
       "enter_rule": "d3_d10_hospital",
       "notes": [
         "D3 起生病住院，连续探望 3 天可提前出院修监控"
@@ -142,9 +142,9 @@
       "age": 44,
       "relation": "夜班邻居",
       "household_id": "home_cai",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/cai_ayi_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/cai_ayi_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/cai_ayi_bust.png",
+      "avatar_path": "res://assets/characters/avatars/cai_ayi_avatar.png",
       "enter_rule": "always",
       "notes": [
         "早晚固定来小卖部购物"
@@ -157,9 +157,9 @@
       "age": 10,
       "relation": "同院小伙伴",
       "household_id": "home_chen",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/chen_xiaowen_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/chen_xiaowen_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/chen_xiaowen_bust.png",
+      "avatar_path": "res://assets/characters/avatars/chen_xiaowen_avatar.png",
       "enter_rule": "always",
       "notes": [
         "消息灵通"
@@ -172,13 +172,14 @@
       "age": 38,
       "relation": "陈小雯父母",
       "household_id": "home_chen",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/chen_parents_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/chen_parents_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/chen_parents_bust.png",
+      "avatar_path": "res://assets/characters/avatars/chen_parents_avatar.png",
       "enter_rule": "always",
       "notes": [
         "听说过九八年单身女职工辞职去南方的传闻"
-      ]
+      ],
+      "is_group_alias": true
     },
     {
       "id": "zhao_dazhuang",
@@ -187,9 +188,9 @@
       "age": 9,
       "relation": "同院小伙伴",
       "household_id": "home_zhao",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/zhao_dazhuang_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/zhao_dazhuang_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhao_dazhuang_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhao_dazhuang_avatar.png",
       "enter_rule": "always",
       "notes": [
         "赵建国的孙子"
@@ -202,9 +203,9 @@
       "age": 9,
       "relation": "同院小伙伴",
       "household_id": "home_zhou",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/zhou_qingqing_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/zhou_qingqing_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhou_qingqing_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhou_qingqing_avatar.png",
       "enter_rule": "always",
       "notes": [
         "喜欢喂小区流浪猫"
@@ -217,13 +218,14 @@
       "age": 37,
       "relation": "周青青父母",
       "household_id": "home_zhou",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/zhou_parents_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/zhou_parents_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhou_parents_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhou_parents_avatar.png",
       "enter_rule": "always",
       "notes": [
         "网购较多，曾误判夜间翻花坛的矮个子黑影为外来偷贼"
-      ]
+      ],
+      "is_group_alias": true
     },
     {
       "id": "lao_wu",
@@ -232,9 +234,9 @@
       "age": 55,
       "relation": "居委会工作人员",
       "household_id": "none",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/lao_wu_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/lao_wu_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/lao_wu_bust.png",
+      "avatar_path": "res://assets/characters/avatars/lao_wu_avatar.png",
       "enter_rule": "always",
       "notes": [
         "负责张贴拆迁通知"
@@ -247,9 +249,9 @@
       "age": "未知",
       "relation": "同院小伙伴",
       "household_id": "home_doudou",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/doudou_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/doudou_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/doudou_bust.png",
+      "avatar_path": "res://assets/characters/avatars/doudou_avatar.png",
       "enter_rule": "always",
       "notes": [
         "王秀芳的孙辈，D5 生病"
@@ -262,13 +264,14 @@
       "age": "未知",
       "relation": "许雅父母",
       "household_id": "home_xu",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/xuya_parents_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/xuya_parents_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/xuya_parents_bust.png",
+      "avatar_path": "res://assets/characters/avatars/xuya_parents_avatar.png",
       "enter_rule": "always",
       "notes": [
         "D9 许雅被禁足"
-      ]
+      ],
+      "is_group_alias": true
     },
     {
       "id": "gulin_parents",
@@ -277,24 +280,25 @@
       "age": "未知",
       "relation": "顾琳父母",
       "household_id": "home_gu",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/gulin_parents_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/gulin_parents_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/gulin_parents_bust.png",
+      "avatar_path": "res://assets/characters/avatars/gulin_parents_avatar.png",
       "enter_rule": "always",
       "notes": [
         "与顾琳同住"
-      ]
+      ],
+      "is_group_alias": true
     },
     {
       "id": "gu_yiwei",
       "name": "顾一薇",
-      "gender": "未知",
+      "gender": "女",
       "age": "未知",
       "relation": "顾琳姑姑",
       "household_id": "home_gu",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/gu_yiwei_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/gu_yiwei_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/gu_yiwei_bust.png",
+      "avatar_path": "res://assets/characters/avatars/gu_yiwei_avatar.png",
       "enter_rule": "always",
       "notes": [
         "D10 来到顾琳家"
@@ -303,13 +307,13 @@
     {
       "id": "li_jingguan",
       "name": "李警官",
-      "gender": "未知",
+      "gender": "男",
       "age": "未知",
       "relation": "现场警官",
       "household_id": "none",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/li_jingguan_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/li_jingguan_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/li_jingguan_bust.png",
+      "avatar_path": "res://assets/characters/avatars/li_jingguan_avatar.png",
       "enter_rule": "always",
       "notes": [
         "D10 电车道口现场询问"
@@ -318,16 +322,151 @@
     {
       "id": "tram_driver",
       "name": "电车司机",
-      "gender": "未知",
+      "gender": "男",
       "age": "未知",
       "relation": "电车司机",
       "household_id": "none",
-      "has_official_art": false,
-      "portrait_path": "res://assets/placeholders/portraits/tram_driver_bust.png",
-      "avatar_path": "res://assets/placeholders/avatars/tram_driver_avatar.png",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/tram_driver_bust.png",
+      "avatar_path": "res://assets/characters/avatars/tram_driver_avatar.png",
       "enter_rule": "always",
       "notes": [
         "D10 电车道口现场询问"
+      ]
+    },
+    {
+      "id": "gulin_mother",
+      "name": "顾琳母亲",
+      "gender": "女",
+      "age": 38,
+      "relation": "顾琳母亲",
+      "household_id": "home_gu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/gulin_mother_bust.png",
+      "avatar_path": "res://assets/characters/avatars/gulin_mother_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "与顾琳同住"
+      ]
+    },
+    {
+      "id": "gulin_father",
+      "name": "顾琳父亲",
+      "gender": "男",
+      "age": 40,
+      "relation": "顾琳父亲",
+      "household_id": "home_gu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/gulin_father_bust.png",
+      "avatar_path": "res://assets/characters/avatars/gulin_father_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "与顾琳同住"
+      ]
+    },
+    {
+      "id": "xuya_mother",
+      "name": "许雅母亲",
+      "gender": "女",
+      "age": 37,
+      "relation": "许雅母亲",
+      "household_id": "home_xu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/xuya_mother_bust.png",
+      "avatar_path": "res://assets/characters/avatars/xuya_mother_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "D9 许雅被禁足"
+      ]
+    },
+    {
+      "id": "xuya_father",
+      "name": "许雅父亲",
+      "gender": "男",
+      "age": 39,
+      "relation": "许雅父亲",
+      "household_id": "home_xu",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/xuya_father_bust.png",
+      "avatar_path": "res://assets/characters/avatars/xuya_father_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "D9 许雅被禁足"
+      ]
+    },
+    {
+      "id": "chen_mother",
+      "name": "陈小雯母亲",
+      "gender": "女",
+      "age": 36,
+      "relation": "陈小雯母亲",
+      "household_id": "home_chen",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/chen_mother_bust.png",
+      "avatar_path": "res://assets/characters/avatars/chen_mother_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "听说过九八年单身女职工辞职去南方的传闻"
+      ]
+    },
+    {
+      "id": "chen_father",
+      "name": "陈小雯父亲",
+      "gender": "男",
+      "age": 38,
+      "relation": "陈小雯父亲",
+      "household_id": "home_chen",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/chen_father_bust.png",
+      "avatar_path": "res://assets/characters/avatars/chen_father_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "与陈小雯同住"
+      ]
+    },
+    {
+      "id": "zhou_mother",
+      "name": "周青青母亲",
+      "gender": "女",
+      "age": 36,
+      "relation": "周青青母亲",
+      "household_id": "home_zhou",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhou_mother_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhou_mother_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "网购较多，曾误判夜间翻花坛的矮个子黑影"
+      ]
+    },
+    {
+      "id": "zhou_father",
+      "name": "周青青父亲",
+      "gender": "男",
+      "age": 38,
+      "relation": "周青青父亲",
+      "household_id": "home_zhou",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/zhou_father_bust.png",
+      "avatar_path": "res://assets/characters/avatars/zhou_father_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "与周青青同住"
+      ]
+    },
+    {
+      "id": "tang_hui",
+      "name": "唐蕙",
+      "gender": "女",
+      "age": "未知",
+      "relation": "九年前失踪女工",
+      "household_id": "none",
+      "has_official_art": true,
+      "portrait_path": "res://assets/characters/portraits/tang_hui_bust.png",
+      "avatar_path": "res://assets/characters/avatars/tang_hui_avatar.png",
+      "enter_rule": "always",
+      "notes": [
+        "九年前辞职去南方的厂区单身女职工"
       ]
     }
   ]

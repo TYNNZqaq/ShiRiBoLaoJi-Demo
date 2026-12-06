@@ -225,6 +225,17 @@ func handle_world_action(context: Dictionary) -> void:
 			show_secondhand_shop_modal()
 		"location":
 			show_location_menu(String(context.get("scene_id", "S0")))
+		"stairwell_menu":
+			show_stairwell_floor_menu(String(context.get("building", "A")))
+		"enter_household":
+			var target_npc: String = String(context.get("npc_id", ""))
+			var entry: Dictionary = NpcManager.can_enter_home(target_npc)
+			if not bool(entry.get("allowed", false)):
+				toast(String(entry.get("reject_reason", "")))
+			else:
+				change_world_scene(String(context.get("scene_id", "")), String(context.get("spawn_point", "default")))
+		"household_room":
+			show_household_menu(String(context.get("npc_id", "")))
 		"visit":
 			var entry: Dictionary = NpcManager.can_enter_home(String(context.get("npc_id", "")))
 			if not bool(entry.get("allowed", false)):
@@ -258,6 +269,62 @@ func show_household_menu(npc_id: String) -> void:
 		titles.append("拜访 · " + String(resident["name"]) + " / 1 格")
 		actions.append(_show_action_dialogue.bind({"kind": "visit", "npc_id": resident["id"]}))
 	show_choices(String(npc.get("name", "")) + "家", titles, actions)
+
+
+func get_stairwell_floors(building: String) -> Array[Dictionary]:
+	if building == "B":
+		return [
+			{"floor": "1楼", "label": "小雅家（许雅家）", "enterable": true, "scene_id": "S4", "npc_id": "xuya"},
+			{"floor": "3楼", "label": "周青青家（与陈小雯对门）", "enterable": false, "scene_id": "", "npc_id": "zhou_qingqing"},
+			{"floor": "3楼", "label": "陈小雯家（与周青青对门）", "enterable": false, "scene_id": "", "npc_id": "chen_xiaowen"},
+			{"floor": "4楼", "label": "蔡阿姨家", "enterable": false, "scene_id": "", "npc_id": "cai_ayi"},
+			{"floor": "6楼", "label": "张师傅修理铺（住 6 楼）", "enterable": true, "scene_id": "S12", "npc_id": "zhang_shifu"},
+		]
+	return [
+		{"floor": "2楼", "label": "赵大壮家", "enterable": false, "scene_id": "", "npc_id": "zhao_dazhuang"},
+		{"floor": "3楼", "label": "小琳家（顾琳家）", "enterable": true, "scene_id": "S5", "npc_id": "gulin"},
+		{"floor": "4楼", "label": "豆豆家", "enterable": false, "scene_id": "", "npc_id": "doudou"},
+		{"floor": "6楼", "label": "居委会老吴家", "enterable": false, "scene_id": "", "npc_id": "lao_wu"},
+	]
+
+
+func show_stairwell_floor_menu(building: String) -> void:
+	var page: Control = Control.new()
+	page.name = "StairwellFloorMenu"
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	push_overlay(page)
+	make_backdrop(page)
+	make_nine_patch(page, "res://assets/ui/retro_pack/panel_confirm_popup.png", Rect2(460, 90, 1000, 900), Vector4(12, 20, 12, 18), 2.5)
+	make_label(page, "%s栋单元楼 · 楼层住户选择" % building, Rect2(560, 180, 800, 80), 32)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.position = Vector2(600, 295)
+	scroll.size = Vector2(720, 520)
+	page.add_child(scroll)
+	var list: VBoxContainer = VBoxContainer.new()
+	list.add_theme_constant_override("separation", 14)
+	scroll.add_child(list)
+	for entry: Dictionary in get_stairwell_floors(building):
+		var enterable: bool = bool(entry.get("enterable", false))
+		var status_tag: String = "可进入室内 →" if enterable else "暂无室内场景 · 不可跳转"
+		var button_text: String = "%s · %s  [%s]" % [String(entry["floor"]), String(entry["label"]), status_tag]
+		var npc_id: String = String(entry.get("npc_id", ""))
+		var target_scene_id: String = String(entry.get("scene_id", ""))
+		var button: Button = make_button(list, button_text, Rect2(0, 0, 700, 74), func() -> void:
+			if not enterable:
+				return
+			var access: Dictionary = NpcManager.can_enter_home(npc_id)
+			close_top()
+			if not bool(access.get("allowed", false)):
+				toast(String(access.get("reject_reason", "")))
+				return
+			change_world_scene(target_scene_id, "default")
+		)
+		button.name = "FloorBtn_%s_%s" % [building, String(entry["floor"])]
+		button.custom_minimum_size = Vector2(700, 74)
+		button.disabled = not enterable
+		if not enterable:
+			button.modulate = Color(0.75, 0.72, 0.68, 0.85)
+	make_button(page, "返回", Rect2(800, 840, 320, 84), close_top)
 
 
 func show_accusation_menu() -> void:

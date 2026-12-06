@@ -96,8 +96,19 @@ func _test_data_and_timeline() -> void:
 	_expect(task_mgr.tasks_c_by_id.size() == 14, "14 个 C 类任务")
 	_expect(task_mgr.events_by_id.size() == 9, "9 个主线事件")
 	_expect(clue_mgr.get_all_recipes().size() >= 2, "至少两条推理配方")
-	for npc_id: String in ["doudou", "xuya_parents", "gulin_parents", "gu_yiwei", "li_jingguan", "tram_driver"]:
+	for npc_id: String in ["doudou", "xuya_parents", "gulin_parents", "gu_yiwei", "li_jingguan", "tram_driver", "gulin_mother", "gulin_father", "xuya_mother", "xuya_father", "chen_mother", "chen_father", "zhou_mother", "zhou_father", "tang_hui"]:
 		_expect(npc_mgr.npcs_by_id.has(npc_id), "人物档案完整：" + npc_id)
+	for npc_id: String in npc_mgr.npcs_by_id:
+		var npc_def: Dictionary = npc_mgr.npcs_by_id[npc_id]
+		var p_path: String = String(npc_def.get("portrait_path", ""))
+		var a_path: String = String(npc_def.get("avatar_path", ""))
+		_expect(p_path.begins_with("res://assets/characters/portraits/") and ResourceLoader.exists(p_path), "人物立绘已替换：" + npc_id)
+		_expect(a_path.begins_with("res://assets/characters/avatars/") and ResourceLoader.exists(a_path), "人物头像已替换：" + npc_id)
+	var gu_members: Array[Dictionary] = npc_mgr.get_npcs_by_household("home_gu")
+	var gu_ids: Array[String] = []
+	for m: Dictionary in gu_members:
+		gu_ids.append(String(m["id"]))
+	_expect("gulin_mother" in gu_ids and "gulin_father" in gu_ids and "gulin_parents" not in gu_ids, "家庭成员展示独立父母且不重复合并项")
 	_restart()
 	_expect(time_sys.get_remaining_free_slots() == 49, "初始 49 个自由格")
 	var free_count: int = 0
@@ -334,7 +345,7 @@ func _test_scenes_and_ui() -> void:
 	main_scene = scene.instantiate()
 	root.add_child(main_scene)
 	await process_frame
-	for scene_id: String in ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"]:
+	for scene_id: String in ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"]:
 		main_scene.call("change_world_scene", scene_id)
 		await process_frame
 		var world: Node = main_scene.get("current_world")
@@ -342,6 +353,50 @@ func _test_scenes_and_ui() -> void:
 		_expect(world.get_node("PlayerZhiyong/AnimatedSprite2D").sprite_frames.get_frame_count("run_side") == 8, scene_id + " 侧跑八帧")
 		_expect(world.get_node("PlayerZhiyong/AnimatedSprite2D").sprite_frames.get_frame_count("run_back") == 8, scene_id + " 背跑八帧")
 		_expect(world.get_node("BackgroundDay").visible and not world.get_node("BackgroundNight").visible, scene_id + " 白天背景")
+	# 验证多出生点精准落位与靠近浮现文字
+	main_scene.call("change_world_scene", "S0", "from_tram")
+	await process_frame
+	var world_a: Node = main_scene.get("current_world")
+	var player_a: Node2D = world_a.get_node("PlayerZhiyong") as Node2D
+	_expect(is_equal_approx(player_a.position.x, 2580.0), "S0 from_tram 出生点落位")
+	var far_hotspot: Area2D = null
+	var near_hotspot: Area2D = null
+	for hs: Node in world_a.get_node("Hotspots").get_children():
+		if hs is Area2D and hs.is_in_group("interact_hotspot"):
+			var title_text: String = String(hs.get("title"))
+			if title_text.contains("小卖部"):
+				far_hotspot = hs as Area2D
+			elif title_text.contains("轻轨"):
+				near_hotspot = hs as Area2D
+	_expect(far_hotspot != null and not (far_hotspot.get("caption") as Label).visible, "远离热区时文字描述隐藏")
+	_expect(near_hotspot != null and (near_hotspot.get("caption") as Label).visible, "靠近热区时文字描述浮现")
+	# 验证轻轨警戒文字远离隐藏、靠近浮现
+	main_scene.call("change_world_scene", "S9", "from_building_a")
+	await process_frame
+	var world_tram: Node = main_scene.get("current_world")
+	var seal_label: Label = world_tram.get_node("SealOverlay/SealLabel") as Label
+	_expect(not seal_label.visible, "远离电车道口时封条文字隐藏")
+	(world_tram.get_node("PlayerZhiyong") as Node2D).position = Vector2(2050.0, 1080.0)
+	world_tram.call("_update_seal_label_proximity", true)
+	_expect(seal_label.visible, "靠近电车道口时封条文字浮现")
+	# 验证楼梯间楼层选择面板（无场景禁选，有场景可选）
+	main_scene.call("change_world_scene", "S10", "from_gulin")
+	await process_frame
+	_expect(is_equal_approx((main_scene.get("current_world").get_node("PlayerZhiyong") as Node2D).position.x, 1660.0), "S10 from_gulin 出生点落位")
+	ui_mgr.call("show_stairwell_floor_menu", "A")
+	await process_frame
+	var floor_menu_a: Control = ui_mgr.overlay_stack.back()
+	_expect(floor_menu_a.name == "StairwellFloorMenu", "A栋楼梯间楼层面板打开")
+	_expect((floor_menu_a.find_child("FloorBtn_A_2楼", true, false) as Button).disabled, "A栋2楼无场景不可跳转")
+	_expect(not (floor_menu_a.find_child("FloorBtn_A_3楼", true, false) as Button).disabled, "A栋3楼顾琳家可跳转")
+	ui_mgr.close_all()
+	ui_mgr.call("show_stairwell_floor_menu", "B")
+	await process_frame
+	var floor_menu_b: Control = ui_mgr.overlay_stack.back()
+	_expect(not (floor_menu_b.find_child("FloorBtn_B_1楼", true, false) as Button).disabled, "B栋1楼小雅家可跳转")
+	_expect((floor_menu_b.find_child("FloorBtn_B_3楼", true, false) as Button).disabled, "B栋3楼无场景不可跳转")
+	_expect(not (floor_menu_b.find_child("FloorBtn_B_6楼", true, false) as Button).disabled, "B栋6楼张师傅修理铺可跳转")
+	ui_mgr.close_all()
 	main_scene.call("change_world_scene", "S0")
 	await process_frame
 	await _capture("01_world")

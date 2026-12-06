@@ -93,12 +93,15 @@
     "S1": "ZhiyongHome",
     "S2": "ZhiyongHome",
     "S3": "StreetResidentialA",
-    "S4": "StreetResidentialB",
-    "S5": "StreetResidentialB",
+    "S4": "XuyaHome",
+    "S5": "GulinHome",
     "S6": "StreetResidentialB",
     "S7": "StreetResidentialA",
     "S8": "TramCrossing",
-    "S9": "TramCrossing"
+    "S9": "TramCrossing",
+    "S10": "StairwellA",
+    "S11": "StairwellB",
+    "S12": "ZhangRepairShop"
   },
   "play_npcs": [
     "gulin",

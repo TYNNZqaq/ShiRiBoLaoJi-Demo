@@ -13,7 +13,8 @@ func _ready() -> void:
 	dim.color = Color(0.03, 0.025, 0.02, 0.48)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	portrait = UIManager.make_texture(self, "res://assets/placeholders/portraits/he_zhiyong_bust.png", Rect2(120, 270, 620, 620), "PortraitLayer")
+	portrait = UIManager.make_texture(self, "res://assets/characters/portraits/he_zhiyong_bust.png", Rect2(120, 270, 620, 620), "PortraitLayer")
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	UIManager.make_texture(self, "res://assets/ui/widgets/dialogue_panel_full.png", Rect2(448, 800, 1024, 203), "TalkPanel")
 	# 完整底图已自带名牌，只在框内绘制姓名，不再叠加第二块名牌。
 	speaker_label = UIManager.make_label(self, "", Rect2(608, 838, 310, 34), 24, Color("f6e2bd"))
