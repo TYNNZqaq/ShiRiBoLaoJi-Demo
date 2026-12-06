@@ -12,8 +12,8 @@ var tabs: Array[Button] = []
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIManager.make_texture(self, "res://assets/ui/boards/bg_task_blurred.png", Rect2(270, 145, 1420, 760), "BgTask")
-	tabs.append(UIManager.make_button(self, "当前任务", Rect2(380, 165, 250, 110), _set_mode.bind("current"), "res://assets/ui/widgets/tab_flipover.png"))
-	tabs.append(UIManager.make_button(self, "替换任务", Rect2(675, 165, 250, 110), _set_mode.bind("replace"), "res://assets/ui/widgets/tab_flipover.png"))
+	tabs.append(UIManager.make_button(self, "当前任务", Rect2(380, 185, 250, 75), _set_mode.bind("current"), "res://assets/ui/retro_pack/tab_dual_left.png"))
+	tabs.append(UIManager.make_button(self, "替换任务", Rect2(650, 185, 250, 75), _set_mode.bind("replace"), "res://assets/ui/retro_pack/tab_dual_right.png"))
 	status = UIManager.make_label(self, "", Rect2(990, 190, 620, 80), 24, Color("f3e4c6"))
 	cards = Control.new()
 	cards.name = "TaskTagGrid"

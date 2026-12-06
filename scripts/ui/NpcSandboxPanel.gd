@@ -50,11 +50,17 @@ func _show_avatars(npcs: Array[Dictionary]) -> void:
 		var met: bool = NpcManager.is_npc_met(npc_id)
 		var icon_path: String = String(npc["avatar_path"]) if met else "res://assets/placeholders/avatars/unknown_silhouette_256.png"
 		var button: Button = UIManager.make_button(avatars, "", Rect2(430 + (index % 9) * 125, 220 + (index / 9) * 130, 96, 96), _display_npc.bind(npc_id), icon_path)
+		var avatar_texture: TextureRect = button.get_child(0) as TextureRect
+		avatar_texture.position = Vector2(22, 15)
+		avatar_texture.size = Vector2(53, 66)
+		avatar_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var mask: Shader = Shader.new()
 		mask.code = "shader_type canvas_item; void fragment() { vec4 base = texture(TEXTURE, UV); float edge = 1.0 - smoothstep(0.47, 0.5, distance(UV, vec2(0.5))); COLOR = vec4(base.rgb, base.a * edge); }"
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = mask
-		button.get_child(0).material = material
+		avatar_texture.material = material
+		var frame_path: String = "res://assets/ui/retro_pack/frame_avatar_known.png" if met else "res://assets/ui/retro_pack/frame_avatar_locked.png"
+		UIManager.make_nine_patch(button, frame_path, Rect2(0, -10, 96, 120), Vector4(17, 19, 17, 17), 1.2)
 		UIManager.make_label(avatars, String(npc["name"]) if met else "未结识", Rect2(420 + (index % 9) * 125, 315 + (index / 9) * 130, 116, 35), 18)
 
 

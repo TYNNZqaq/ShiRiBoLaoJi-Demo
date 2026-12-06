@@ -1,6 +1,7 @@
 class_name NpcAnchor
 extends InteractHotspot
 
+# NPC 的鼠标与 E 键处理继承公共热区入口，统一走近后触发交互。
 var npc_id: String = ""
 
 

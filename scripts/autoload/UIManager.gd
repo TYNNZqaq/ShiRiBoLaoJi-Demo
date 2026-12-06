@@ -3,18 +3,28 @@ extends Node
 signal scene_changed(scene_id: String)
 signal dialogue_finished(context: Dictionary)
 signal overlay_closed(overlay_name: String)
+signal modal_state_changed(active: bool)
+
+const FONT_UI_MAIN_PATH: String = "res://assets/fonts/LXGWWenKai-Regular.ttf"
+const FONT_DIALOGUE_IMPORTANT_PATH: String = "res://assets/fonts/SourceHanSerifSC-Medium.otf"
 
 var main: Node
 var overlay_stack: Array[Control] = []
 var ui_theme: Theme
 var notice: Label
+var notice_banner: Control
+var ui_main_font: Font
+var dialogue_important_font: Font
 
 
 func _ready() -> void:
 	ui_theme = Theme.new()
 	var font: SystemFont = SystemFont.new()
 	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
-	ui_theme.default_font = font
+	# 启动时预载并缓存；运行时加载允许缺失资源报错后仍回退系统字体。
+	ui_main_font = _load_font_or_fallback(FONT_UI_MAIN_PATH, font)
+	dialogue_important_font = _load_font_or_fallback(FONT_DIALOGUE_IMPORTANT_PATH, font)
+	ui_theme.default_font = ui_main_font
 	ui_theme.default_font_size = 24
 	ui_theme.set_color("font_color", "Label", Color("322820"))
 	ui_theme.set_color("font_color", "Button", Color("f5e6c7"))
@@ -22,6 +32,32 @@ func _ready() -> void:
 	ui_theme.set_color("font_focus_color", "Button", Color("ffffff"))
 	ui_theme.set_color("font_disabled_color", "Button", Color("82776b"))
 	ui_theme.set_color("font_color", "RichTextLabel", Color("322820"))
+	# Node2D 会隔断 Control 主题继承，因此也覆盖内置默认主题的字体项。
+	var default_theme: Theme = ThemeDB.get_default_theme()
+	default_theme.default_font = ui_main_font
+	for theme_type: String in default_theme.get_font_type_list():
+		for font_name: String in default_theme.get_font_list(theme_type):
+			default_theme.set_font(font_name, theme_type, ui_main_font)
+	get_tree().root.theme = ui_theme
+
+
+func _load_font_or_fallback(font_path: String, fallback_font: SystemFont) -> Font:
+	if not ResourceLoader.exists(font_path, "FontFile"):
+		push_error("字体资源缺失，已回退系统字体：" + font_path)
+		return fallback_font
+	var loaded_font: Font = load(font_path) as Font
+	if loaded_font == null:
+		push_error("字体资源加载失败，已回退系统字体：" + font_path)
+		return fallback_font
+	var fallbacks: Array[Font] = [fallback_font]
+	loaded_font.fallbacks = fallbacks
+	return loaded_font
+
+
+func get_dialogue_font(tier: String = "normal") -> Font:
+	if tier == "important" and dialogue_important_font != null:
+		return dialogue_important_font
+	return ui_main_font
 
 
 func bind_main(controller: Node) -> void:
@@ -102,6 +138,7 @@ func push_overlay(page: Control) -> void:
 	page.theme = ui_theme
 	page.add_to_group("modal_overlay")
 	overlay_stack.append(page)
+	modal_state_changed.emit(true)
 	main.get_node("UILayer/OverlayStack").add_child(page)
 
 
@@ -116,6 +153,7 @@ func close_top() -> void:
 	overlay_closed.emit(String(page.name))
 	if not overlay_stack.is_empty():
 		overlay_stack.back().show()
+	modal_state_changed.emit(has_modal())
 
 
 func close_all() -> void:
@@ -155,7 +193,17 @@ func show_monitor_replay_modal() -> void:
 
 
 func show_secondhand_shop_modal() -> void:
-	show_choices("二手商店 · 磁带播放器 %.2f 元" % GameConfig.get_tape_target_price(), ["购买磁带播放器", "指认真凶", "结局判定"], [func() -> void: _show_action_dialogue({"kind": "buy_tape", "npc_id": "he_zhiyong"}), show_accusation_menu, func() -> void: show_settlement()])
+	var has_player: bool = "item_cassette_player" in LoopSaveManager.get_inventory()
+	var titles: Array[String] = ["已购得磁带播放器" if has_player else "购买磁带播放器 · %.2f 元" % GameConfig.get_tape_target_price()]
+	var actions: Array[Callable] = []
+	if has_player:
+		actions.append(toast.bind("本轮已购得磁带播放器"))
+	else:
+		actions.append(_show_action_dialogue.bind({"kind": "buy_tape", "npc_id": "he_zhiyong"}))
+	if TimeSystem.current_day >= 10 or has_player:
+		titles.append_array(["指认真凶", "结局判定"])
+		actions.append_array([show_accusation_menu, show_settlement])
+	show_choices("二手商店 · 磁带播放器 %.2f 元" % GameConfig.get_tape_target_price(), titles, actions)
 
 
 func show_settlement() -> void:
@@ -253,27 +301,57 @@ func _show_action_dialogue(context: Dictionary) -> void:
 
 
 func show_location_menu(scene_id: String) -> void:
+	_show_location_menu_for_scenes([scene_id], true, "当前时段没有可执行事项，可查阅任务本或进入下一时段")
+
+
+func show_current_location_menu() -> void:
+	var scene_map: Dictionary = GameConfig.config_data.get("world_scenes", {})
+	var scene_id: String = String(LoopSaveManager.get_flag("current_scene", "S0"))
+	var world_kind: String = ""
+	if is_instance_valid(main):
+		var world: Node = main.get("current_world") as Node
+		if is_instance_valid(world):
+			scene_id = String(world.get("scene_id"))
+			world_kind = String(world.get("world_kind"))
+	if world_kind.is_empty():
+		world_kind = String(scene_map.get(scene_id, ""))
+	var scene_ids: Array[String] = []
+	for logical_id: String in scene_map:
+		if not world_kind.is_empty() and String(scene_map[logical_id]) == world_kind:
+			scene_ids.append(logical_id)
+	if scene_ids.is_empty():
+		scene_ids.append(scene_id)
+	# HUD 汇总同一物理世界的任务和事件；地点热点仍保留原有服务与导航。
+	_show_location_menu_for_scenes(scene_ids, false, "当前场景暂无可执行事项，请查看任务本或前往其他区域")
+
+
+func _show_location_menu_for_scenes(scene_ids: Array[String], include_services: bool, empty_message: String) -> void:
 	var titles: Array[String] = []
 	var actions: Array[Callable] = []
+	var seen_ids: Dictionary = {}
 	for task_id: String in TaskManager.accepted_task_ids:
 		var task: Dictionary = TaskManager.tasks_c_by_id[task_id]
-		if task.get("scene_id", "") == scene_id and TaskManager.can_complete_task(task_id):
+		if task.get("scene_id", "") in scene_ids and TaskManager.can_complete_task(task_id) and not seen_ids.has("task:" + task_id):
+			seen_ids["task:" + task_id] = true
 			titles.append(String(task["title"]) + " · +%.2f 元" % float(task["reward_money"]))
 			actions.append(_show_action_dialogue.bind({"kind": "task", "id": task_id}))
-	for event: Dictionary in TaskManager.get_available_events(scene_id):
-		titles.append(String(event["title"]))
-		actions.append(_show_action_dialogue.bind({"kind": "event", "id": event["id"]}))
-	if scene_id == "S7":
+	for event: Dictionary in TaskManager.get_available_events():
+		var event_id: String = String(event["id"])
+		if event.get("scene_id", "") in scene_ids and not seen_ids.has("event:" + event_id):
+			seen_ids["event:" + event_id] = true
+			titles.append(String(event["title"]))
+			actions.append(_show_action_dialogue.bind({"kind": "event", "id": event_id}))
+	if include_services and "S7" in scene_ids:
 		titles.append("前往医院探望张师傅")
 		actions.append(_show_action_dialogue.bind({"kind": "hospital", "npc_id": "zhang_shifu"}))
 		titles.append("前往二手商店 / 电车道口")
 		actions.append(change_world_scene.bind("S8"))
-	if TimeSystem.is_play_slot() and scene_id == "S0":
+	if include_services and TimeSystem.is_play_slot() and "S0" in scene_ids:
 		for npc_id: String in GameConfig.config_data.get("play_npcs", []):
 			titles.append("交谈 · " + String(NpcManager.npcs_by_id[npc_id]["name"]))
 			actions.append(_show_action_dialogue.bind({"kind": "play_talk", "npc_id": npc_id}))
 	if titles.is_empty():
-		toast("当前时段没有可执行事项，可查阅任务本或进入下一时段")
+		toast(empty_message)
 		return
 	show_choices("当前可执行事项", titles, actions)
 
@@ -284,7 +362,7 @@ func show_choices(title_text: String, titles: Array[String], actions: Array[Call
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	push_overlay(page)
 	make_backdrop(page)
-	make_texture(page, "res://assets/ui/boards/card_note_detail.png", Rect2(460, 90, 1000, 900))
+	make_nine_patch(page, "res://assets/ui/retro_pack/panel_confirm_popup.png", Rect2(460, 90, 1000, 900), Vector4(12, 20, 12, 18), 2.5)
 	make_label(page, title_text, Rect2(600, 180, 720, 80), 32)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.position = Vector2(610, 295)
@@ -306,17 +384,24 @@ func show_choices(title_text: String, titles: Array[String], actions: Array[Call
 func toast(message: String) -> void:
 	if message.is_empty() or main == null:
 		return
-	if is_instance_valid(notice):
+	if is_instance_valid(notice_banner):
+		notice_banner.queue_free()
+	elif is_instance_valid(notice):
 		notice.queue_free()
-	notice = make_label(main.get_node("UILayer/OverlayStack"), message, Rect2(360, 180, 1200, 80), 26, Color("fff1cf"))
-	notice.add_theme_color_override("font_shadow_color", Color.BLACK)
-	notice.add_theme_constant_override("shadow_offset_x", 3)
-	notice.add_theme_constant_override("shadow_offset_y", 3)
-	var fading_notice: Label = notice
-	var tween: Tween = create_tween()
+	notice_banner = Control.new()
+	notice_banner.name = "CluePromptBanner"
+	notice_banner.position = Vector2(360, 180)
+	notice_banner.size = Vector2(1200, 94)
+	notice_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main.get_node("UILayer/OverlayStack").add_child(notice_banner)
+	make_nine_patch(notice_banner, "res://assets/ui/retro_pack/banner_clue_prompt.png", Rect2(0, 0, 1200, 94), Vector4(31, 12, 10, 12), 2.0)
+	notice = make_label(notice_banner, message, Rect2(95, 12, 1060, 70), 26, Color("322820"))
+	var fading_banner: Control = notice_banner
+	# 横幅替换或场景退出时自动结束其 Tween，避免引用已释放节点。
+	var tween: Tween = create_tween().bind_node(fading_banner)
 	tween.tween_interval(2.8)
-	tween.tween_property(fading_notice, "modulate:a", 0.0, 0.4)
-	tween.tween_callback(fading_notice.queue_free)
+	tween.tween_property(fading_banner, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(fading_banner.queue_free)
 
 
 func make_texture(parent: Node, path: String, bounds: Rect2, node_name: String = "") -> TextureRect:
@@ -348,7 +433,22 @@ func make_label(parent: Node, value: String, bounds: Rect2, font_size: int = 24,
 	return node
 
 
-func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, path: String = "res://assets/ui/widgets/btn_banner.png") -> Button:
+func make_nine_patch(parent: Node, path: String, bounds: Rect2, margins: Vector4, pixel_scale: float = 1.0) -> NinePatchRect:
+	var panel: NinePatchRect = NinePatchRect.new()
+	panel.texture = load(path) as Texture2D
+	panel.position = bounds.position
+	panel.size = bounds.size / pixel_scale
+	panel.scale = Vector2.ONE * pixel_scale
+	panel.patch_margin_left = int(margins.x)
+	panel.patch_margin_top = int(margins.y)
+	panel.patch_margin_right = int(margins.z)
+	panel.patch_margin_bottom = int(margins.w)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(panel)
+	return panel
+
+
+func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, path: String = "res://assets/ui/retro_pack/btn_metal_plate.png") -> Button:
 	var node: Button = Button.new()
 	node.text = value
 	node.position = bounds.position
@@ -356,11 +456,45 @@ func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, p
 	node.flat = true
 	node.add_theme_font_size_override("font_size", 24)
 	parent.add_child(node)
-	var background: TextureRect = make_texture(node, path, Rect2(Vector2.ZERO, bounds.size))
-	background.show_behind_parent = true
+	var borders: Dictionary = {
+		"res://assets/ui/retro_pack/btn_metal_plate.png": Vector4(13, 13, 13, 13),
+		"res://assets/ui/retro_pack/bar_clue_strip.png": Vector4(29, 9, 10, 9),
+		"res://assets/ui/retro_pack/tab_dual_left.png": Vector4(9, 9, 9, 8),
+		"res://assets/ui/retro_pack/tab_dual_right.png": Vector4(9, 9, 9, 8),
+	}
+	if borders.has(path):
+		var margins: Vector4 = borders[path]
+		var normal: StyleBoxTexture = StyleBoxTexture.new()
+		normal.texture = load(path) as Texture2D
+		normal.texture_margin_left = margins.x
+		normal.texture_margin_top = margins.y
+		normal.texture_margin_right = margins.z
+		normal.texture_margin_bottom = margins.w
+		normal.content_margin_left = margins.x
+		normal.content_margin_right = margins.z
+		node.flat = false
+		for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var style: StyleBoxTexture = normal.duplicate() as StyleBoxTexture
+			if state == "hover":
+				style.modulate_color = Color(1.12, 1.1, 1.02)
+			elif state == "pressed":
+				style.modulate_color = Color(0.8, 0.82, 0.74)
+			elif state == "disabled":
+				style.modulate_color = Color(0.55, 0.55, 0.55)
+			elif state == "focus":
+				style.draw_center = false
+				style.modulate_color = Color("a9dcdf")
+			node.add_theme_stylebox_override(state, style)
+		var text_color: Color = Color("f5e6c7") if path.ends_with("tab_dual_left.png") else Color("30291f")
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			node.add_theme_color_override(state, text_color)
+	else:
+		# 显式指定的旧纸卡/图标仍保留首个 TextureRect 子节点，兼容原面板 Shader。
+		var background: TextureRect = make_texture(node, path, Rect2(Vector2.ZERO, bounds.size))
+		background.show_behind_parent = true
+		node.mouse_entered.connect(func() -> void: background.modulate = Color(1.18, 1.13, 1.05))
+		node.mouse_exited.connect(func() -> void: background.modulate = Color.WHITE)
 	node.pressed.connect(action)
-	node.mouse_entered.connect(func() -> void: background.modulate = Color(1.18, 1.13, 1.05))
-	node.mouse_exited.connect(func() -> void: background.modulate = Color.WHITE)
 	return node
 
 
