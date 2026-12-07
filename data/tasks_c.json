@@ -4,7 +4,7 @@
       "id": "C-01",
       "title": "在家看店",
       "salary_tier": "high",
-      "reward_money": 1.5,
+      "reward_money": 2.5,
       "info_type": "fuzzy",
       "clue_summary": "父母反常的合理化掩饰",
       "first_clue_id": "CLUE_C01",
@@ -29,13 +29,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-02",
       "title": "替蔡姨取物",
       "salary_tier": "high",
-      "reward_money": 2.0,
+      "reward_money": 3.5,
       "info_type": "smoke",
       "clue_summary": "蔡阿姨嫌疑（袖口印子/怨练琴）",
       "first_clue_id": "CLUE_C02",
@@ -58,13 +59,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-03",
       "title": "陪万青买花",
       "salary_tier": "high",
-      "reward_money": 1.5,
+      "reward_money": 2.5,
       "info_type": "smoke",
       "clue_summary": "外来者万青对花坛有秘密",
       "first_clue_id": "CLUE_C03",
@@ -88,18 +90,19 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-04",
       "title": "整理维修工具",
       "salary_tier": "high",
-      "reward_money": 1.8,
+      "reward_money": 3.0,
       "info_type": "fuzzy",
       "clue_summary": "花坛挖出半截女式发卡",
       "first_clue_id": "CLUE_C04",
       "npc_id": "zhang_shifu",
-      "scene_id": "S6",
+      "scene_id": "S12",
       "phase": "early",
       "open_windows": [
         {
@@ -126,13 +129,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-05",
       "title": "陪顾琳练琴",
       "salary_tier": "high",
-      "reward_money": 1.5,
+      "reward_money": 2.5,
       "info_type": "smoke",
       "clue_summary": "强化蔡阿姨针对顾琳",
       "first_clue_id": "CLUE_C05",
@@ -154,13 +158,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-06",
       "title": "卖旧报废品",
       "salary_tier": "high",
-      "reward_money": 2.0,
+      "reward_money": 3.2,
       "info_type": "fuzzy",
       "clue_summary": "98年单身女职工辞职去南方误传",
       "first_clue_id": "CLUE_C06",
@@ -192,13 +197,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-07",
       "title": "替赵爷跑腿",
       "salary_tier": "high",
-      "reward_money": 1.2,
+      "reward_money": 2.2,
       "info_type": "fuzzy",
       "clue_summary": "电车噪音大与父母开店8年",
       "first_clue_id": "CLUE_C07",
@@ -221,18 +227,19 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-08",
       "title": "搬快递上楼",
       "salary_tier": "high",
-      "reward_money": 1.5,
+      "reward_money": 2.5,
       "info_type": "smoke",
       "clue_summary": "矮个子黑影被误判为外来偷贼",
       "first_clue_id": "CLUE_C08",
       "npc_id": "zhou_parents",
-      "scene_id": "S0",
+      "scene_id": "S11",
       "phase": "mid",
       "open_windows": [
         {
@@ -260,13 +267,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-09",
       "title": "商业街看摊",
       "salary_tier": "high",
-      "reward_money": 2.0,
+      "reward_money": 3.3,
       "info_type": "smoke",
       "clue_summary": "外部流窜偷金耳环与蔡阿姨泥靴",
       "first_clue_id": "CLUE_C09",
@@ -312,13 +320,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-10",
       "title": "帮奶奶择菜",
       "salary_tier": "low",
-      "reward_money": 0.8,
+      "reward_money": 1.5,
       "info_type": "smoke",
       "clue_summary": "邻里吐槽父母脾气差与蔡阿姨板脸",
       "first_clue_id": "CLUE_C10",
@@ -341,13 +350,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-11",
       "title": "帮大壮找卡",
       "salary_tier": "low",
-      "reward_money": 0.5,
+      "reward_money": 1.3,
       "info_type": "fuzzy",
       "clue_summary": "花坛底下埋宝贝童言与小雅发呆",
       "first_clue_id": "CLUE_C11",
@@ -375,13 +385,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-12",
       "title": "帮小雯查字",
       "salary_tier": "low",
-      "reward_money": 0.6,
+      "reward_money": 1.3,
       "info_type": "smoke",
       "clue_summary": "小雅要报复小琳的误导",
       "first_clue_id": "CLUE_C12",
@@ -405,13 +416,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-13",
       "title": "陪青青喂猫",
       "salary_tier": "low",
-      "reward_money": 0.5,
+      "reward_money": 1.3,
       "info_type": "fuzzy",
       "clue_summary": "流浪猫夜间在花坛炸毛乱叫",
       "first_clue_id": "CLUE_C13",
@@ -434,13 +446,14 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     },
     {
       "id": "C-14",
       "title": "帮许雅浇花",
       "salary_tier": "low",
-      "reward_money": 1.0,
+      "reward_money": 1.8,
       "info_type": "fuzzy",
       "clue_summary": "许雅羡慕玫瑰并打听关店作息",
       "first_clue_id": "CLUE_C14",
@@ -461,6 +474,7 @@
           ]
         }
       ],
+      "demo_open_windows": [{"days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "slots": [1, 2, 3, 4, 5, 6, 7]}],
       "dialogue_text": "无"
     }
   ]

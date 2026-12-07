@@ -1,13 +1,23 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
+
 config/name="十日伯劳记"
-run/main_scene="res://scenes/main/Main.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://scenes/main/StartupScreen.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="TenDayShrike"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
+
 GameConfig="*res://scripts/autoload/GameConfig.gd"
 LoopSaveManager="*res://scripts/autoload/LoopSaveManager.gd"
 TimeSystem="*res://scripts/autoload/TimeSystem.gd"
@@ -15,21 +25,31 @@ TaskManager="*res://scripts/autoload/TaskManager.gd"
 ClueManager="*res://scripts/autoload/ClueManager.gd"
 NpcManager="*res://scripts/autoload/NpcManager.gd"
 UIManager="*res://scripts/autoload/UIManager.gd"
+DemoDayOneGuard="*res://scripts/demo/DemoDayOneGuard.gd"
 
 [debug]
-file_logging/enable_file_logging=false
+
 file_logging/enable_file_logging.pc=false
 
 [display]
+
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+
+[dotnet]
+
+project/assembly_name="十日伯劳记"
+
+[layer_names]
+
+2d_physics/layer_1="WorldGroundBlocker"
+2d_physics/layer_2="InteractHotspotPick"
 
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=1
 environment/defaults/default_clear_color=Color(0.055, 0.045, 0.035, 1)

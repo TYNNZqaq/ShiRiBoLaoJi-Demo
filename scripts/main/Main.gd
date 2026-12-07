@@ -9,11 +9,12 @@ func _ready() -> void:
 	UIManager.bind_main(self)
 	TimeSystem.forced_event_triggered.connect(_on_forced_event)
 	TimeSystem.day10_settlement_reached.connect(_on_settlement)
+	TaskManager.demo_death_triggered.connect(_on_demo_death_triggered)
 	LoopSaveManager.loop_restarted.connect(_on_loop_restarted)
 	change_world_scene(String(LoopSaveManager.get_flag("current_scene", "S0")))
 	TimeSystem.check_forced_events()
-	if TimeSystem.settlement_reached:
-		call_deferred("_on_settlement")
+	if TimeSystem.settlement_reached or (GameConfig.is_demo_mode() and bool(LoopSaveManager.get_flag("demo_death_settled", false))):
+		call_deferred("_on_settlement", true)
 
 
 func change_world_scene(scene_id: String, spawn_point: String = "default") -> void:
@@ -61,8 +62,25 @@ func _present_forced_event() -> void:
 	UIManager.call("_show_action_dialogue", {"kind": "event", "id": event["id"]})
 
 
-func _on_settlement() -> void:
-	UIManager.show_settlement()
+func _on_settlement(restore_stamped: bool = false) -> void:
+	UIManager.show_settlement(restore_stamped)
+
+
+func _on_demo_death_triggered(_ending_id: String, _count: int) -> void:
+	call_deferred("_present_demo_death_sequence")
+
+
+func _present_demo_death_sequence() -> void:
+	# 延迟期间可能已翻回新周目；旧请求不得再次打开结算。
+	if not GameConfig.is_demo_mode() or not bool(LoopSaveManager.get_flag("demo_death_settled", false)):
+		return
+	UIManager.show_demo_death_sequence()
+
+
+func _exit_tree() -> void:
+	if UIManager.main == self:
+		UIManager.close_all()
+		UIManager.main = null
 
 
 func _on_loop_restarted(_count: int, _reason: String) -> void:

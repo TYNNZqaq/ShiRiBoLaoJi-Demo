@@ -1,6 +1,8 @@
 shader_type canvas_item;
 
 uniform int blood_stage : hint_range(0, 2) = 0;
+uniform float blood_intensity : hint_range(0.0, 1.0) = 1.0;
+uniform float paper_opacity : hint_range(0.0, 1.0) = 1.0;
 uniform float blood_flow_speed : hint_range(0.0, 2.0) = 0.35;
 uniform vec4 stain_color : source_color = vec4(0.45, 0.03, 0.04, 1.0); // 暗褐干血
 uniform vec4 fresh_blood_color : source_color = vec4(0.72, 0.02, 0.05, 1.0); // 鲜红渗血
@@ -37,20 +39,21 @@ void fragment() {
             // 阶段 1：纸角与钉孔周围出现暗褐血晕
             float pin_stain = smoothstep(0.26, 0.04, pin_dist + n * 0.08);
             float corner_stain = smoothstep(0.18, 0.0, edge_dist + n * 0.06) * 0.65;
-            float mask = clamp(pin_stain + corner_stain, 0.0, 0.85);
+            float mask = clamp(pin_stain + corner_stain, 0.0, 0.85) * blood_intensity;
             col = mix(col, col * stain_color.rgb * 1.4, mask);
         } else if (blood_stage >= 2) {
             // 阶段 2：整纸暗红血浸 + 随时间向下流淌的液态渗血条纹
-            float full_soak = 0.55 + n * 0.25;
+            float full_soak = (0.55 + n * 0.25) * blood_intensity;
             col = mix(col, col * stain_color.rgb * 1.2, full_soak);
 
             float drip_x = noise(vec2(UV.x * 18.0, 1.0));
             float drip_front = fract(TIME * blood_flow_speed * 0.25 + drip_x * 0.7);
             float streak = smoothstep(0.12, 0.0, abs(UV.y - drip_front)) * step(0.45, drip_x);
             float top_ooze = smoothstep(0.35, 0.02, pin_dist + n * 0.1);
-            float fresh_mask = clamp(streak * 0.8 + top_ooze * 0.9, 0.0, 1.0);
+            float fresh_mask = clamp(streak * 0.8 + top_ooze * 0.9, 0.0, 1.0) * blood_intensity;
             col = mix(col, fresh_blood_color.rgb, fresh_mask * 0.82);
         }
         COLOR = vec4(col, tex.a);
     }
+    COLOR.a *= paper_opacity;
 }

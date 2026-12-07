@@ -53,12 +53,12 @@ func _ready() -> void:
 	UIManager.make_button(self, "本时段事项", Rect2(1560, 840, 300, 88), UIManager.show_current_location_menu)
 	var controls_backdrop: ColorRect = ColorRect.new()
 	controls_backdrop.name = "ControlsHintBackdrop"
-	controls_backdrop.position = Vector2(400, 1036)
+	controls_backdrop.position = Vector2(400, 120)
 	controls_backdrop.size = Vector2(1120, 40)
 	controls_backdrop.color = Color(0.05, 0.04, 0.03, 0.68)
 	controls_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(controls_backdrop)
-	UIManager.make_label(self, "WASD / 方向键移动    E / 点击调查    TAB 物品栏    Esc 返回", Rect2(410, 1036, 1100, 40), 20, Color("f1dfb8"))
+	UIManager.make_label(self, "WASD / 方向键移动    E / 点击调查    TAB 物品栏    Esc 返回", Rect2(410, 120, 1100, 40), 20, Color("f1dfb8"))
 	item_bar = Control.new()
 	item_bar.name = "ItemBar"
 	item_bar.position = INVENTORY_POSITION
@@ -71,6 +71,8 @@ func _ready() -> void:
 	LoopSaveManager.money_changed.connect(_on_money_changed)
 	TimeSystem.time_slot_changed.connect(_on_time_changed)
 	TaskManager.active_tasks_changed.connect(_refresh)
+	TaskManager.demo_c_task_progress_changed.connect(func(_count: int, _target: int) -> void: _refresh())
+	LoopSaveManager.loop_restarted.connect(func(_count: int, _reason: String) -> void: _refresh())
 	UIManager.dialogue_finished.connect(_on_dialogue_finished)
 	UIManager.modal_state_changed.connect(_on_modal_state_changed)
 	_refresh()
@@ -166,11 +168,17 @@ func _refresh() -> void:
 	delta_label.add_theme_color_override("font_shadow_color", Color("211814"))
 	delta_label.add_theme_constant_override("shadow_offset_x", 1)
 	delta_label.add_theme_constant_override("shadow_offset_y", 1)
-	time_label.text = "第 %d 天 · %s\n自由行动剩余 %d / 49" % [TimeSystem.current_day, GameConfig.get_slot_label(TimeSystem.current_slot), TimeSystem.get_remaining_free_slots()]
+	if GameConfig.is_demo_mode():
+		var format: String = String(GameConfig.get_demo_config().get("hud_progress_format", "零工体验：%d / %d"))
+		time_label.text = "第 %d 天 · %s\n" % [TimeSystem.current_day, GameConfig.get_slot_label(TimeSystem.current_slot)] + (format % [TaskManager.demo_completed_c_tasks_count, GameConfig.get_demo_target_c_tasks()])
+	else:
+		time_label.text = "第 %d 天 · %s\n自由行动剩余 %d / 49" % [TimeSystem.current_day, GameConfig.get_slot_label(TimeSystem.current_slot), TimeSystem.get_remaining_free_slots()]
 	var titles: PackedStringArray = []
 	for task_id: String in TaskManager.accepted_task_ids.slice(0, 3):
 		titles.append("· " + String(TaskManager.tasks_c_by_id[task_id]["title"]))
 	todo_label.text = "待做事项\n" + "\n".join(titles)
+	if titles.is_empty() and GameConfig.is_demo_mode():
+		todo_label.text = "待做事项\n" + String(GameConfig.get_demo_config().get("empty_todo_hint", "· 打开左下[日记本]\n  接取街坊日常零工"))
 	_refresh_items()
 
 

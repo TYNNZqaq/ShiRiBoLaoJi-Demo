@@ -12,7 +12,7 @@
       "id": "item_cassette_flyer",
       "name": "二手店磁带宣传单",
       "category": "quest",
-      "description": "心仪已久的磁带播放器售价 25.00 元，需在第 10 天结束前买下。",
+      "description": "心仪已久的磁带播放器售价 50.00 元，需在第 10 天结束前买下。",
       "icon_path": "res://assets/placeholders/items/item_cassette_flyer.png",
       "affection_bonus": 0
     },
@@ -44,7 +44,7 @@
       "id": "item_cassette_player",
       "name": "磁带播放器",
       "category": "quest",
-      "description": "二手店的磁带播放器，售价 25.00 元。",
+      "description": "二手店的磁带播放器，售价 50.00 元。",
       "icon_path": "res://assets/placeholders/items/item_cassette_player.png",
       "affection_bonus": 0
     },

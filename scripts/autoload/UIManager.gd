@@ -4,6 +4,8 @@ signal scene_changed(scene_id: String)
 signal dialogue_finished(context: Dictionary)
 signal overlay_closed(overlay_name: String)
 signal modal_state_changed(active: bool)
+signal death_seal_stamped(variant_id: String)
+signal demo_death_seal_stamped(ending_id: String)
 
 const FONT_UI_MAIN_PATH: String = "res://assets/fonts/LXGWWenKai-Regular.ttf"
 const FONT_DIALOGUE_IMPORTANT_PATH: String = "res://assets/fonts/SourceHanSerifSC-Medium.otf"
@@ -146,11 +148,14 @@ func close_top() -> void:
 	if overlay_stack.is_empty():
 		return
 	var page: Control = overlay_stack.pop_back()
+	var closed_name: String = String(page.name)
 	if page.name == "FlowerbedCloseup" and main != null:
 		main.get("current_world").call("set_flowerbed_closeup", false)
 	page.hide()
+	# Release the name before deferred deletion, but retain the public overlay_closed payload.
+	page.name = "_closing_" + closed_name
 	page.queue_free()
-	overlay_closed.emit(String(page.name))
+	overlay_closed.emit(closed_name)
 	if not overlay_stack.is_empty():
 		overlay_stack.back().show()
 	modal_state_changed.emit(has_modal())
@@ -206,16 +211,33 @@ func show_secondhand_shop_modal() -> void:
 	show_choices("二手商店 · 磁带播放器 %.2f 元" % GameConfig.get_tape_target_price(), titles, actions)
 
 
-func show_settlement() -> void:
+func show_settlement(restore_stamped: bool = false) -> void:
 	close_all()
-	_open_scene("LoopEndOverlay")
+	var page: Control = _open_scene("LoopEndOverlay")
+	if restore_stamped and page != null and page.has_method("skip_to_stamped"):
+		page.call("skip_to_stamped")
+
+
+func show_death_ending(payload: Dictionary = {}) -> Control:
+	close_all()
+	var page: Control = _open_scene("LoopEndOverlay")
+	if page != null and page.has_method("configure_death_ending"):
+		page.call("configure_death_ending", payload)
+	return page
+
+
+func show_demo_death_sequence(skip_transition: bool = false) -> Control:
+	return show_death_ending({
+		"variant": "DEMO_DEATH_6_TASKS",
+		"skip_to_stamped": skip_transition,
+	})
 
 
 func handle_world_action(context: Dictionary) -> void:
 	if has_modal():
 		return
 	match String(context.get("kind", "")):
-		"task", "event":
+		"task", "event", "play_talk", "inquiry":
 			_show_action_dialogue(context)
 		"flowerbed":
 			show_flowerbed_closeup(true)

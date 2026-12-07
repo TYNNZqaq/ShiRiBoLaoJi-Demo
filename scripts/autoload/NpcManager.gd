@@ -62,6 +62,8 @@ func can_enter_home(npc_id: String) -> Dictionary:
 	var npc: Dictionary = npcs_by_id.get(npc_id, {})
 	if npc.is_empty():
 		return {"allowed": false, "reject_reason": "住户资料尚未开放"}
+	if GameConfig.is_demo_mode() and bool(GameConfig.get_demo_config().get("bypass_hospital_and_home_gates", true)):
+		return {"allowed": true, "reject_reason": ""}
 	var reason: String = ""
 	if npc.get("household_id", "") == "home_gu" and TimeSystem.current_day == 10 and int(LoopSaveManager.get_flag("help_gulin", 0)) < 1:
 		reason = "需要此前帮助过顾琳"

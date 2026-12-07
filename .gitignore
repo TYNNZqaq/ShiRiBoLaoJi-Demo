@@ -1,14 +1,19 @@
 # Godot 4 引擎缓存与导入临时文件
 .godot/
+AssetInfo/
 
 # AI 方案、提示词与过程产出
 codex_plan/
+CodexPlan/
 AGENTS.md
 
 # 原始美术源目录（不随工程源码提交）
 场景不大全/
 场景/
+开场/
+死亡结局/
 角色基础形象/
+角色驻场/
 智勇Sprite_Sheet/
 美术/
 

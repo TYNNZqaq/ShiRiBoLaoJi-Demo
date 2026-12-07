@@ -2,12 +2,19 @@ class_name PlayerZhiyong
 extends CharacterBody2D
 
 const SPEED: float = 540.0
+const FOOT_OFFSET_Y: float = -24.0
+const FOOT_HALF_WIDTH: float = 28.0
+const FOOT_HALF_HEIGHT: float = 9.0
+const NPC_ARRIVAL_RADIUS: float = 28.0
+const AUTO_STALL_TIMEOUT: float = 0.45
 
 var walking_bounds: Rect2 = Rect2(100, 1040, 2824, 180)
 var depth_timer: float = 0.0
 var auto_target_node: Node2D = null
 var auto_interact_radius: float = 240.0
 var auto_interact_callback: Callable = Callable()
+var _auto_stall_timer: float = 0.0
+var _last_auto_pos: Vector2 = Vector2.ZERO
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -22,6 +29,10 @@ func _ready() -> void:
 	sprite.sprite_frames = frames
 	sprite.play("idle")
 	UIManager.modal_state_changed.connect(_on_modal_state_changed)
+	var contact: Node2D = preload("res://scripts/entities/GroundContactShadow.gd").new()
+	contact.position = Vector2(0, FOOT_OFFSET_Y)
+	contact.set("shadow_width", 76.0)
+	add_child(contact)
 
 
 func _add_animation(frames: SpriteFrames, animation: String, path: String, row: int, count: int, fps: float) -> void:
@@ -34,6 +45,15 @@ func _add_animation(frames: SpriteFrames, animation: String, path: String, row: 
 		atlas.atlas = sheet
 		atlas.region = Rect2(column * 320, row * 448, 320, 448)
 		frames.add_frame(animation, atlas)
+
+
+func get_foot_y() -> float:
+	var base_y: float = global_position.y if is_inside_tree() else position.y
+	return base_y + FOOT_OFFSET_Y
+
+
+func get_foot_half_extents() -> Vector2:
+	return Vector2(FOOT_HALF_WIDTH, FOOT_HALF_HEIGHT)
 
 
 func _physics_process(delta: float) -> void:
@@ -59,14 +79,37 @@ func _physics_process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		direction.y += 1.0
 	if _auto_target_available():
-		direction = (get_interaction_position(auto_target_node) - global_position).normalized()
-	velocity = direction.normalized() * Vector2(SPEED, SPEED * 0.4)
+		var delta_vec: Vector2 = get_approach_position(auto_target_node) - global_position
+		direction = delta_vec.normalized() if delta_vec.length_squared() > 1.0 else Vector2.ZERO
+	velocity = direction.normalized() * Vector2(SPEED, SPEED * 0.4) if direction.length_squared() > 0.0 else Vector2.ZERO
 	move_and_slide()
 	position = position.clamp(walking_bounds.position, walking_bounds.end)
+	var world: Node = get_parent()
+	if world != null and world.has_method("clamp_character_to_ground"):
+		position = world.call("clamp_character_to_ground", position)
 	if direction.x != 0.0:
 		sprite.flip_h = direction.x < 0.0
 	sprite.play("run_back" if direction.y < 0.0 or depth_timer > 0.0 else ("run_side" if direction.length_squared() > 0.0 else "idle"))
-	_try_finish_auto_interaction()
+	if _try_finish_auto_interaction():
+		return
+	if _auto_target_available():
+		if global_position.distance_to(_last_auto_pos) < 4.0:
+			_auto_stall_timer += delta
+		else:
+			_auto_stall_timer = 0.0
+			_last_auto_pos = global_position
+		if _auto_stall_timer >= AUTO_STALL_TIMEOUT:
+			if get_interaction_distance_to(auto_target_node) < InteractHotspot.INTERACTION_RADIUS:
+				var target_node: Node2D = auto_target_node
+				var callback: Callable = auto_interact_callback
+				cancel_auto_interaction()
+				if target_node.has_method("get_standoff_position") and absf(target_node.global_position.x - global_position.x) > 2.0:
+					sprite.flip_h = target_node.global_position.x < global_position.x
+				sprite.play("idle")
+				if callback.is_valid():
+					callback.call()
+				return
+			cancel_auto_interaction()
 
 
 func _input(event: InputEvent) -> void:
@@ -90,12 +133,15 @@ func move_to_and_interact(target: Node2D, callback: Callable) -> void:
 		return
 	auto_target_node = target
 	auto_interact_callback = callback
+	_auto_stall_timer = 0.0
+	_last_auto_pos = global_position
 	_try_finish_auto_interaction()
 
 
 func cancel_auto_interaction() -> void:
 	auto_target_node = null
 	auto_interact_callback = Callable()
+	_auto_stall_timer = 0.0
 	velocity = Vector2.ZERO
 
 
@@ -103,8 +149,17 @@ func get_interaction_position(target: Node2D) -> Vector2:
 	var world_parent: Node2D = get_parent() as Node2D
 	var target_position: Vector2 = world_parent.to_local(target.global_position) if world_parent != null else target.global_position
 	var bounded_position: Vector2 = target_position.clamp(walking_bounds.position, walking_bounds.end)
+	if world_parent != null and world_parent.has_method("clamp_character_to_ground"):
+		bounded_position = world_parent.call("clamp_character_to_ground", bounded_position)
 	# 门牌、监控屏等可能位于行走带之外，鼠标与 E 键共用可达交互点。
 	return world_parent.to_global(bounded_position) if world_parent != null else bounded_position
+
+
+func get_approach_position(target: Node2D) -> Vector2:
+	var world_parent: Node2D = get_parent() as Node2D
+	if target != null and target.has_method("get_standoff_position"):
+		return target.call("get_standoff_position", global_position, walking_bounds, world_parent)
+	return get_interaction_position(target)
 
 
 func get_interaction_distance_to(target: Node2D) -> float:
@@ -116,11 +171,22 @@ func _auto_target_available() -> bool:
 
 
 func _try_finish_auto_interaction() -> bool:
-	if not _auto_target_available() or get_interaction_distance_to(auto_target_node) > auto_interact_radius:
+	if not _auto_target_available():
 		return false
+	var is_npc_target: bool = auto_target_node.has_method("get_standoff_position")
+	if is_npc_target:
+		if global_position.distance_to(get_approach_position(auto_target_node)) > NPC_ARRIVAL_RADIUS:
+			return false
+		if get_interaction_distance_to(auto_target_node) >= InteractHotspot.INTERACTION_RADIUS:
+			return false
+	elif get_interaction_distance_to(auto_target_node) > auto_interact_radius:
+		return false
+	var target_node: Node2D = auto_target_node
 	var callback: Callable = auto_interact_callback
 	# 先清空，避免回调切图或打开对话后在下一帧重复触发。
 	cancel_auto_interaction()
+	if is_npc_target and absf(target_node.global_position.x - global_position.x) > 2.0:
+		sprite.flip_h = target_node.global_position.x < global_position.x
 	sprite.play("idle")
 	if callback.is_valid():
 		callback.call()

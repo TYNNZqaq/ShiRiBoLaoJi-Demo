@@ -44,9 +44,319 @@
     ]
   },
   "economy": {
-    "tape_target_price": 25.0,
+    "tape_target_price": 50.0,
     "monitor_replay_cost": 0.5,
     "initial_money": 0.0
+  },
+  "demo_mode": {
+    "enabled": true,
+    "lock_to_day_one": true,
+    "max_playable_day": 1,
+    "day_one_death_ending_id": "DEMO_DEATH_DAY1_END",
+    "use_temp_dialogues": true,
+    "temp_dialogues_table": "demo_dialogues",
+    "c_task_target_count": 6,
+    "initial_accepted_count": 3,
+    "max_daily_swaps": 6,
+    "max_unfinished_swaps": 6,
+    "unlock_broad_c_pool": true,
+    "suppress_forced_events": true,
+    "bypass_hospital_and_home_gates": true,
+    "demo_death_ending_id": "DEMO_DEATH_6_TASKS",
+    "hud_progress_format": "零工体验：%d / %d",
+    "empty_todo_hint": "· 打开左下[日记本]\n  接取街坊日常零工",
+    "death_transition": {
+      "pre_delay_sec": 0.2,
+      "night_milk_fade_sec": 0.75,
+      "milk_hold_sec": 1.25,
+      "milk_still_asset": "res://assets/ui/death_ending/death_shot1_milk_bedside.png",
+      "milk_icon_fallback": "res://assets/placeholders/items/item_milk_cup.png",
+      "milk_caption": "夜深了……把妈热好的甜牛奶喝完，就该睡了。",
+      "milk_subcaption": "甜腻的困意很快漫过眼皮，日记本停在了这一页。"
+    },
+    "death_overlay": {
+      "title": "第 壹 轮 · 甜牛奶与未醒之夜",
+      "reason_label": "饮下睡前甜牛奶，在沉睡中迎来终局（Demo 体验收束）",
+      "wood_desk_bg_asset": "res://assets/ui/death_ending/death_shot2_wood_desk_bg.png",
+      "evidence_page_asset": "res://assets/ui/death_ending/death_archive_sheet.png",
+      "summary_template": "已完成街坊零工：%d / %d 项\n本轮攒下零花钱：%.2f / %.2f 元\n已记录生活线索：%d 条\n\n那些看似寻常的跑腿零工与街坊闲言背后，\n花坛与小卖部的秘密才刚刚浮出水面……",
+      "restart_button": "翻回七月一日",
+      "title_button": "返回标题",
+      "studio_seal_text": "哇星大帅 大彤大 睦子米 制作",
+      "studio_seal_asset": "res://assets/ui/death_ending/studio_death_seal_stamp.png",
+      "stamp_press_body_asset": "res://assets/ui/death_ending/stamp_press_body.png",
+      "studio_seal_fallback": "res://assets/ui/startup/author_emblem.png",
+      "seal_slam_delay_sec": 0.28,
+      "seal_slam_duration_sec": 0.18,
+      "seal_rotation_deg": -7.2,
+      "seal_shake_px": 7.0
+    },
+    "preferred_initial_tasks": [
+      "C-01",
+      "C-11",
+      "C-04"
+    ]
+  },
+  "death_ending": {
+    "body_formats": {
+      "demo_stats": "已完成街坊零工：%d / %d 项\n本轮攒下零花钱：%.2f / %.2f 元\n已记录生活线索：%d 条",
+      "loop_stats": "本轮攒下零花钱：%.2f / %.2f 元\n磁带播放器：%s\n跨周目累计线索：%d 条",
+      "has_tape": "已购买",
+      "no_tape": "未购买"
+    },
+    "studio_credit": "哇星大帅 大彤大 睦子米 制作",
+    "skip_hint": "点击或按 Space / Enter 跳至盖章结算",
+    "skip_guard_sec": 0.22,
+    "assets": {
+      "shot1_milk_bedside": "res://assets/ui/death_ending/death_shot1_milk_bedside.png",
+      "shot2_wood_desk_bg": "res://assets/ui/death_ending/death_shot2_wood_desk_bg.png",
+      "archive_sheet": "res://assets/ui/death_ending/death_archive_sheet.png",
+      "studio_seal_stamp": "res://assets/ui/death_ending/studio_death_seal_stamp.png",
+      "stamp_press_body": "res://assets/ui/death_ending/stamp_press_body.png",
+      "fallback_night_room": "res://assets/scenes/zhiyong_home_night.png",
+      "fallback_milk_icon": "res://assets/placeholders/items/item_milk_cup.png",
+      "fallback_archive_sheet": "res://assets/ui/boards/card_note_detail.png",
+      "fallback_emblem": "res://assets/ui/startup/author_emblem.png",
+      "metal_button": "res://assets/ui/retro_pack/btn_metal_plate.png"
+    },
+    "timeline": {
+      "preroll_end_sec": 0.25,
+      "shot1_fade_in_end_sec": 0.85,
+      "blink1_close_sec": 1.1,
+      "blink1_reopen_sec": 1.28,
+      "blink2_shut_sec": 1.72,
+      "shot1_end_sec": 1.95,
+      "shot2_drop_end_sec": 2.35,
+      "shot2_text_end_sec": 2.85,
+      "shot2_blood_end_sec": 3.05,
+      "shot2_silence_end_sec": 3.15,
+      "stamp_impact_sec": 3.27,
+      "stamp_hold_end_sec": 3.35,
+      "stamp_stick_end_sec": 3.4,
+      "stamp_lift_end_sec": 3.62,
+      "buttons_fade_start_sec": 4.05,
+      "buttons_fade_end_sec": 4.65,
+      "total_duration_sec": 4.8,
+      "shot2_silence_start_sec": 2.95,
+      "shot2_header_end_sec": 2.58,
+      "shot2_body_start_sec": 2.55
+    },
+    "layout": {
+      "archive_rect": [
+        400,
+        130,
+        1120,
+        760
+      ],
+      "archive_drop_offset_y": 18,
+      "seal_center": [
+        1215,
+        650
+      ],
+      "seal_size": [
+        352,
+        352
+      ],
+      "seal_rotation_deg": -7.2,
+      "stamp_body_size": [
+        380,
+        380
+      ],
+      "stamp_start_center": [
+        1310,
+        410
+      ],
+      "stamp_lift_center": [
+        1285,
+        470
+      ],
+      "stamp_start_scale": 2.35,
+      "stamp_impact_scale": 0.96,
+      "stamp_lift_scale": 1.68,
+      "stamp_start_rot_deg": -3,
+      "restart_button_rect": [
+        620,
+        922,
+        320,
+        86
+      ],
+      "title_button_rect": [
+        980,
+        922,
+        320,
+        86
+      ],
+      "shake_offsets": [
+        [
+          7,
+          -6
+        ],
+        [
+          -8,
+          5
+        ],
+        [
+          5,
+          -4
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "whisper_rect": [
+        320,
+        910,
+        1280,
+        68
+      ],
+      "header_rect": [
+        85,
+        65,
+        680,
+        34
+      ],
+      "title_rect": [
+        85,
+        114,
+        720,
+        68
+      ],
+      "divider_rect": [
+        85,
+        194,
+        940,
+        2
+      ],
+      "body_rect": [
+        85,
+        218,
+        535,
+        420
+      ],
+      "skip_hint_rect": [
+        1380,
+        1018,
+        490,
+        38
+      ],
+      "stamp_shadow_size": [
+        330,
+        210
+      ],
+      "stamp_dust_size": [
+        400,
+        400
+      ],
+      "fallback_room_rect": [
+        -980,
+        -140,
+        3024,
+        1296
+      ],
+      "fallback_milk_rect": [
+        970,
+        470,
+        180,
+        180
+      ]
+    },
+    "buttons": {
+      "restart_loop": "翻回七月一日",
+      "back_to_title": "返回标题"
+    },
+    "variants": {
+      "DEMO_DEATH_6_TASKS": {
+        "whisper_subtitle": "夜深了……把妈热好的甜牛奶喝完，就该睡了。",
+        "archive_header": "老厂家属院 · 物证封存卷宗  [编号：1999-07-DEMO]",
+        "archive_title": "第 壹 轮 · 甜牛奶与未醒之夜",
+        "reason_line": "定格事由：完成街坊日常零工后饮下睡前甜牛奶，沉入无梦长夜（Demo 体验收束）",
+        "closing_note": "那些看似寻常的跑腿零工与街坊闲言背后，\n花坛与小卖部的秘密才刚刚浮出水面……"
+      },
+      "LOOP_SLEEP_UNSOLVED": {
+        "whisper_subtitle": "第十夜的钟摆停在零点，杯底的甜味和前九晚一模一样。",
+        "archive_header": "老厂家属院 · 物证封存卷宗  [编号：1999-07-D10]",
+        "archive_title": "第 十 夜 · 沉睡于破晓之前",
+        "reason_line": "定格事由：%s，在第十夜饮下甜牛奶后再度失忆轮回",
+        "closing_note": "已解锁的线索、推理配方与人物档案将跨周目保留。\n翻回七月一日，从日常裂隙中揪出真正的幕后黑手。"
+      },
+      "LOOP_MURDERED_EXPOSED": {
+        "whisper_subtitle": "门缝外的脚步声停住了。桌上的甜牛奶，今晚格外冷。",
+        "archive_header": "老厂家属院 · 物证封存卷宗  [编号：1999-07-EXP]",
+        "archive_title": "暗 夜 封 存 · 破绽与灭口",
+        "reason_line": "定格事由：调查行踪暴露遭遇不测，线索在暗夜中被强行掐断",
+        "closing_note": "已解锁的线索、推理配方与人物档案将跨周目保留。\n下一次，在打草惊蛇之前先握紧铁证。"
+      }
+    },
+    "fps": 60,
+    "motion": {
+      "preroll_blur_amount": 2.8,
+      "preroll_dim_amount": 0.85,
+      "stamp_appear_speed": 3.5,
+      "milk_zoom_in": 1.012,
+      "milk_zoom_final": 1.022,
+      "milk_fade_sec": 0.35,
+      "whisper_start_sec": 0.35,
+      "whisper_fade_sec": 0.4,
+      "whisper_alpha": 0.92,
+      "ghost_duration_sec": 0.95,
+      "ghost_alpha": 0.42,
+      "ghost_offset": [
+        22,
+        9
+      ],
+      "ghost_frequency": [
+        7.5,
+        5
+      ],
+      "ghost_tint": [
+        1.05,
+        0.96,
+        0.86
+      ],
+      "blink_half_openness": 0.52,
+      "blink_reopen_openness": 0.7,
+      "sheet_drop_sec": 0.26,
+      "sheet_drop_scale": 1.015,
+      "desk_fade_sec": 0.18,
+      "shadow_start_scale": 1.85,
+      "shadow_end_scale": 1.02,
+      "shadow_start_alpha": 0.1,
+      "shadow_end_alpha": 0.56,
+      "ink_settle_sec": 0.15,
+      "ink_start_tint": [
+        1.08,
+        0.96,
+        0.95,
+        0.94
+      ],
+      "impact_flash_alpha": 0.16,
+      "impact_flash_sec": 0.08,
+      "dust_scale_start": 0.88,
+      "dust_scale_end": 1.26,
+      "dust_alpha": 0.45,
+      "dust_duration_sec": 0.2,
+      "button_slide_px": 12,
+      "button_fade_sec": 0.55,
+      "button_enable_fraction": 0.25,
+      "subtitle_font_size": 28,
+      "header_font_size": 22,
+      "title_font_size": 44,
+      "body_font_size": 25,
+      "skip_hint_font_size": 20
+    },
+    "colors": {
+      "warm_black": "#0e0b09",
+      "paper_ink": "#322820",
+      "title_ink": "#30291f",
+      "muted": "#82776b",
+      "cinnabar": "#762c29",
+      "subtitle": "#f4e4c1"
+    }
   },
   "task_rules": {
     "max_daily_swaps": 2,
@@ -102,6 +412,783 @@
     "S10": "StairwellA",
     "S11": "StairwellB",
     "S12": "ZhangRepairShop"
+  },
+  "scene_npcs": {
+    "positions": {
+      "StreetResidentialA": {
+        "doudou": [
+          370,
+          1264
+        ],
+        "lao_wu": [
+          720,
+          1246
+        ],
+        "zhao_dazhuang": [
+          1040,
+          1268
+        ],
+        "gulin": [
+          1390,
+          1266
+        ],
+        "chen_xiaowen": [
+          1555,
+          1280
+        ],
+        "xuya": [
+          1865,
+          1284
+        ],
+        "wanqing": [
+          2020,
+          1302
+        ],
+        "zhou_qingqing": [
+          2290,
+          1302
+        ],
+        "cai_ayi": [
+          220,
+          1288
+        ],
+        "zhaojianguo": [
+          220,
+          1224
+        ]
+      },
+      "StreetResidentialB": {
+        "wangxiufang": [
+          1175,
+          1234
+        ],
+        "chen_parents": [
+          1540,
+          1242
+        ],
+        "chen_xiaowen": [
+          1785,
+          1246
+        ],
+        "zhaojianguo": [
+          2120,
+          1302
+        ],
+        "zhang_shifu": [
+          2350,
+          1302
+        ],
+        "wanqing": [
+          2570,
+          1284
+        ]
+      },
+      "ZhiyongHome": {
+        "heyigang": [
+          1020,
+          1096
+        ],
+        "zhengxiuxiu": [
+          2100,
+          1096
+        ]
+      },
+      "XuyaHome": {
+        "xuya_mother": [
+          1120,
+          1092
+        ],
+        "xuya_parents": [
+          1460,
+          1096
+        ],
+        "xuya_father": [
+          1790,
+          1092
+        ],
+        "xuya": [
+          2220,
+          1098
+        ]
+      },
+      "GulinHome": {
+        "gu_yiwei": [
+          680,
+          1098
+        ],
+        "gulin_mother": [
+          1100,
+          1092
+        ],
+        "gulin_parents": [
+          1320,
+          1096
+        ],
+        "gulin_father": [
+          1520,
+          1096
+        ],
+        "wanqing": [
+          1840,
+          1094
+        ],
+        "gulin": [
+          2235,
+          1098
+        ]
+      },
+      "TramCrossing": {
+        "li_jingguan": [
+          1760,
+          1262
+        ],
+        "tram_driver": [
+          2210,
+          1262
+        ]
+      },
+      "StairwellA": {
+        "wangxiufang": [
+          1185,
+          1094
+        ],
+        "lao_wu": [
+          2560,
+          1094
+        ]
+      },
+      "StairwellB": {
+        "cai_ayi": [
+          1185,
+          1094
+        ],
+        "zhou_parents": [
+          2560,
+          1096
+        ]
+      },
+      "ZhangRepairShop": {
+        "zhang_shifu": [
+          1695,
+          1094
+        ],
+        "cai_ayi": [
+          2330,
+          1094
+        ]
+      }
+    },
+    "facings": {
+      "StreetResidentialA": {
+        "doudou": "right",
+        "lao_wu": "right",
+        "zhao_dazhuang": "right",
+        "gulin": "right",
+        "chen_xiaowen": "left",
+        "xuya": "right",
+        "wanqing": "left",
+        "zhou_qingqing": "left",
+        "cai_ayi": "left",
+        "zhaojianguo": "left"
+      },
+      "StreetResidentialB": {
+        "wangxiufang": "right",
+        "chen_parents": "left",
+        "chen_xiaowen": "left",
+        "zhaojianguo": "left",
+        "zhang_shifu": "left",
+        "wanqing": "left"
+      },
+      "ZhiyongHome": {
+        "heyigang": "left",
+        "zhengxiuxiu": "left"
+      },
+      "XuyaHome": {
+        "xuya_mother": "right",
+        "xuya_parents": "left",
+        "xuya_father": "left",
+        "xuya": "right"
+      },
+      "GulinHome": {
+        "gu_yiwei": "right",
+        "gulin_mother": "right",
+        "gulin_parents": "left",
+        "gulin_father": "left",
+        "wanqing": "left",
+        "gulin": "left"
+      },
+      "TramCrossing": {
+        "li_jingguan": "right",
+        "tram_driver": "left"
+      },
+      "StairwellA": {
+        "wangxiufang": "left",
+        "lao_wu": "left"
+      },
+      "StairwellB": {
+        "cai_ayi": "left",
+        "zhou_parents": "left"
+      },
+      "ZhangRepairShop": {
+        "zhang_shifu": "left",
+        "cai_ayi": "left"
+      }
+    },
+    "fallback_slots": {
+      "StreetResidentialA": [
+        [
+          220,
+          1288
+        ],
+        [
+          370,
+          1264
+        ],
+        [
+          720,
+          1246
+        ],
+        [
+          1040,
+          1268
+        ],
+        [
+          1390,
+          1266
+        ],
+        [
+          1865,
+          1284
+        ]
+      ],
+      "StreetResidentialB": [
+        [
+          1175,
+          1234
+        ],
+        [
+          1480,
+          1242
+        ],
+        [
+          1785,
+          1246
+        ],
+        [
+          2120,
+          1302
+        ],
+        [
+          2350,
+          1302
+        ],
+        [
+          2620,
+          1284
+        ]
+      ],
+      "ZhiyongHome": [
+        [
+          620,
+          1096
+        ],
+        [
+          880,
+          1096
+        ],
+        [
+          1160,
+          1096
+        ],
+        [
+          1620,
+          1096
+        ],
+        [
+          2100,
+          1096
+        ],
+        [
+          2640,
+          1096
+        ]
+      ],
+      "XuyaHome": [
+        [
+          680,
+          1096
+        ],
+        [
+          1120,
+          1092
+        ],
+        [
+          1460,
+          1096
+        ],
+        [
+          1790,
+          1092
+        ],
+        [
+          2220,
+          1098
+        ],
+        [
+          2540,
+          1098
+        ]
+      ],
+      "GulinHome": [
+        [
+          680,
+          1096
+        ],
+        [
+          1100,
+          1092
+        ],
+        [
+          1460,
+          1096
+        ],
+        [
+          1840,
+          1094
+        ],
+        [
+          2235,
+          1098
+        ],
+        [
+          2540,
+          1098
+        ]
+      ],
+      "TramCrossing": [
+        [
+          820,
+          1264
+        ],
+        [
+          1140,
+          1264
+        ],
+        [
+          1460,
+          1264
+        ],
+        [
+          1760,
+          1262
+        ],
+        [
+          2020,
+          1272
+        ],
+        [
+          2240,
+          1262
+        ]
+      ],
+      "StairwellA": [
+        [
+          520,
+          1116
+        ],
+        [
+          820,
+          1116
+        ],
+        [
+          1185,
+          1094
+        ],
+        [
+          1465,
+          1094
+        ],
+        [
+          2460,
+          1094
+        ],
+        [
+          2660,
+          1094
+        ]
+      ],
+      "StairwellB": [
+        [
+          520,
+          1116
+        ],
+        [
+          820,
+          1116
+        ],
+        [
+          1185,
+          1094
+        ],
+        [
+          1465,
+          1094
+        ],
+        [
+          2460,
+          1096
+        ],
+        [
+          2660,
+          1096
+        ]
+      ],
+      "ZhangRepairShop": [
+        [
+          640,
+          1102
+        ],
+        [
+          1040,
+          1094
+        ],
+        [
+          1240,
+          1094
+        ],
+        [
+          1695,
+          1094
+        ],
+        [
+          2280,
+          1094
+        ],
+        [
+          2540,
+          1094
+        ]
+      ]
+    },
+    "placement": {
+      "minimum_spacing_px": 150,
+      "group_half_width_px": 140,
+      "depth_spacing_px": 64,
+      "stagger_y_px": 14,
+      "safe_margin_px": 100,
+      "door_priority_radius_px": 130
+    },
+    "hospitalization": {
+      "day_min": 3,
+      "discharged_flag": "zhang_discharged"
+    },
+    "ambient_residents": {
+      "StreetResidentialA": [
+        {
+          "npc_id": "lao_wu",
+          "action_kind": "inquiry"
+        },
+        {
+          "npc_id": "cai_ayi",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "gulin",
+          "action_kind": "play_talk",
+          "requires_play_slot": true
+        },
+        {
+          "npc_id": "xuya",
+          "action_kind": "play_talk",
+          "requires_play_slot": true
+        },
+        {
+          "npc_id": "doudou",
+          "action_kind": "play_talk",
+          "requires_play_slot": true
+        },
+        {
+          "npc_id": "zhao_dazhuang",
+          "action_kind": "play_talk",
+          "requires_play_slot": true
+        },
+        {
+          "npc_id": "chen_xiaowen",
+          "action_kind": "play_talk",
+          "requires_play_slot": true
+        },
+        {
+          "npc_id": "zhou_qingqing",
+          "action_kind": "play_talk",
+          "requires_play_slot": true
+        }
+      ],
+      "StreetResidentialB": [
+        {
+          "npc_id": "zhaojianguo",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "wanqing",
+          "action_kind": "visit"
+        }
+      ],
+      "ZhiyongHome": [
+        {
+          "npc_id": "heyigang",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "zhengxiuxiu",
+          "action_kind": "visit"
+        }
+      ],
+      "XuyaHome": [
+        {
+          "npc_id": "xuya_mother",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "xuya_father",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "xuya",
+          "action_kind": "visit"
+        }
+      ],
+      "GulinHome": [
+        {
+          "npc_id": "gulin_mother",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "gulin_father",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "gulin",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "wanqing",
+          "action_kind": "visit"
+        },
+        {
+          "npc_id": "gu_yiwei",
+          "action_kind": "visit",
+          "day_min": 10
+        }
+      ],
+      "StairwellA": [
+        {
+          "npc_id": "wangxiufang",
+          "action_kind": "visit"
+        }
+      ],
+      "StairwellB": [
+        {
+          "npc_id": "zhou_parents",
+          "action_kind": "visit"
+        }
+      ],
+      "ZhangRepairShop": [
+        {
+          "npc_id": "zhang_shifu",
+          "action_kind": "visit",
+          "hide_when_hospitalized": true
+        }
+      ],
+      "TramCrossing": [
+        {
+          "npc_id": "li_jingguan",
+          "action_kind": "inquiry",
+          "day_min": 10
+        },
+        {
+          "npc_id": "tram_driver",
+          "action_kind": "inquiry",
+          "day_min": 10
+        }
+      ]
+    }
+  },
+  "scene_grounding": {
+    "StreetResidentialA": {
+      "anchor_bounds": [
+        100,
+        1224,
+        2824,
+        80
+      ],
+      "spawn_anchor_y": 1304,
+      "spawn_overrides": {
+        "default": [
+          520,
+          1280
+        ]
+      },
+      "floor_profile": [
+        [
+          100,
+          1200
+        ],
+        [
+          1840,
+          1200
+        ],
+        [
+          1925,
+          1248
+        ],
+        [
+          2320,
+          1248
+        ],
+        [
+          2380,
+          1276
+        ],
+        [
+          2820,
+          1276
+        ],
+        [
+          2924,
+          1200
+        ]
+      ]
+    },
+    "StreetResidentialB": {
+      "anchor_bounds": [
+        100,
+        1224,
+        2824,
+        80
+      ],
+      "spawn_anchor_y": 1304,
+      "floor_profile": [
+        [
+          100,
+          1268
+        ],
+        [
+          1130,
+          1268
+        ],
+        [
+          1175,
+          1200
+        ],
+        [
+          1850,
+          1200
+        ],
+        [
+          1960,
+          1268
+        ],
+        [
+          2520,
+          1268
+        ],
+        [
+          2600,
+          1200
+        ],
+        [
+          2924,
+          1200
+        ]
+      ]
+    },
+    "TramCrossing": {
+      "anchor_bounds": [
+        100,
+        1224,
+        2824,
+        80
+      ],
+      "spawn_anchor_y": 1264,
+      "floor_profile": [
+        [
+          100,
+          1200
+        ],
+        [
+          2924,
+          1200
+        ]
+      ]
+    }
+  },
+  "startup": {
+    "game_title": "十日伯劳记",
+    "author_credit": "哇星大帅 大彤大 睦子米 制作",
+    "intro_fade_in_sec": 0.4,
+    "author_fade_in_sec": 0.5,
+    "author_hold_sec": 1.1,
+    "author_fade_out_sec": 0.5,
+    "world_fade_in_sec": 0.45,
+    "flight_duration_sec": 2.4,
+    "landing_duration_sec": 0.75,
+    "landing_approach_sec": 0.25,
+    "perch_hold_day_sec": 1.85,
+    "night_fade_sec": 1.5,
+    "stiffen_sec": 0.16,
+    "release_sec": 0.18,
+    "fall_duration_sec": 1.06,
+    "blackout_fade_sec": 0.25,
+    "blackout_hold_sec": 0.6,
+    "dawn_fade_sec": 1.5,
+    "dawn_blackout_fade_sec": 0.3,
+    "title_fade_sec": 0.7,
+    "skip_fade_sec": 0.18,
+    "menu_fade_in_sec": 0.45,
+    "scene_fade_sec": 0.28,
+    "bg_pan_start": 108.0,
+    "bg_pan_end": 534.0,
+    "fg_pan_start": 120.0,
+    "fg_pan_end": 600.0,
+    "perch_anchor_canvas": [2240.0, 328.0],
+    "flight_start_canvas": [2800.0, 220.0],
+    "corpse_screen_origin": [1196.0, 990.0],
+    "corpse_display_size": [141.0, 106.0],
+    "fly_fps": 10.0,
+    "landing_fps": 8.0,
+    "fly_torso_pivot": [128.0, 132.0],
+    "perch_cell_pivots": [[140.0, 172.0], [133.0, 180.0], [128.0, 188.0], [128.0, 188.0], [128.0, 188.0], [128.0, 188.0]],
+    "landing_first_torso_landmark": [157.0, 135.0],
+    "landing_approach_canvas": [120.0, -58.0],
+    "flight_arc_canvas_px": -14.0,
+    "fall_first_grip_pivots": [[126.0, 179.0], [127.0, 166.0]],
+    "fall_torso_pivot": [128.0, 128.0],
+    "release_drop_canvas_px": 9.0,
+    "fall_end_canvas_y": 1220.0,
+    "fall_initial_velocity_canvas": 110.0,
+    "fall_sway_canvas_px": 5.0,
+    "fall_corridor_screen": [1160.0, 1380.0],
+    "night_tint": [0.46, 0.58, 0.76, 1.0],
+    "skip_hint": "点击或按 Space / Enter / Esc 跳过",
+    "save_summary_format": "第%d周目 · D%d · %s · %.2f 元",
+    "menu": {
+      "continue": "继续调查",
+      "new_game": "开始新游戏",
+      "controls": "操作说明",
+      "quit": "退出游戏"
+    },
+    "reset_confirm_title": "开始新游戏",
+    "reset_confirm_body": "将彻底清除当前轮回进度及所有跨周目线索、推理记录、已结识人物与人物笔记，回到第1周目 D1_1。\n\n确认清除并重新开始吗？",
+    "reset_confirm_accept": "确认清除并开始",
+    "reset_confirm_cancel": "取消",
+    "controls_lines": [
+      "WASD / 方向键移动",
+      "E / 点击调查",
+      "TAB 物品栏",
+      "日记本管理任务/线索/推理/人物",
+      "Esc 返回"
+    ],
+    "controls_return": "返回"
   },
   "play_npcs": [
     "gulin",

@@ -108,6 +108,19 @@ func accuse(npc_ids: Array[String]) -> void:
 
 
 func get_ending_result() -> Dictionary:
+	if GameConfig.is_demo_mode() and bool(get_flag("demo_death_settled", false)):
+		var demo_overlay: Dictionary = GameConfig.get_demo_config().get("death_overlay", {})
+		return {
+			"success": false,
+			"is_demo_death": true,
+			"ending_id": String(get_flag("demo_ending_id", "DEMO_DEATH_6_TASKS")),
+			"reason": String(demo_overlay.get("reason_label", "遭遇不测")),
+			"money": get_money(),
+			"has_bought_tape": bool(run_data.get("has_bought_tape", false)),
+			"clues": get_persistent_list("unlocked_clues").size(),
+			"demo_completed_c_tasks": int(get_component_state("tasks").get("demo_c_count", 0)),
+			"demo_target_c_tasks": GameConfig.get_demo_target_c_tasks()
+		}
 	var rules: Dictionary = GameConfig.get_section("ending_rules")
 	var truth_found: bool = true
 	for clue_id: String in rules.get("core_clues", []):
@@ -133,6 +146,50 @@ func restart_loop(reason: String = "manual") -> void:
 	loop_restarted.emit(int(persistent_data["loop_count"]), reason)
 	money_changed.emit(get_money(), 0.0)
 	save_game()
+
+
+func has_save_file() -> bool:
+	if not FileAccess.file_exists(storage_path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(storage_path))
+	return parsed is Dictionary and int(parsed.get("version", 0)) == 1 and parsed.get("persistent") is Dictionary and parsed.get("run") is Dictionary
+
+
+func get_save_summary() -> Dictionary:
+	var time_state: Dictionary = get_component_state("time")
+	var slot: int = int(time_state.get("slot", 1))
+	return {
+		"loop_count": int(persistent_data.get("loop_count", 1)),
+		"day": int(time_state.get("day", 1)),
+		"slot": slot,
+		"slot_label": GameConfig.get_slot_label(slot),
+		"money": get_money(),
+	}
+
+
+func reset_all_save() -> void:
+	_reset_persistent()
+	_reset_run()
+	# 与普通周目重启共用通知，各业务单例自行清除本轮状态。
+	loop_restarted.emit(int(persistent_data["loop_count"]), "new_game")
+	money_changed.emit(get_money(), 0.0)
+	save_game()
+
+
+func delete_save_file() -> void:
+	if FileAccess.file_exists(storage_path):
+		var error: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(storage_path))
+		if error != OK:
+			push_error("无法删除存档：%s" % error_string(error))
+			return
+	# 删除时禁止信号订阅者意外重新落盘，随后恢复原自动存档开关。
+	var was_autosave_enabled: bool = autosave_enabled
+	autosave_enabled = false
+	_reset_persistent()
+	_reset_run()
+	loop_restarted.emit(int(persistent_data["loop_count"]), "delete_save")
+	money_changed.emit(get_money(), 0.0)
+	autosave_enabled = was_autosave_enabled
 
 
 func save_game() -> void:

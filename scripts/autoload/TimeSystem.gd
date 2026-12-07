@@ -11,6 +11,7 @@ var current_slot: int = 1
 var play_talks_used_in_slot: int = 0
 var meal_taken_today: bool = false
 var settlement_reached: bool = false
+var day_rollover_interceptor: Callable
 
 
 func _ready() -> void:
@@ -92,9 +93,18 @@ func reset_play_talk_count() -> void:
 
 
 func check_forced_events() -> void:
+	if GameConfig.is_demo_mode() and bool(GameConfig.get_demo_config().get("suppress_forced_events", true)):
+		return
 	for event: Dictionary in TaskManager.get_available_events():
 		if event.get("trigger_mode", "") == "forced":
 			forced_event_triggered.emit(String(event["id"]))
+
+
+func mark_demo_settlement_reached() -> void:
+	if settlement_reached:
+		return
+	settlement_reached = true
+	_store()
 
 
 func advance_slot(steps: int = 1) -> void:
@@ -107,6 +117,12 @@ func advance_slot(steps: int = 1) -> void:
 		current_slot += 1
 		play_talks_used_in_slot = 0
 		if current_slot > 7:
+			if day_rollover_interceptor.is_valid():
+				current_slot = 7
+				if bool(day_rollover_interceptor.call(current_day)):
+					_store()
+					break
+				current_slot = 8
 			current_slot = 1
 			current_day += 1
 			meal_taken_today = false
@@ -124,6 +140,10 @@ func advance_slot(steps: int = 1) -> void:
 
 func _settle() -> void:
 	if settlement_reached:
+		return
+	# 第六项若恰在 D10_6 完成，也只走 Demo 结算信号。
+	if GameConfig.is_demo_mode() and bool(LoopSaveManager.get_flag("demo_death_settled", false)):
+		mark_demo_settlement_reached()
 		return
 	settlement_reached = true
 	_store()

@@ -5,6 +5,8 @@ signal task_accepted(task_id: String)
 signal task_replaced(old_id: String, new_id: String, remaining_swaps: int)
 signal task_completed(task_id: String, reward_money: float, granted_clues: Array[String])
 signal active_tasks_changed()
+signal demo_c_task_progress_changed(completed_count: int, target_count: int)
+signal demo_death_triggered(ending_id: String, completed_count: int)
 
 signal event_completed(event_id: String)
 signal action_rejected(reason: String)
@@ -20,6 +22,8 @@ var replaced_task_ids: Array[String] = []
 var swaps_used_today: int = 0
 var replaced_unfinished_count: int = 0
 var pool_day: int = 0
+var demo_completed_c_tasks_count: int = 0
+var _completing_task: bool = false
 
 
 func _ready() -> void:
@@ -46,19 +50,51 @@ func _restore() -> void:
 	swaps_used_today = int(state.get("swaps", 0))
 	replaced_unfinished_count = replaced_task_ids.size()
 	pool_day = int(state.get("day", 0))
+	demo_completed_c_tasks_count = maxi(0, int(state.get("demo_c_count", 0)))
 	refresh_daily_tasks(TimeSystem.current_day)
+	demo_c_task_progress_changed.emit(demo_completed_c_tasks_count, GameConfig.get_demo_target_c_tasks())
 
 
 func _store() -> void:
 	replaced_unfinished_count = replaced_task_ids.size()
-	LoopSaveManager.set_component_state("tasks", {"accepted": accepted_task_ids, "backup": backup_task_ids, "completed": completed_today_ids, "first": first_done_in_loop_ids, "events": completed_event_ids, "swaps": swaps_used_today, "replaced": replaced_task_ids, "day": pool_day})
+	LoopSaveManager.set_component_state("tasks", {"accepted": accepted_task_ids, "backup": backup_task_ids, "completed": completed_today_ids, "first": first_done_in_loop_ids, "events": completed_event_ids, "swaps": swaps_used_today, "replaced": replaced_task_ids, "day": pool_day, "demo_c_count": demo_completed_c_tasks_count})
 
 
 func _window_matches(task: Dictionary, day: int, slot: int = -1) -> bool:
-	for window: Dictionary in task.get("open_windows", []):
+	var windows: Array = task.get("open_windows", [])
+	if GameConfig.is_demo_mode() and bool(GameConfig.get_demo_config().get("unlock_broad_c_pool", true)):
+		if not task.has("demo_open_windows"):
+			return not task.is_empty() and day >= 1 and day <= 10 and (slot < 0 or (slot >= 1 and slot <= 7))
+		windows = task["demo_open_windows"]
+	for window: Dictionary in windows:
 		if _numbers_include(window.get("days", []), day) and (slot < 0 or _numbers_include(window.get("slots", []), slot)):
 			return true
 	return false
+
+
+func _ordered_task_ids() -> Array[String]:
+	var result: Array[String] = []
+	if GameConfig.is_demo_mode():
+		for task_id: String in GameConfig.get_demo_config().get("preferred_initial_tasks", []):
+			if tasks_c_by_id.has(task_id) and task_id not in first_done_in_loop_ids and task_id not in result:
+				result.append(task_id)
+		for task_id: String in tasks_c_by_id:
+			if task_id not in first_done_in_loop_ids and task_id not in result:
+				result.append(task_id)
+	for task_id: String in tasks_c_by_id:
+		if task_id not in result:
+			result.append(task_id)
+	return result
+
+
+func get_max_daily_swaps() -> int:
+	var rules: Dictionary = GameConfig.get_demo_config() if GameConfig.is_demo_mode() else GameConfig.get_section("task_rules")
+	return maxi(0, int(rules.get("max_daily_swaps", 2)))
+
+
+func get_max_unfinished_swaps() -> int:
+	var rules: Dictionary = GameConfig.get_demo_config() if GameConfig.is_demo_mode() else GameConfig.get_section("task_rules")
+	return maxi(0, int(rules.get("max_unfinished_swaps", 2)))
 
 
 func _numbers_include(values: Array, expected: int) -> bool:
@@ -79,9 +115,10 @@ func refresh_daily_tasks(day: int) -> void:
 	completed_today_ids.clear()
 	replaced_task_ids.clear()
 	swaps_used_today = 0
-	for task_id: String in tasks_c_by_id:
+	var initial_cap: int = int(GameConfig.get_demo_config().get("initial_accepted_count", 3)) if GameConfig.is_demo_mode() else 2
+	for task_id: String in _ordered_task_ids():
 		if _window_matches(tasks_c_by_id[task_id], day, TimeSystem.current_slot):
-			if accepted_task_ids.size() < 2:
+			if accepted_task_ids.size() < initial_cap:
 				accepted_task_ids.append(task_id)
 			else:
 				backup_task_ids.append(task_id)
@@ -103,8 +140,7 @@ func accept_task(task_id: String) -> bool:
 
 
 func replace_task(old_task_id: String, new_task_id: String) -> bool:
-	var rules: Dictionary = GameConfig.get_section("task_rules")
-	if old_task_id not in accepted_task_ids or new_task_id not in backup_task_ids or swaps_used_today >= int(rules.get("max_daily_swaps", 2)) or replaced_unfinished_count >= int(rules.get("max_unfinished_swaps", 2)) or old_task_id in completed_today_ids:
+	if old_task_id not in accepted_task_ids or new_task_id not in backup_task_ids or swaps_used_today >= get_max_daily_swaps() or replaced_unfinished_count >= get_max_unfinished_swaps() or old_task_id in completed_today_ids:
 		return false
 	var index: int = accepted_task_ids.find(old_task_id)
 	accepted_task_ids[index] = new_task_id
@@ -114,7 +150,7 @@ func replace_task(old_task_id: String, new_task_id: String) -> bool:
 	replaced_task_ids.append(new_task_id)
 	swaps_used_today += 1
 	_store()
-	task_replaced.emit(old_task_id, new_task_id, int(rules.get("max_daily_swaps", 2)) - swaps_used_today)
+	task_replaced.emit(old_task_id, new_task_id, get_max_daily_swaps() - swaps_used_today)
 	active_tasks_changed.emit()
 	LoopSaveManager.save_game()
 	return true
@@ -127,6 +163,8 @@ func try_replace_task_at(slot_index: int) -> bool:
 
 
 func has_pending_forced_event() -> bool:
+	if GameConfig.is_demo_mode() and bool(GameConfig.get_demo_config().get("suppress_forced_events", true)):
+		return false
 	for event: Dictionary in get_available_events():
 		if event.get("trigger_mode", "") == "forced":
 			return true
@@ -134,12 +172,13 @@ func has_pending_forced_event() -> bool:
 
 
 func can_complete_task(task_id: String) -> bool:
-	return task_id in accepted_task_ids and task_id not in completed_today_ids and _window_matches(tasks_c_by_id.get(task_id, {}), TimeSystem.current_day, TimeSystem.current_slot) and not TimeSystem.settlement_reached and not has_pending_forced_event()
+	return not _completing_task and task_id in accepted_task_ids and task_id not in completed_today_ids and _window_matches(tasks_c_by_id.get(task_id, {}), TimeSystem.current_day, TimeSystem.current_slot) and not TimeSystem.settlement_reached and not has_pending_forced_event()
 
 
 func complete_task(task_id: String) -> Dictionary:
 	if not can_complete_task(task_id):
 		return {}
+	_completing_task = true
 	var task: Dictionary = tasks_c_by_id[task_id]
 	var first: bool = task_id not in first_done_in_loop_ids
 	var reward: float = float(task.get("reward_money", 0.0))
@@ -155,10 +194,30 @@ func complete_task(task_id: String) -> Dictionary:
 	LoopSaveManager.add_money(reward)
 	NpcManager.record_help(String(task["npc_id"]))
 	NpcManager.change_affection(String(task["npc_id"]), int(GameConfig.get_section("npc_rules").get("task_affection", 5)))
+	if GameConfig.is_demo_mode():
+		demo_completed_c_tasks_count += 1
+	var demo_death: bool = GameConfig.is_demo_mode() and demo_completed_c_tasks_count >= GameConfig.get_demo_target_c_tasks()
+	var ending_id: String = String(GameConfig.get_demo_config().get("demo_death_ending_id", "DEMO_DEATH_6_TASKS"))
+	if demo_death:
+		LoopSaveManager.set_flag("demo_death_settled", true)
+		LoopSaveManager.set_flag("demo_ending_id", ending_id)
+		LoopSaveManager.set_flag("murdered", true)
 	_store()
+	if GameConfig.is_demo_mode():
+		demo_c_task_progress_changed.emit(demo_completed_c_tasks_count, GameConfig.get_demo_target_c_tasks())
 	task_completed.emit(task_id, reward, clues)
 	active_tasks_changed.emit()
 	TimeSystem.advance_slot()
+	if demo_death:
+		TimeSystem.mark_demo_settlement_reached()
+		_store()
+		LoopSaveManager.save_game()
+	_completing_task = false
+	# 同步信号处理期间刷新过的任务锚点须在事务完成后恢复可交互状态。
+	active_tasks_changed.emit()
+	if demo_death:
+		demo_death_triggered.emit(ending_id, demo_completed_c_tasks_count)
+		return {"money": reward, "clues": clues, "is_first_time": first, "demo_death_triggered": true}
 	return {"money": reward, "clues": clues, "is_first_time": first}
 
 
@@ -209,8 +268,10 @@ func get_expected_income_summary() -> Dictionary:
 func reset_for_new_loop() -> void:
 	first_done_in_loop_ids.clear()
 	completed_event_ids.clear()
+	demo_completed_c_tasks_count = 0
 	pool_day = 0
 	refresh_daily_tasks(1)
+	demo_c_task_progress_changed.emit(0, GameConfig.get_demo_target_c_tasks())
 
 
 func _on_loop_restarted(_count: int, _reason: String) -> void:
@@ -220,7 +281,7 @@ func _on_loop_restarted(_count: int, _reason: String) -> void:
 func _on_slot_changed(day: int, _slot: int, _night: bool) -> void:
 	# 已接任务保留到当天结束；备选池仅显示当前窗口可接任务。
 	backup_task_ids.clear()
-	for task_id: String in tasks_c_by_id:
+	for task_id: String in _ordered_task_ids():
 		if task_id not in accepted_task_ids and task_id not in completed_today_ids and _window_matches(tasks_c_by_id[task_id], day, TimeSystem.current_slot):
 			backup_task_ids.append(task_id)
 	_store()

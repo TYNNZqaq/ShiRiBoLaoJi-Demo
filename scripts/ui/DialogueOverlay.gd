@@ -5,6 +5,9 @@ var confirmed: bool = false
 var portrait: TextureRect
 var speaker_label: Label
 var body_label: Label
+var pages: Array[String] = ["无"]
+var page_index: int = 0
+var confirm_hint: Label
 
 
 func _ready() -> void:
@@ -21,7 +24,7 @@ func _ready() -> void:
 	speaker_label.name = "SpeakerNameLabel"
 	body_label = UIManager.make_label(self, "无", Rect2(510, 854, 880, 100), 36)
 	body_label.name = "BodyLabel"
-	var confirm_hint: Label = UIManager.make_label(self, "点击 / Enter 确认", Rect2(1170, 950, 260, 44), 20, Color("f6e2bd"))
+	confirm_hint = UIManager.make_label(self, "点击 / Enter 确认", Rect2(1170, 950, 260, 44), 20, Color("f6e2bd"))
 	confirm_hint.name = "ConfirmHint"
 	confirm_hint.add_theme_color_override("font_shadow_color", Color("1b1714"))
 	confirm_hint.add_theme_constant_override("shadow_offset_x", 2)
@@ -31,25 +34,71 @@ func _ready() -> void:
 
 func display_dialogue(speaker_id: String, speaker_name: String, payload: Dictionary) -> void:
 	context = payload.duplicate(true)
+	confirmed = false
+	page_index = 0
 	var npc: Dictionary = NpcManager.npcs_by_id.get(speaker_id, {})
 	portrait.texture = load(String(npc.get("portrait_path", "res://assets/placeholders/portraits/he_zhiyong_bust.png"))) as Texture2D
 	speaker_label.text = speaker_name
 	var tier: String = String(payload.get("tier", "normal"))
 	body_label.add_theme_font_override("font", UIManager.get_dialogue_font(tier))
-	# 正文不接受任何传入文本，始终只有这一个占位字。
-	body_label.text = "无"
+	if GameConfig.is_demo_dialogue_enabled():
+		body_label.position = Vector2(556, 876)
+		body_label.size = Vector2(780, 78)
+		body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body_label.add_theme_font_override("font", UIManager.get_dialogue_font())
+		body_label.add_theme_font_size_override("font_size", 24)
+		body_label.add_theme_color_override("font_color", Color("322820"))
+		var is_repeat: bool = String(payload.get("kind", "")) == "task" and String(payload.get("id", "")) in TaskManager.first_done_in_loop_ids
+		var dialogue_payload: Dictionary = context.duplicate(true)
+		# 饭桌热点只传 kind，按结算所用时段补齐餐别，仅影响展示。
+		if String(dialogue_payload.get("kind", "")) == "meal" and not dialogue_payload.has("meal"):
+			dialogue_payload["meal"] = "lunch" if TimeSystem.current_slot in [3, 4] else "dinner"
+		pages = GameConfig.resolve_demo_dialogue_pages(speaker_id, dialogue_payload, is_repeat)
+	else:
+		# 正式原型布局与正文原样保留，不接受 payload 中的替代文本。
+		# 先清掉长对白再设字号与尺寸，避免 Label 的最小高度撑大旧布局。
+		body_label.text = "无"
+		body_label.add_theme_font_size_override("font_size", 36)
+		body_label.position = Vector2(510, 854)
+		body_label.size = Vector2(880, 100)
+		body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		body_label.add_theme_color_override("font_color", Color("322820"))
+		pages = ["无"]
+	_render_current_page()
+
+
+func _render_current_page() -> void:
+	body_label.text = pages[clampi(page_index, 0, pages.size() - 1)]
+	if is_instance_valid(confirm_hint):
+		if pages.size() > 1 and page_index < pages.size() - 1:
+			confirm_hint.text = "点击 / Enter 继续 (%d/%d)" % [page_index + 1, pages.size()]
+		else:
+			confirm_hint.text = "点击 / Enter 确认"
+
+
+func advance_or_confirm() -> void:
+	if confirmed:
+		return
+	if page_index < pages.size() - 1:
+		page_index += 1
+		_render_current_page()
+	else:
+		confirm()
 
 
 func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		confirm()
+		advance_or_confirm()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_accept") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		confirm()
+		advance_or_confirm()
 
 
 func confirm() -> void:

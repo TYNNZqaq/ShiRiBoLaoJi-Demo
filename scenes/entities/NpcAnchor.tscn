@@ -1,8 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/entities/NpcAnchor.gd" id="1"]
 [sub_resource type="RectangleShape2D" id="Hit"]
-size = Vector2(300, 220)
+resource_local_to_scene = true
+size = Vector2(180, 364)
+
+[sub_resource type="CapsuleShape2D" id="Foot"]
+resource_local_to_scene = true
+radius = 9.0
+height = 72.0
 
 [node name="NpcAnchor" type="Area2D"]
 script = ExtResource("1")
@@ -10,7 +16,19 @@ collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -60)
+position = Vector2(0, -194)
 shape = SubResource("Hit")
 
 [node name="AvatarSprite" type="Sprite2D" parent="."]
+position = Vector2(0, -196.849)
+scale = Vector2(0.47486, 0.47486)
+
+[node name="FootBlocker" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+input_pickable = false
+
+[node name="FootCollision" type="CollisionShape2D" parent="FootBlocker"]
+position = Vector2(0, -24)
+rotation = 1.5707964
+shape = SubResource("Foot")

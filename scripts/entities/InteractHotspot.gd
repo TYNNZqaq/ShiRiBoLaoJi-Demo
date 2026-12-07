@@ -14,6 +14,8 @@ var interaction_icon: TextureRect
 var caption_base_y: float = -42.0
 var _proximity_shown: bool = false
 var _caption_tween: Tween
+var keyboard_priority: int = 0
+var keyboard_priority_radius: float = 120.0
 
 
 func _ready() -> void:
@@ -47,8 +49,16 @@ func _ready() -> void:
 	interaction_icon.hide()
 	prompt.hide()
 	input_event.connect(_on_input_event)
-	mouse_entered.connect(func() -> void: modulate = Color(1.2, 1.15, 1.0))
-	mouse_exited.connect(func() -> void: modulate = Color.WHITE)
+	mouse_entered.connect(_set_hovered.bind(true))
+	mouse_exited.connect(_set_hovered.bind(false))
+
+
+func _set_hovered(value: bool) -> void:
+	modulate = Color(1.2, 1.15, 1.0) if value else Color.WHITE
+
+
+func _keyboard_priority_for(player: PlayerZhiyong) -> int:
+	return keyboard_priority if player.get_interaction_distance_to(self) <= keyboard_priority_radius else 0
 
 
 func _process(_delta: float) -> void:
@@ -87,12 +97,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if UIManager.has_modal():
 		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_E or event.keycode == KEY_E):
-		# 同一按键仅交给距离最近的交互点。
+		# 门口近处优先通行；其余区域只交给距离最近的交互点。
 		var player: PlayerZhiyong = get_tree().get_first_node_in_group("player") as PlayerZhiyong
 		if player == null or player.get_interaction_distance_to(self) >= INTERACTION_RADIUS or is_queued_for_deletion():
 			return
+		var distance: float = player.get_interaction_distance_to(self)
+		var priority: int = _keyboard_priority_for(player)
 		for other: Node in get_tree().get_nodes_in_group("interact_hotspot"):
-			if other != self and other is Node2D and not other.is_queued_for_deletion() and player.get_interaction_distance_to(other) < player.get_interaction_distance_to(self):
+			if other == self or not other is InteractHotspot or other.is_queued_for_deletion():
+				continue
+			var candidate: InteractHotspot = other as InteractHotspot
+			var other_distance: float = player.get_interaction_distance_to(candidate)
+			if other_distance >= INTERACTION_RADIUS:
+				continue
+			var other_priority: int = candidate._keyboard_priority_for(player)
+			if other_priority > priority or (other_priority == priority and (other_distance < distance or (is_equal_approx(other_distance, distance) and candidate.get_instance_id() < get_instance_id()))):
 				return
 		get_viewport().set_input_as_handled()
 		player.cancel_auto_interaction()
