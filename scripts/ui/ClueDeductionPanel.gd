@@ -5,16 +5,27 @@ var note_area: Control
 var clue_list: VBoxContainer
 var preview: Label
 var result_label: Label
+var fx_layer: Control
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIManager.make_texture(self, "res://assets/ui/boards/bg_task_blurred.png", Rect2(270, 145, 1110, 760))
-	UIManager.make_texture(self, "res://assets/ui/boards/overlay_clue_pins.png", Rect2(330, 245, 950, 550))
-	UIManager.make_label(self, "推理台 · 选择 2–4 条线索", Rect2(400, 155, 800, 64), 32, Color("f3e4c6"))
+	if UIManager.has_skin_asset("deduction_pad"):
+		UIManager.make_skin_layer(self,"deduction_pad","",Rect2(300,190,1020,620),"DeductionPad")
+	else:
+		UIManager.make_texture(self, "res://assets/ui/boards/bg_task_blurred.png", Rect2(270, 145, 1110, 760))
+		UIManager.make_texture(self, "res://assets/ui/boards/overlay_clue_pins.png", Rect2(330, 245, 950, 550))
+	UIManager.make_skin_layer(self,"deduction_index_liner","",Rect2(1355,150,380,740),"DeductionIndexLiner")
+	var title: Label = UIManager.make_label(self, "推理台 · 选择 2–4 条线索", Rect2(400, 120, 800, 56), 32, Color("f3e4c6"))
+	title.name = "DeductionTitle"
 	note_area = Control.new()
 	note_area.name = "DeductionSlots"
 	add_child(note_area)
+	UIManager.make_pin(self,Vector2(810,500),"ThreadHub")
+	fx_layer = Control.new()
+	fx_layer.name = "DeductionFxLayer"
+	fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fx_layer)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "CollectedClueList"
 	scroll.position = Vector2(1385, 165)
@@ -25,7 +36,10 @@ func _ready() -> void:
 	scroll.add_child(clue_list)
 	UIManager.make_texture(self, "res://assets/ui/boards/card_note_detail.png", Rect2(1370, 490, 345, 330))
 	preview = UIManager.make_label(self, "点击右侧线索投入推理台；点击便签移除。", Rect2(1420, 545, 245, 220), 20)
-	result_label = UIManager.make_label(self, "", Rect2(420, 780, 840, 65), 24, Color("f3e4c6"))
+	preview.clip_text = true
+	preview.size = Vector2(245,220)
+	result_label = UIManager.make_label(self, "", Rect2(420, 814, 840, 42), 22, Color("f3e4c6"))
+	result_label.name = "DeductionResult"
 	UIManager.make_button(self, "推 理", Rect2(1380, 845, 320, 92), _deduce)
 	UIManager.make_button(self, "清空", Rect2(900, 865, 270, 78), func() -> void: selected_ids.clear(); _refresh())
 	UIManager.make_button(self, "返回线索本", Rect2(470, 865, 330, 78), func() -> void:
@@ -42,18 +56,13 @@ func _refresh() -> void:
 			child.queue_free()
 	for clue: Dictionary in ClueManager.get_unlocked_clues():
 		var clue_id: String = String(clue["id"])
-		var button: Button = UIManager.make_button(clue_list, ("✓ " if clue_id in selected_ids else "") + String(clue["title"]), Rect2(0, 0, 280, 64), _toggle.bind(clue_id))
+		var button: Button = UIManager.make_button(clue_list, ("✓ " if clue_id in selected_ids else "") + String(clue["title"]), Rect2(0, 0, 280, 64), _toggle.bind(clue_id), UIManager.skin_path("choice_strip","res://assets/ui/retro_pack/btn_metal_plate.png"))
 		button.custom_minimum_size = Vector2(280, 64)
 		button.add_theme_font_size_override("font_size", 18)
 	for index: int in range(selected_ids.size()):
 		var clue_id: String = selected_ids[index]
 		var origin: Vector2 = Vector2(440 + (index % 2) * 435, 270 + (index / 2) * 235)
-		var line: Line2D = Line2D.new()
-		line.width = 3.0
-		line.default_color = Color("762c29")
-		line.add_point(origin + Vector2(150, 70))
-		line.add_point(Vector2(810, 500))
-		note_area.add_child(line)
+		_make_thread(index,origin+Vector2(155,6),Vector2(810,500))
 		var button: Button = UIManager.make_button(note_area, "", Rect2(origin, Vector2(310, 210)), _toggle.bind(clue_id), "res://assets/ui/boards/card_note_detail.png")
 		var paper: TextureRect = button.get_child(0) as TextureRect
 		var blood: ShaderMaterial = ShaderMaterial.new()
@@ -69,6 +78,7 @@ func _refresh() -> void:
 		outline.material = glow
 		UIManager.make_label(button, String(ClueManager.clues_by_id[clue_id]["title"]), Rect2(45, 45, 220, 105), 24, Color("fff0cb") if ClueManager.get_clue_blood_stage(clue_id) == 2 else Color("322820"))
 		UIManager.make_label(button, "接近度 %d / 2 · 点击移除" % ClueManager.get_clue_blood_stage(clue_id), Rect2(38, 152, 234, 40), 17)
+		UIManager.make_pin(note_area,origin+Vector2(155,6),"Pin_%d" % index)
 	result_label.text = "当前 %d / 4 条线索" % selected_ids.size()
 
 
@@ -87,6 +97,7 @@ func _toggle(clue_id: String) -> void:
 func _deduce() -> void:
 	var result: Dictionary = ClueManager.attempt_deduction(selected_ids)
 	if bool(result.get("success", false)):
+		_play_success_fx()
 		var output: String = String(result["output_clue_id"])
 		selected_ids = [output]
 		_refresh()
@@ -94,3 +105,81 @@ func _deduce() -> void:
 		result_label.text = "推理完成 · " + String(ClueManager.clues_by_id[output]["title"])
 	else:
 		result_label.text = "这些线索尚未构成完整推理"
+		_play_failure_fx()
+
+
+func _thread_points(a: Vector2, b: Vector2, sag: float) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	var count: int = maxi(3,int(UIManager.skin_settings("motion").get("thread_points",9)))
+	var control: Vector2 = (a+b)*0.5+Vector2(0,2*sag)
+	for i: int in range(count):
+		var t: float = float(i)/float(count-1)
+		points.append((1-t)*(1-t)*a+2*(1-t)*t*control+t*t*b)
+	return points
+
+
+func _make_thread(index: int, a: Vector2, b: Vector2) -> void:
+	var thread: Node2D = Node2D.new()
+	thread.name = "CottonThread_%d" % index
+	thread.set_meta("a",a)
+	thread.set_meta("b",b)
+	note_area.add_child(thread)
+	for is_shadow: bool in [true,false]:
+		var line: Line2D = Line2D.new()
+		line.name = "ThreadShadow" if is_shadow else "ThreadMain"
+		line.width = 5.0 if is_shadow else 3.2
+		line.default_color = Color(0.08,0.04,0.03,0.42) if is_shadow else Color("762c29")
+		line.antialiased = true
+		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		line.end_cap_mode = Line2D.LINE_CAP_ROUND
+		if is_shadow:
+			line.position = Vector2(3,5)
+		elif UIManager.has_skin_asset("cotton_tile"):
+			line.texture = load(UIManager.skin_path("cotton_tile")) as Texture2D
+			line.texture_mode = Line2D.LINE_TEXTURE_TILE
+			line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		thread.add_child(line)
+	_set_sag(float(UIManager.skin_settings("motion").get("thread_sag_px",14)),thread)
+
+
+func _set_sag(sag: float, thread: Node2D) -> void:
+	var points: PackedVector2Array = _thread_points(thread.get_meta("a"),thread.get_meta("b"),sag)
+	thread.get_node("ThreadShadow").points = points
+	thread.get_node("ThreadMain").points = points
+
+
+func _play_success_fx() -> void:
+	if not UIManager.ui_motion_enabled():
+		return
+	var settings: Dictionary = UIManager.skin_settings("motion")
+	for child: Node in note_area.get_children():
+		child.reparent(fx_layer)
+		if child is Control:
+			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			for control: Node in child.find_children("*","Control",true,false):
+				control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t: Tween = create_tween().bind_node(child)
+		if child.name.begins_with("CottonThread_"):
+			t.tween_method(_set_sag.bind(child),float(settings.get("thread_sag_px",14)),0.0,float(settings.get("thread_snap_sec",0.22)))
+			t.tween_property(child,"modulate",Color(1.6,0.7,0.6),0.06)
+		else:
+			t.tween_interval(float(settings.get("thread_snap_sec",0.22)))
+		var target: Vector2 = Vector2(810,500)
+		if child is Control:
+			target -= child.size*0.5
+		t.tween_property(child,"position",target,0.18)
+		t.parallel().tween_property(child,"modulate:a",0.0,0.18)
+		t.tween_callback(child.queue_free)
+
+
+func _play_failure_fx() -> void:
+	if not UIManager.ui_motion_enabled():
+		return
+	for child: Node in note_area.get_children():
+		if child.name.begins_with("CottonThread_"):
+			var t: Tween = create_tween().bind_node(child)
+			t.tween_method(_shake_thread.bind(child),0.0,1.0,float(UIManager.skin_settings("motion").get("thread_fail_sec",0.36)))
+
+
+func _shake_thread(t: float, thread: Node2D) -> void:
+	thread.position.x = float(UIManager.skin_settings("motion").get("thread_fail_shake_px",6))*sin(t*40)*(1-t)

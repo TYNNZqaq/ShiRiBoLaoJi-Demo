@@ -47,15 +47,17 @@ func _draw() -> void:
 			draw_colored_polygon(bird, ink)
 			draw_line(size * Vector2(0.24, 0.56), size * Vector2(0.13, 0.93), ink, 2.0)
 		"body":
-			draw_set_transform(Vector2.ZERO, 0.0, size / Vector2(380, 380))
-			_ellipse(Vector2(204, 284), Vector2(127, 69), Color("6e1b19"))
-			_ellipse(Vector2(198, 267), Vector2(127, 69), Color("3b1f18"))
-			_ellipse(Vector2(198, 255), Vector2(122, 57), Color("593126"))
-			_ellipse(Vector2(184, 235), Vector2(56, 31), Color("9b7a42"))
-			draw_polygon(PackedVector2Array([Vector2(121, 116), Vector2(213, 116), Vector2(226, 228), Vector2(145, 243)]), PackedColorArray([Color("3d1e16")]))
-			draw_circle(Vector2(161, 106), 72, Color("3d1e16"))
-			draw_arc(Vector2(155, 99), 62, 3.4, 5.6, 48, Color("734636"), 3.0, true)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# Orthographic top view: the circular contact footprint shares the paper seal's center.
+			draw_circle(center, radius * 0.825, Color("301b15"))
+			draw_circle(center, radius * 0.79, Color("593126"))
+			for index: int in range(-8, 9):
+				var offset: float = float(index) * radius * 0.085
+				var half_chord: float = sqrt(maxf(0.0, pow(radius * 0.76, 2.0) - offset * offset))
+				draw_line(center + Vector2(-half_chord, offset), center + Vector2(half_chord, offset), Color(0.19, 0.095, 0.055, 0.24), 1.2, true)
+			draw_circle(center, radius * 0.40, Color("473124"))
+			draw_circle(center, radius * 0.36, Color("9b7a42"))
+			draw_circle(center, radius * 0.29, Color("3d1e16"))
+			draw_arc(center, radius * 0.255, 3.4, 5.6, 48, Color("734636"), 3.0, true)
 		"milk":
 			draw_rect(Rect2(size * 0.22, size * Vector2(0.56, 0.64)), Color(0.85, 0.86, 0.82, 0.35), false, 3.0)
 			draw_rect(Rect2(size * Vector2(0.24, 0.66), size * Vector2(0.52, 0.18)), Color("efe6d5"))

@@ -1,4 +1,19 @@
 {
+  "hud_money_derivatives": {
+    "source": "assets/ui/widgets/hud_progress_bar.png",
+    "original_source": "美术/美术/processce.png",
+    "size": [946, 141],
+    "source_track_rect": [74, 34, 814, 60],
+    "empty_panel": "assets/ui/widgets/hud_progress_bar_empty.png",
+    "fill": "assets/ui/widgets/hud_progress_bar_fill.png",
+    "fill_size": [814, 60],
+    "derive_script": "tools/derive_hud_money_art.gd",
+    "ruler_major_sample": [147, 110, 7, 25],
+    "ruler_minor_sample": [223, 117, 4, 15],
+    "ruler_divisions": 50,
+    "ruler_major_every": 5,
+    "note": "Slot exterior and baked ruler pixels stay identical to source. Runtime resamples original brass ticks into fifty equal intervals aligned to the main slot."
+  },
   "ui": {
     "source": "美术/美术/ui.png",
     "size": [
@@ -641,5 +656,924 @@
         "h": 84
       }
     ]
+  },
+  "world_prompts": {
+    "slices": [
+      {
+        "output": "res://assets/ui/world_prompts/tag_hotspot_kraft_9slice.png",
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 84,
+        "nine_patch_margins": [
+          24,
+          16,
+          24,
+          16
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "6ec8820ecf91a1d847b3d8dc77d81b5b06400c11b7bd7694bbe8970b5ec0f714",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/world_prompts/badge_key_brass_e.png",
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 44,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "ff6d8caaa0b74bdb53da02ad4cc82c86108777d69af7b1ab0412f0c8c7179c28",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/world_prompts/pin_distant_glint.png",
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "40ef7d630f74651f753aad4609bf0f56a901ba38e49c12b281068fe5f28490a0",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/world_prompts/marker_npc_story_seal.png",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "62130fb6418bc89dd7e1bbf9d5a5cdae40c1eb0ad07b479ccc9d547903a9cc79",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/world_prompts/marker_npc_task_clip.png",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "105e38c1577be536ff93543572c0f76be56f28d8a9609bf0f40cfd763112e317",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/world_prompts/cursor_walk_chalk_ring.png",
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 48,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "e6f468a707c3f67b1836957ea8427b3ff0c2ba87acd833b144d32ecbfc7ce00e",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      }
+    ]
+  },
+  "standalone_overlays": {
+    "slices": [
+      {
+        "output": "res://assets/ui/overlays/liner_diary_ruled_spread.png",
+        "x": 0,
+        "y": 0,
+        "w": 1420,
+        "h": 780,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "4880949d47f574363f610bd929db3ece5859f37230af00871577ab972bbb2654",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/overlays/liner_clue_kraft_spread.png",
+        "x": 0,
+        "y": 0,
+        "w": 1420,
+        "h": 780,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "333b263610c9c4ba858ec0751d71a98e152a466147a70dcd9fe129b0f8684b25",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/overlays/pad_cork_deduction_overlay.png",
+        "x": 0,
+        "y": 0,
+        "w": 1020,
+        "h": 620,
+        "nine_patch_margins": [
+          28,
+          28,
+          28,
+          28
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "9db47103972b56662270e556c2885c2d0eb955e443005b7442a00d1f91067b14",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/overlays/liner_right_page_index.png",
+        "x": 0,
+        "y": 0,
+        "w": 380,
+        "h": 740,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "ed1991ce70daea0b5032984a639fdfa2469438d8506fa5673454c86d6ced6be0",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/overlays/overlay_map_compound_foldout.png",
+        "x": 0,
+        "y": 0,
+        "w": 960,
+        "h": 640,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "a6d541c5ce1fb71daae1f5a4ec24ce6aaaec5902a5ee4842d9985d1c5f90278a",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/overlays/inspect_evidence_tray.png",
+        "x": 0,
+        "y": 0,
+        "w": 540,
+        "h": 540,
+        "nine_patch_margins": [
+          36,
+          36,
+          36,
+          36
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "acb8d5d3b14f7535df4d6b18584784b20d33bb599a1c620a90a301e23593efc6",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/overlays/victory_cassette_overlay.png",
+        "x": 0,
+        "y": 0,
+        "w": 850,
+        "h": 810,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "5f753b5547a116c6c5bf48c5ff0e16d1f275dec543d2dd583e39b9c186973b42",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      }
+    ]
+  },
+  "ui5_retro_hud_widgets": {
+    "output": "res://美术/美术/ui5_retro_hud_widgets.png",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "dacf35aed00a748fc5d5aadcae054ad651c4533720e21fa4704a75562c98c725",
+    "slices": [
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/hud_tear_calendar_card.png",
+        "x": 32,
+        "y": 32,
+        "w": 360,
+        "h": 116,
+        "nine_patch_margins": [
+          16,
+          26,
+          16,
+          14
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "5963aa3e0f746a808448beb632325dbf8ebc5e3a611645dc8dea7290d99b497d",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/hud_todo_ruled_slip.png",
+        "x": 416,
+        "y": 32,
+        "w": 356,
+        "h": 216,
+        "nine_patch_margins": [
+          20,
+          28,
+          20,
+          22
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "9b5ffd4062fee715331c1cd254f9548917e024263a57ecd47183658c85327f19",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/hud_pencilbox_tray.png",
+        "x": 796,
+        "y": 32,
+        "w": 540,
+        "h": 148,
+        "nine_patch_margins": [
+          24,
+          18,
+          24,
+          18
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "b157090b3a31327ff7b98570c7104867a55e623fc8eab876f6f1d809e8a4fa9c",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/panel_clipboard_popup.png",
+        "x": 32,
+        "y": 304,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          48,
+          64,
+          48,
+          52
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "f12ce519054df2971f30b7e7cecbc3007777698b29ddf246ee6a64078ddf3f8c",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/btn_paper_choice_strip.png",
+        "x": 568,
+        "y": 304,
+        "w": 680,
+        "h": 74,
+        "nine_patch_margins": [
+          36,
+          12,
+          20,
+          12
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "f2cff1b2c586340201f5cf3a33a85dc19ead056d00bbbd880ae73be9d654c781",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/btn_metal_plate_hd.png",
+        "x": 1272,
+        "y": 304,
+        "w": 340,
+        "h": 92,
+        "nine_patch_margins": [
+          24,
+          20,
+          24,
+          20
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "36969cad1712863a5e04e3825166923760b518900d3339e2461c2a8c69ed208d",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/tab_bookmark_kraft_active.png",
+        "x": 568,
+        "y": 420,
+        "w": 180,
+        "h": 96,
+        "nine_patch_margins": [
+          18,
+          14,
+          24,
+          14
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "cd7929aae33f07bff5f8fb3014397ee4933f824d1c1328d0bed63ec4204e4861",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/tab_bookmark_kraft_idle.png",
+        "x": 772,
+        "y": 420,
+        "w": 180,
+        "h": 96,
+        "nine_patch_margins": [
+          18,
+          14,
+          24,
+          14
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "ea15632ba16d63a95952a7288ce56054bbe2598c774c37fff954ce7da93125e2",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/pin_brass_red_tack.png",
+        "x": 976,
+        "y": 420,
+        "w": 48,
+        "h": 48,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "e649663d18bc97013fbdf617a2acb4130f4275f98125f6b1f401cc7c7b0af0f2",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/line_red_cotton_tile.png",
+        "x": 1048,
+        "y": 420,
+        "w": 64,
+        "h": 16,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "d59ad778b161eb0b1ca86428cf76501fb670bd3bcfcb42c178525c690e57ae62",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/stamp_task_done.png",
+        "x": 1136,
+        "y": 440,
+        "w": 128,
+        "h": 64,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "25eaf89ec54ad4ac11c5f1f758ed47256a27daf1ffd7a61b26f7bd473ecc33c4",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/stamp_case_solved.png",
+        "x": 568,
+        "y": 552,
+        "w": 240,
+        "h": 240,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "7b5c8b9b8db5e143239c7e35b587e0c978f052f2d753a2d752f982c1524fbdfb",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/atlas_slices/ui5/avatar_unknown_charcoal_256.png",
+        "x": 840,
+        "y": 552,
+        "w": 256,
+        "h": 256,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "1c0df63f2213235a659b41bc2d28e2d3ed170b1238a0287ed8b2af0b308726d7",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      }
+    ],
+    "alpha_clean_threshold": 0.02
+  },
+  "ui6_items_sheet": {
+    "output": "res://美术/美术/ui6_items_sheet.png",
+    "w": 2304,
+    "h": 2304,
+    "sha256": "580b90098c16f0fde7f605dd455763fad45c098ebcc7307f4694ed5ef7da7ceb",
+    "slices": [
+      {
+        "output": "res://assets/ui/items_formal/item_demolition_notice.png",
+        "x": 32,
+        "y": 32,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "3e02576c6ebfb798ae4448b70b29fea741290f2e087295882d48f8c5e59f5c8a",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_cassette_flyer.png",
+        "x": 608,
+        "y": 32,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "27a7666fb2c8722574e63a36baa5d799acd3328e57f7f9ffb5ae9213e44074eb",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_milk_cup.png",
+        "x": 1184,
+        "y": 32,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "fc358b08cfcb44ae92663fe122e5b890994fa5b61da7b49b2a6007ba410dc09d",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_candy.png",
+        "x": 1760,
+        "y": 32,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "a7bb3b3a52359d0453415c2a65f706aabde3f767d3ddd156db04483f961b2175",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_flower_bookmark.png",
+        "x": 32,
+        "y": 608,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "483135d07db543a6e4ce4a84c894b165e51895db2d3aaaf20e685e9ade362d4c",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_cassette_player.png",
+        "x": 608,
+        "y": 608,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "68c3d461babb7f158b8b7a82e421810ca31b70cfbc960b31a62f08e70dbab2be",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_comic_book.png",
+        "x": 1184,
+        "y": 608,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "86e3ec7e1616a13bdb18231df78e37a8be398e2a57dac746de5af63ac16a812c",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_fresh_flower.png",
+        "x": 1760,
+        "y": 608,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "8ef3076febcdd2f5263c7d284c1571fbd641a19717cb37598152af88105ba4fe",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_garden_trowel.png",
+        "x": 32,
+        "y": 1184,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "e768a44a85d19fbd2fd95b87c0a8182cd1cae1f09c88e165ec7cf13dd2715ba3",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_gold_earring.png",
+        "x": 608,
+        "y": 1184,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "935c281796cd30d1f4a001f6be1628aa8f4551590ddf8332a14f305911fd8d5b",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_hairpin_half.png",
+        "x": 1184,
+        "y": 1184,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "5580749d3b8a064a24f25c83b1934de9a166b7d000a167a855d9d640972ba6c5",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_monitor_tape.png",
+        "x": 1760,
+        "y": 1184,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "4741127dcb9b7244df5100eb5984e5326829e13613b6adaf9188c82c4c2cdb96",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_toolbox_oil.png",
+        "x": 32,
+        "y": 1760,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "1cf172348864de806efb8a47f24deed9d4fb2fec52505829866392b55ffb4605",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/items_formal/item_withered_flower.png",
+        "x": 608,
+        "y": 1760,
+        "w": 512,
+        "h": 512,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "8f1a36c1b791d4f9f55684b0d9d4a2e7ec1ea101feae48944b5c6de6b20ffd05",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      }
+    ],
+    "alpha_clean_threshold": 0.02
+  },
+  "ui7_clues_polaroids": {
+    "output": "res://美术/美术/ui7_clues_polaroids.png",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "9c6c9c58e9d6b42e5a0fc57d5b283294e62105a9316fd90e903039fb7b2b2cfa",
+    "slices": [
+      {
+        "output": "res://assets/ui/clues_formal/polaroid_frame_clean.png",
+        "x": 32,
+        "y": 32,
+        "w": 300,
+        "h": 400,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "d61755da1b4d6c5830147a946e76e18f45b67e841638e2ef0b8e81613da29fe6",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/polaroid_locked_back.png",
+        "x": 364,
+        "y": 32,
+        "w": 300,
+        "h": 400,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "88f5aaa2949400f85ffdac03a3be1313d20c2a4eb593534e871c3cc8b5d2601e",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_demolition_notice.png",
+        "x": 32,
+        "y": 464,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "7da92516391859c71f193dcf5353688d8adf5d694c9be187b096a67ec48cba7d",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_flowerbed_broken.png",
+        "x": 312,
+        "y": 464,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "02c9704cc2f12dcb3aeaa2cb86bf584483a5e2fcd51e60c580aafcfbb5624102",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_flower_feud.png",
+        "x": 592,
+        "y": 464,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "01559de02c6bc6f3e8d98a2e17085c2e6173213ecb2ddfeda68a44b775d3fa89",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_worker_old_photo.png",
+        "x": 872,
+        "y": 464,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "4a9f5549d10f9a6e153e8ac8f2b8e822e54a324b229ae703db152bd6eb09e5ba",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_store_night_window.png",
+        "x": 32,
+        "y": 744,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "a5e47df60cd6e745545e2add43d9bc4727485319a5d2b05f987030b220f6df11",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_hairpin_half.png",
+        "x": 312,
+        "y": 744,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "9a4b9827bf9129c185a4899d9aef9543a6f29568d43ed61608766434beae964d",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_cctv_static.png",
+        "x": 592,
+        "y": 744,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "a7b971651ff0f83395ef6c7916e6b76642ee6f3bdcd5003ab15ba272c5544d12",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_stray_cat_night.png",
+        "x": 872,
+        "y": 744,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "4b038370fe34d2771e13579b461b0935659790b9b41c14cc096c37a9e85822c2",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_ded_guarded_flowerbed.png",
+        "x": 32,
+        "y": 1024,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "9f0cfba3b013bc82205650817f8164d9d1bd8e62040aa622af8d7387a5982711",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      },
+      {
+        "output": "res://assets/ui/clues_formal/clue_illust_ded_relic_hairpin.png",
+        "x": 312,
+        "y": 1024,
+        "w": 248,
+        "h": 248,
+        "nine_patch_margins": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha_clean_threshold": 0.02,
+        "sha256": "002731eab4de0b12f9b75f17be5e79af982225f39934fb98e7171f7eb23e21e2",
+        "already_integrated": false,
+        "integration_action": "new_asset"
+      }
+    ],
+    "alpha_clean_threshold": 0.02
   }
 }

@@ -1,6 +1,7 @@
 extends Node2D
 
 var shadow_width: float = 88.0
+var pulse_tween: Tween
 
 
 func _ready() -> void:
@@ -14,3 +15,16 @@ func _draw() -> void:
 	for layer: int in range(8, 0, -1):
 		var radius: float = float(layer) / 8.0
 		draw_circle(Vector2.ZERO, radius, Color(0.08, 0.065, 0.045, 0.025 + (1.0 - radius) * 0.04))
+
+
+func pulse(width_from: float, width_to: float, sec: float) -> void:
+	if pulse_tween != null:
+		pulse_tween.kill()
+	pulse_tween = create_tween().bind_node(self)
+	pulse_tween.tween_method(_set_width, width_from, width_to, sec * 0.5)
+	pulse_tween.tween_method(_set_width, width_to, width_from, sec * 0.5)
+
+
+func _set_width(value: float) -> void:
+	shadow_width = value
+	queue_redraw()

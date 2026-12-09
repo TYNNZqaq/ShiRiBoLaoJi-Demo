@@ -8,6 +8,7 @@ var body_label: Label
 var pages: Array[String] = ["无"]
 var page_index: int = 0
 var confirm_hint: Label
+var portrait_tween: Tween
 
 
 func _ready() -> void:
@@ -18,17 +19,23 @@ func _ready() -> void:
 	add_child(dim)
 	portrait = UIManager.make_texture(self, "res://assets/characters/portraits/he_zhiyong_bust.png", Rect2(120, 270, 620, 620), "PortraitLayer")
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var portrait_material: ShaderMaterial = ShaderMaterial.new()
+	portrait_material.shader = preload("res://shaders/portrait_edge_blend.gdshader")
+	portrait.material = portrait_material
 	UIManager.make_texture(self, "res://assets/ui/widgets/dialogue_panel_full.png", Rect2(448, 800, 1024, 203), "TalkPanel")
 	# 完整底图已自带名牌，只在框内绘制姓名，不再叠加第二块名牌。
-	speaker_label = UIManager.make_label(self, "", Rect2(608, 838, 310, 34), 24, Color("f6e2bd"))
+	speaker_label = UIManager.make_label(self, "", Rect2(582, 827, 336, 36), 24, Color("f6e2bd"))
 	speaker_label.name = "SpeakerNameLabel"
 	body_label = UIManager.make_label(self, "无", Rect2(510, 854, 880, 100), 36)
 	body_label.name = "BodyLabel"
-	confirm_hint = UIManager.make_label(self, "点击 / Enter 确认", Rect2(1170, 950, 260, 44), 20, Color("f6e2bd"))
+	confirm_hint = UIManager.make_label(self, "点击 / Enter 确认", Rect2(1145, 932, 245, 34), 20, Color("322820"))
 	confirm_hint.name = "ConfirmHint"
-	confirm_hint.add_theme_color_override("font_shadow_color", Color("1b1714"))
-	confirm_hint.add_theme_constant_override("shadow_offset_x", 2)
-	confirm_hint.add_theme_constant_override("shadow_offset_y", 2)
+	var arrow: Label = UIManager.make_label(self,"▾",Rect2(1392,932,24,34),22,Color("762c29"))
+	arrow.name = "ConfirmArrow"
+	if UIManager.ui_motion_enabled():
+		var bounce: Tween = create_tween().bind_node(arrow).set_loops().set_trans(Tween.TRANS_SINE)
+		bounce.tween_property(arrow,"position:y",935.0,0.5)
+		bounce.tween_property(arrow,"position:y",929.0,0.5)
 	gui_input.connect(_on_gui_input)
 
 
@@ -37,7 +44,11 @@ func display_dialogue(speaker_id: String, speaker_name: String, payload: Diction
 	confirmed = false
 	page_index = 0
 	var npc: Dictionary = NpcManager.npcs_by_id.get(speaker_id, {})
-	portrait.texture = load(String(npc.get("portrait_path", "res://assets/placeholders/portraits/he_zhiyong_bust.png"))) as Texture2D
+	var portrait_path: String = String(npc.get("portrait_path", "res://assets/characters/portraits/he_zhiyong_bust.png"))
+	if not ResourceLoader.exists(portrait_path):
+		portrait_path = "res://assets/characters/portraits/he_zhiyong_bust.png"
+	portrait.texture = load(portrait_path) as Texture2D
+	_apply_portrait_light()
 	speaker_label.text = speaker_name
 	var tier: String = String(payload.get("tier", "normal"))
 	body_label.add_theme_font_override("font", UIManager.get_dialogue_font(tier))
@@ -106,3 +117,24 @@ func confirm() -> void:
 		return
 	confirmed = true
 	UIManager.confirm_dialogue(context)
+
+
+func _apply_portrait_light() -> void:
+	var mat: ShaderMaterial = portrait.material as ShaderMaterial
+	var key: String = "rain" if TimeSystem.is_rain_day() else ("night" if TimeSystem.is_night_slot() else "")
+	var settings: Dictionary = UIManager.skin_settings("portrait_tint").get(key,{}) if UIManager.ui_skin_enabled() else {}
+	mat.set_shader_parameter("env_tint",Color(String(settings.get("env","#ffffff"))))
+	mat.set_shader_parameter("tint_strength",float(settings.get("strength",0)))
+	mat.set_shader_parameter("rim_color",Color(String(settings.get("rim","#ffc77a"))))
+	mat.set_shader_parameter("rim_strength",float(settings.get("rim_strength",0)))
+	if portrait_tween != null:
+		portrait_tween.kill()
+	portrait.position.x = 120
+	portrait.modulate.a = 1
+	if UIManager.ui_motion_enabled():
+		portrait.position.x = 96
+		portrait.modulate.a = 0
+		portrait_tween = create_tween().bind_node(portrait).set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		var sec: float = float(UIManager.skin_settings("motion").get("portrait_slide_sec",0.2))
+		portrait_tween.tween_property(portrait,"position:x",120.0,sec)
+		portrait_tween.tween_property(portrait,"modulate:a",1.0,sec)

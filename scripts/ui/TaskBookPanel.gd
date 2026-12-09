@@ -7,14 +7,17 @@ var cards: Control
 var status: Label
 var primary: Button
 var tabs: Array[Button] = []
+var swap_compare: Label
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIManager.make_texture(self, "res://assets/ui/boards/bg_task_blurred.png", Rect2(270, 145, 1420, 760), "BgTask")
+	UIManager.make_skin_layer(self,"task_liner","res://assets/ui/boards/bg_task_blurred.png",Rect2(250,150,1420,780) if UIManager.has_skin_asset("task_liner") else Rect2(270,145,1420,760),"BgTask")
 	tabs.append(UIManager.make_button(self, "当前任务", Rect2(380, 185, 250, 75), _set_mode.bind("current"), "res://assets/ui/retro_pack/tab_dual_left.png"))
 	tabs.append(UIManager.make_button(self, "替换任务", Rect2(650, 185, 250, 75), _set_mode.bind("replace"), "res://assets/ui/retro_pack/tab_dual_right.png"))
-	status = UIManager.make_label(self, "", Rect2(990, 190, 620, 80), 24, Color("f3e4c6"))
+	status = UIManager.make_label(self, "", Rect2(990, 190, 620, 80), 24, Color("322820") if UIManager.has_skin_asset("task_liner") else Color("f3e4c6"))
+	swap_compare = UIManager.make_label(self,"",Rect2(990,270,620,30),18,Color("762c29"))
+	swap_compare.name = "SwapCompareLabel"
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "TaskScroll"
 	scroll.position = Vector2(390, 300)
@@ -57,14 +60,31 @@ func _refresh() -> void:
 		material.set_shader_parameter("glow_intensity", 1.35 if chosen else 0.0)
 		paper.material = material
 		UIManager.make_label(button, String(task["title"]) + (" ✓" if done else ""), Rect2(42, 12, 295, 44), 25)
-		UIManager.make_label(button, "+%.2f 元 / 1 格" % float(task["reward_money"]), Rect2(45, 62, 285, 32), 21)
+		UIManager.make_label(button, "+%.2f 元 / 1 格" % float(task["reward_money"]), Rect2(45, 62, 170, 32) if done else Rect2(45, 62, 285, 32), 18 if done else 21)
 		button.modulate = Color(0.55, 0.55, 0.55) if done else Color.WHITE
+		if done:
+			var strike: Line2D = Line2D.new()
+			strike.name = "DoneStrike"
+			strike.points = PackedVector2Array([Vector2(30,58),Vector2(335,50)])
+			strike.width = 3
+			strike.default_color = Color(0.188,0.161,0.122,0.8)
+			button.add_child(strike)
+			var stamp: Control = UIManager.make_skin_layer(button,"stamp_done","",Rect2(230,46,112,56),"DoneStamp")
+			if stamp == null:
+				stamp = UIManager.make_label(button,"已办妥",Rect2(230,46,112,56),26,Color("762c29"))
+				stamp.name = "DoneStamp"
+				stamp.add_theme_font_override("font",UIManager.get_dialogue_font("important"))
+			stamp.pivot_offset = stamp.size*0.5
+			stamp.rotation_degrees = -8
 	status.text = "今日已替换 %d / %d" % [TaskManager.swaps_used_today, TaskManager.get_max_daily_swaps()]
 	if GameConfig.is_demo_mode():
 		status.text += "  |  本轮已完成 %d / %d 项" % [TaskManager.demo_completed_c_tasks_count, GameConfig.get_demo_target_c_tasks()]
 	else:
 		status.text += "\n先选当前任务，再选替换备选"
 	primary.text = "确认" if mode == "current" else ("接取备选" if selected_old.is_empty() else "替换任务")
+	swap_compare.visible = mode == "replace" and not selected_old.is_empty()
+	if swap_compare.visible:
+		swap_compare.text = "[%s] ⇄ [%s]" % [String(TaskManager.tasks_c_by_id.get(selected_old,{}).get("title","")),String(TaskManager.tasks_c_by_id.get(selected_new,{}).get("title","请选择备选"))]
 
 
 func _select(task_id: String) -> void:

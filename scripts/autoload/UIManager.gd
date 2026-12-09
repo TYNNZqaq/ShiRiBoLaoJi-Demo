@@ -62,6 +62,103 @@ func get_dialogue_font(tier: String = "normal") -> Font:
 	return ui_main_font
 
 
+func skin_settings(section: String = "") -> Dictionary:
+	var settings: Dictionary = GameConfig.get_section("ui_skin_v2")
+	return settings if section.is_empty() else settings.get(section, {})
+
+
+func ui_skin_enabled() -> bool:
+	return bool(skin_settings().get("enabled", false))
+
+
+func ui_motion_enabled() -> bool:
+	return ui_skin_enabled() and bool(skin_settings().get("motion_enabled", true))
+
+
+func skin_path(key: String, legacy_path: String = "") -> String:
+	if not ui_skin_enabled():
+		return legacy_path
+	var path: String = String(skin_settings("assets").get(key, ""))
+	return path if not path.is_empty() and ResourceLoader.exists(path) else legacy_path
+
+
+func has_skin_asset(key: String) -> bool:
+	return ui_skin_enabled() and not skin_path(key).is_empty()
+
+
+func skin_margins(key: String, legacy: Vector4) -> Vector4:
+	var data: Array = skin_settings("nine_patch").get(key, [])
+	return Vector4(float(data[0]),float(data[1]),float(data[2]),float(data[3])) if has_skin_asset(key) and data.size()==4 else legacy
+
+
+func resolve_item_icon(item_id: String) -> String:
+	var legacy: String = String(GameConfig.get_item_def(item_id).get("icon_path","res://assets/placeholders/items/item_cassette_flyer.png"))
+	var formal: String = String(skin_settings("item_icons").get(item_id,""))
+	return formal if ui_skin_enabled() and not formal.is_empty() and ResourceLoader.exists(formal) else legacy
+
+
+func resolve_clue_illustration(clue_id: String) -> String:
+	if not ui_skin_enabled():
+		return ""
+	var cfg: Dictionary = skin_settings("clue_illustrations")
+	var category: String = String(ClueManager.clues_by_id.get(clue_id,{}).get("category",""))
+	var key: String = String(cfg.get("by_id",{}).get(clue_id,cfg.get("by_category",{}).get(category,"")))
+	var format: String = String(cfg.get("path_format",""))
+	var path: String = format % key if not key.is_empty() and format.contains("%s") else ""
+	return path if not path.is_empty() and ResourceLoader.exists(path) else ""
+
+
+func make_skin_layer(parent: Node, key: String, legacy_path: String, bounds: Rect2, node_name: String) -> Control:
+	var path: String = skin_path(key,legacy_path)
+	if path.is_empty():
+		return null
+	var layer: Control
+	if has_skin_asset(key) and skin_settings("nine_patch").has(key):
+		layer = make_nine_patch(parent,path,bounds,skin_margins(key,Vector4.ZERO))
+	else:
+		layer = make_texture(parent,path,bounds)
+	layer.name = node_name
+	return layer
+
+
+func make_pin(parent: Node, point: Vector2, node_name: String = "Pin") -> Control:
+	var pin: Control = make_skin_layer(parent,"pin","",Rect2(point-Vector2(12,12),Vector2(24,24)),node_name)
+	if pin == null:
+		var panel: Panel = Panel.new()
+		panel.name = node_name
+		panel.position = point-Vector2(8,8)
+		panel.size = Vector2(16,16)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.bg_color = Color("8e2a25")
+		style.border_color = Color("3a1210")
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(12)
+		style.shadow_color = Color(0.08,0.04,0.03,0.4)
+		style.shadow_size = 3
+		style.shadow_offset = Vector2(2,3)
+		panel.add_theme_stylebox_override("panel",style)
+		parent.add_child(panel)
+		pin = panel
+	return pin
+
+
+func make_round_ring(parent: Node, bounds: Rect2, node_name: String) -> Panel:
+	var panel: Panel = Panel.new()
+	panel.name = node_name
+	panel.position = bounds.position
+	panel.size = bounds.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color.TRANSPARENT
+	style.border_color = Color("762c29")
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(int(minf(bounds.size.x,bounds.size.y)*0.5))
+	panel.add_theme_stylebox_override("panel",style)
+	parent.add_child(panel)
+	return panel
+
+
 func bind_main(controller: Node) -> void:
 	main = controller
 	var overlay_root: Control = main.get_node("UILayer/OverlayStack") as Control
@@ -142,6 +239,10 @@ func push_overlay(page: Control) -> void:
 	overlay_stack.append(page)
 	modal_state_changed.emit(true)
 	main.get_node("UILayer/OverlayStack").add_child(page)
+	if ui_motion_enabled() and not page.has_method("is_mandatory") and not page.has_method("set_timeline_time"):
+		page.modulate.a = 0.0
+		var fade: Tween = create_tween().bind_node(page)
+		fade.tween_property(page,"modulate:a",1.0,float(skin_settings("motion").get("overlay_fade_sec",0.14)))
 
 
 func close_top() -> void:
@@ -316,8 +417,7 @@ func show_stairwell_floor_menu(building: String) -> void:
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	push_overlay(page)
 	make_backdrop(page)
-	make_nine_patch(page, "res://assets/ui/retro_pack/panel_confirm_popup.png", Rect2(460, 90, 1000, 900), Vector4(12, 20, 12, 18), 2.5)
-	make_label(page, "%s栋单元楼 · 楼层住户选择" % building, Rect2(560, 180, 800, 80), 32)
+	_make_choice_panel(page, "%s栋单元楼 · 楼层住户选择" % building)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.position = Vector2(600, 295)
 	scroll.size = Vector2(720, 520)
@@ -340,8 +440,9 @@ func show_stairwell_floor_menu(building: String) -> void:
 				toast(String(access.get("reject_reason", "")))
 				return
 			change_world_scene(target_scene_id, "default")
-		)
+		, skin_path("choice_strip", "res://assets/ui/retro_pack/btn_metal_plate.png"))
 		button.name = "FloorBtn_%s_%s" % [building, String(entry["floor"])]
+		_choice_hover(button)
 		button.custom_minimum_size = Vector2(700, 74)
 		button.disabled = not enterable
 		if not enterable:
@@ -356,14 +457,30 @@ func show_accusation_menu() -> void:
 	push_overlay(page)
 	make_backdrop(page)
 	make_texture(page, "res://assets/ui/boards/bg_diary_plain.png", Rect2(200, 80, 1520, 900))
+	make_skin_layer(page,"clue_liner","",Rect2(250,150,1420,780),"AccusationLiner")
 	make_label(page, "指认真凶 · 可选择多人", Rect2(600, 160, 720, 70), 34)
 	var selected: Array[String] = []
 	selected.assign(LoopSaveManager.run_data.get("accused_culprit_ids", []))
+	var count: Label = make_label(page,"已指认 %d 人" % selected.size(),Rect2(1320,174,300,44),24)
+	count.name = "AccuseCountLabel"
 	var index: int = 0
 	for npc_id: String in NpcManager.npcs_by_id:
 		if not NpcManager.is_npc_met(npc_id):
 			continue
-		var button: Button = make_button(page, String(NpcManager.npcs_by_id[npc_id]["name"]), Rect2(330 + (index % 4) * 330, 280 + (index / 4) * 90, 300, 72), func() -> void: pass)
+		var button: Button = make_button(page, "    "+String(NpcManager.npcs_by_id[npc_id]["name"]), Rect2(330 + (index % 4) * 330, 280 + (index / 4) * 96, 300, 88), func() -> void: pass, skin_path("choice_strip","res://assets/ui/retro_pack/btn_metal_plate.png"))
+		var avatar: TextureRect = make_texture(button,String(NpcManager.npcs_by_id[npc_id]["avatar_path"]),Rect2(14,16,56,56),"AccuseAvatar")
+		var mask: ShaderMaterial = ShaderMaterial.new()
+		mask.shader = preload("res://shaders/avatar_circle_feather.gdshader")
+		avatar.material = mask
+		var ring: Panel = make_round_ring(button,Rect2(10,12,64,64),"SelectedCircle")
+		ring.visible = npc_id in selected
+		var glow: TextureRect = make_texture(button,String(NpcManager.npcs_by_id[npc_id]["avatar_path"]),Rect2(12,14,60,60),"SelectedGlow")
+		glow.show_behind_parent = true
+		var glow_material: ShaderMaterial = ShaderMaterial.new()
+		glow_material.shader = preload("res://shaders/ice_blue_glow.gdshader")
+		glow_material.set_shader_parameter("glow_intensity",1.0)
+		glow.material = glow_material
+		glow.visible = ring.visible
 		button.toggle_mode = true
 		button.button_pressed = npc_id in selected
 		button.toggled.connect(func(pressed: bool) -> void:
@@ -371,6 +488,9 @@ func show_accusation_menu() -> void:
 				selected.append(npc_id)
 			elif not pressed:
 				selected.erase(npc_id)
+			ring.visible = pressed
+			glow.visible = pressed
+			count.text = "已指认 %d 人" % selected.size()
 		)
 		index += 1
 	make_button(page, "提交指认", Rect2(800, 840, 340, 90), func() -> void: LoopSaveManager.accuse(selected); close_top(); toast("指认已记录"))
@@ -451,8 +571,7 @@ func show_choices(title_text: String, titles: Array[String], actions: Array[Call
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	push_overlay(page)
 	make_backdrop(page)
-	make_nine_patch(page, "res://assets/ui/retro_pack/panel_confirm_popup.png", Rect2(460, 90, 1000, 900), Vector4(12, 20, 12, 18), 2.5)
-	make_label(page, title_text, Rect2(600, 180, 720, 80), 32)
+	_make_choice_panel(page, title_text)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.position = Vector2(610, 295)
 	scroll.size = Vector2(710, 520)
@@ -465,8 +584,9 @@ func show_choices(title_text: String, titles: Array[String], actions: Array[Call
 		var button: Button = make_button(list, titles[index], Rect2(0, 0, 680, 70), func() -> void:
 			close_top()
 			action.call()
-		)
+		, skin_path("choice_strip", "res://assets/ui/retro_pack/btn_metal_plate.png"))
 		button.custom_minimum_size = Vector2(680, 70)
+		_choice_hover(button)
 	make_button(page, "返回", Rect2(800, 840, 320, 84), close_top)
 
 
@@ -486,6 +606,17 @@ func toast(message: String) -> void:
 	make_nine_patch(notice_banner, "res://assets/ui/retro_pack/banner_clue_prompt.png", Rect2(0, 0, 1200, 94), Vector4(31, 12, 10, 12), 2.0)
 	notice = make_label(notice_banner, message, Rect2(95, 12, 1060, 70), 26, Color("322820"))
 	var fading_banner: Control = notice_banner
+	fading_banner.tree_exiting.connect(func() -> void:
+		if notice_banner == fading_banner:
+			notice_banner = null
+			notice = null
+	)
+	if ui_motion_enabled():
+		fading_banner.position.y = 152
+		fading_banner.modulate.a = 0
+		var entry: Tween = create_tween().bind_node(fading_banner).set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		entry.tween_property(fading_banner,"position:y",180.0,0.18)
+		entry.tween_property(fading_banner,"modulate:a",1.0,0.18)
 	# 横幅替换或场景退出时自动结束其 Tween，避免引用已释放节点。
 	var tween: Tween = create_tween().bind_node(fading_banner)
 	tween.tween_interval(2.8)
@@ -538,6 +669,8 @@ func make_nine_patch(parent: Node, path: String, bounds: Rect2, margins: Vector4
 
 
 func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, path: String = "res://assets/ui/retro_pack/btn_metal_plate.png") -> Button:
+	if path == "res://assets/ui/retro_pack/btn_metal_plate.png":
+		path = skin_path("metal_button",path)
 	var node: Button = Button.new()
 	node.text = value
 	node.position = bounds.position
@@ -551,6 +684,9 @@ func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, p
 		"res://assets/ui/retro_pack/tab_dual_left.png": Vector4(9, 9, 9, 8),
 		"res://assets/ui/retro_pack/tab_dual_right.png": Vector4(9, 9, 9, 8),
 	}
+	for key: String in ["choice_strip","metal_button","bookmark_active","bookmark_idle"]:
+		if has_skin_asset(key):
+			borders[skin_path(key)] = skin_margins(key,Vector4(13,13,13,13))
 	if borders.has(path):
 		var margins: Vector4 = borders[path]
 		var normal: StyleBoxTexture = StyleBoxTexture.new()
@@ -585,6 +721,33 @@ func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, p
 		node.mouse_exited.connect(func() -> void: background.modulate = Color.WHITE)
 	node.pressed.connect(action)
 	return node
+
+
+func _make_choice_panel(page: Control, title_text: String) -> void:
+	make_nine_patch(page,skin_path("popup_panel","res://assets/ui/retro_pack/panel_confirm_popup.png"),Rect2(460,90,1000,900),skin_margins("popup_panel",Vector4(12,20,12,18)),1.0 if has_skin_asset("popup_panel") else 2.5)
+	var title: Label = make_label(page,title_text,Rect2(560,180,800,80),34,Color("30291f"))
+	title.add_theme_font_override("font",get_dialogue_font("important"))
+	var divider: ColorRect = ColorRect.new()
+	divider.name = "ChoiceDivider"
+	divider.position = Vector2(600,262)
+	divider.size = Vector2(720,2)
+	divider.color = Color("762c29")
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(divider)
+
+
+func _choice_hover(button: Button) -> void:
+	var origin: float = button.position.x
+	button.mouse_entered.connect(func() -> void:
+		if ui_motion_enabled():
+			var t: Tween = create_tween().bind_node(button)
+			t.tween_property(button,"position:x",origin+6,0.12)
+	)
+	button.mouse_exited.connect(func() -> void:
+		if ui_motion_enabled():
+			var t: Tween = create_tween().bind_node(button)
+			t.tween_property(button,"position:x",origin,0.12)
+	)
 
 
 func make_backdrop(parent: Node) -> ColorRect:

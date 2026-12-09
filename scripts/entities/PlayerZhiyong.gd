@@ -1,6 +1,9 @@
 class_name PlayerZhiyong
 extends CharacterBody2D
 
+signal footstep(foot_global: Vector2)
+signal auto_approach_started(target_global: Vector2)
+
 const SPEED: float = 540.0
 const FOOT_OFFSET_Y: float = -24.0
 const FOOT_HALF_WIDTH: float = 28.0
@@ -26,8 +29,12 @@ func _ready() -> void:
 	_add_animation(frames, "idle", "res://assets/characters/player/zhiyong_side_run.png", 0, 6, 8.0)
 	_add_animation(frames, "run_side", "res://assets/characters/player/zhiyong_side_run.png", 1, 8, 12.0)
 	_add_animation(frames, "run_back", "res://assets/characters/player/zhiyong_run_back.png", 0, 8, 12.0)
+	if ResourceLoader.exists("res://assets/characters/player/zhiyong_run_front.png"):
+		_add_animation(frames, "run_front", "res://assets/characters/player/zhiyong_run_front.png", 0, 8, 12.0)
 	sprite.sprite_frames = frames
 	sprite.play("idle")
+	sprite.frame_changed.connect(_on_frame_changed)
+	apply_env_tint()
 	UIManager.modal_state_changed.connect(_on_modal_state_changed)
 	var contact: Node2D = preload("res://scripts/entities/GroundContactShadow.gd").new()
 	contact.position = Vector2(0, FOOT_OFFSET_Y)
@@ -89,7 +96,10 @@ func _physics_process(delta: float) -> void:
 		position = world.call("clamp_character_to_ground", position)
 	if direction.x != 0.0:
 		sprite.flip_h = direction.x < 0.0
-	sprite.play("run_back" if direction.y < 0.0 or depth_timer > 0.0 else ("run_side" if direction.length_squared() > 0.0 else "idle"))
+	if direction.y > 0.35 and absf(direction.x) < 0.5 and sprite.sprite_frames.has_animation("run_front"):
+		sprite.play("run_front")
+	else:
+		sprite.play("run_back" if direction.y < 0.0 or depth_timer > 0.0 else ("run_side" if direction.length_squared() > 0.0 else "idle"))
 	if _try_finish_auto_interaction():
 		return
 	if _auto_target_available():
@@ -135,6 +145,7 @@ func move_to_and_interact(target: Node2D, callback: Callable) -> void:
 	auto_interact_callback = callback
 	_auto_stall_timer = 0.0
 	_last_auto_pos = global_position
+	auto_approach_started.emit(get_approach_position(target))
 	_try_finish_auto_interaction()
 
 
@@ -201,3 +212,18 @@ func _on_modal_state_changed(active: bool) -> void:
 func play_depth_transition() -> void:
 	depth_timer = 0.4
 	sprite.play("run_back")
+
+
+func apply_env_tint() -> void:
+	var tint: Color = Color(0.76, 0.83, 0.96, 1.0) if TimeSystem.is_night_slot() else Color.WHITE
+	if TimeSystem.is_rain_day():
+		tint *= Color(0.84, 0.9, 0.96, 1.0)
+	sprite.modulate = tint
+
+
+func _on_frame_changed() -> void:
+	if sprite.animation != "run_side":
+		return
+	for frame_id: Variant in GameConfig.get_section("world_visual").get("footsteps", {}).get("frames_run_side", [1, 5]):
+		if sprite.frame == int(frame_id):
+			footstep.emit(Vector2(global_position.x, get_foot_y()))

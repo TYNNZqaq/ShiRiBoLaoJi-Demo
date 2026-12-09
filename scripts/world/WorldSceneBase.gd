@@ -15,6 +15,9 @@ var closeup_active: bool = false
 var camera_tween: Tween
 var _seal_shown: bool = false
 var _seal_tween: Tween
+var visual_rig: Node
+var _first_time_apply: bool = true
+var entry_push_tween: Tween
 
 @onready var camera: Camera2D = $SceneCamera
 @onready var player: PlayerZhiyong = $PlayerZhiyong
@@ -36,6 +39,11 @@ func _ready() -> void:
 	seal_label.visible = false
 	seal_label.modulate.a = 0.0
 	_sync_walkable_bounds()
+	visual_rig = preload("res://scripts/world/WorldVisualRig.gd").new()
+	add_child(visual_rig)
+	visual_rig.build(self)
+	$Hotspots.child_entered_tree.connect(visual_rig.on_actor_added)
+	$NpcAnchors.child_entered_tree.connect(visual_rig.on_actor_added)
 	_on_time_changed(TimeSystem.current_day, TimeSystem.current_slot, TimeSystem.is_night_slot())
 	apply_spawn_point("default")
 
@@ -45,6 +53,8 @@ func _physics_process(_delta: float) -> void:
 	if not closeup_active:
 		camera.position = Vector2(clampf(player.position.x, 1152.0, 1872.0), 648.0)
 	_update_seal_label_proximity()
+	if visual_rig != null:
+		visual_rig.update_frame(camera)
 
 
 func _sync_walkable_bounds() -> void:
@@ -179,9 +189,14 @@ func _update_seal_label_proximity(immediate: bool = false) -> void:
 
 
 func _on_time_changed(_day: int, _slot: int, night: bool) -> void:
+	$BackgroundDay.modulate = Color.WHITE
+	$BackgroundNight.modulate = Color.WHITE
 	$BackgroundDay.visible = not night
 	$BackgroundNight.visible = night
 	$RainOverlay.visible = TimeSystem.is_rain_day()
+	if visual_rig != null:
+		visual_rig.on_time_changed(_day, _slot, night, _first_time_apply)
+	_first_time_apply = false
 	$SealOverlay.visible = world_kind == "TramCrossing"
 	seal_label.text = "警戒线 · 案发现场" if TimeSystem.current_day == 10 else "施工 / 安全封条 · 暂不通行"
 	_update_seal_label_proximity(true)
@@ -204,8 +219,8 @@ func refresh_interactions() -> void:
 			_hotspot("小卖部 / 家", Vector2(540, 960), {"kind": "scene", "scene_id": "S1", "spawn_point": "default"})
 			_hotspot("A栋单元门 · 进入楼道", Vector2(1240, 940), {"kind": "scene", "scene_id": "S10", "spawn_point": "default"})
 			_hotspot("公告栏 · 本时段事项", Vector2(880, 880), {"kind": "location", "scene_id": "S0"})
-			_hotspot("花坛 · 放大检查", Vector2(1680, 1060), {"kind": "flowerbed"})
-			_hotspot("商业街 / 医院", Vector2(2160, 960), {"kind": "location", "scene_id": "S7"})
+			_hotspot("花坛 · 放大检查", Vector2(2160, 1040), {"kind": "flowerbed"})
+			_hotspot("商业街 / 医院", Vector2(2560, 900), {"kind": "location", "scene_id": "S7"})
 			_hotspot("轻轨方向 →", Vector2(2760, 1040), {"kind": "scene", "scene_id": "S9", "spawn_point": "from_building_a"})
 		"StreetResidentialB":
 			_hotspot("← 轻轨", Vector2(200, 1040), {"kind": "scene", "scene_id": "S9", "spawn_point": "from_building_b"})
@@ -283,6 +298,9 @@ func refresh_interactions() -> void:
 		$NpcAnchors.add_child(anchor)
 		anchor.z_index = roundi(anchor.get_foot_y())
 	_ensure_player_clear_of_npcs()
+	if visual_rig != null:
+		visual_rig.sync_all_actors()
+		visual_rig.refresh_narrative()
 
 
 func _resident_is_available(resident: Dictionary) -> bool:
@@ -413,8 +431,26 @@ func _forward_interaction(context: Dictionary) -> void:
 
 func set_flowerbed_closeup(active: bool) -> void:
 	closeup_active = active
+	if entry_push_tween != null:
+		entry_push_tween.kill()
+	if visual_rig != null:
+		visual_rig.set_closeup(active)
 	if camera_tween != null:
 		camera_tween.kill()
 	camera_tween = create_tween().set_parallel(true)
-	camera_tween.tween_property(camera, "zoom", Vector2(2.2, 2.2) if active else Vector2(0.833333, 0.833333), 0.45)
-	camera_tween.tween_property(camera, "position", Vector2(1480, 960) if active else Vector2(1512, 648), 0.45)
+	var config: Dictionary = GameConfig.get_section("world_visual").get("flowerbed_closeup", {})
+	var center: Array = config.get("center", [2140, 960])
+	var duration: float = float(config.get("sec", 0.45))
+	camera_tween.tween_property(camera, "zoom", Vector2.ONE * float(config.get("zoom", 1.45)) if active else Vector2.ONE * 0.833333, duration)
+	camera_tween.tween_property(camera, "position", Vector2(float(center[0]), float(center[1])) if active else Vector2(clampf(player.position.x, 1152, 1872), 648), duration)
+
+
+func play_entry_push() -> void:
+	if closeup_active:
+		return
+	if entry_push_tween != null:
+		entry_push_tween.kill()
+	var settings: Dictionary = GameConfig.get_section("world_visual").get("transition", {})
+	camera.zoom = Vector2.ONE * 0.833333 * float(settings.get("entry_push_zoom_mul", 1.03))
+	entry_push_tween = create_tween().bind_node(self).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	entry_push_tween.tween_property(camera, "zoom", Vector2.ONE * 0.833333, float(settings.get("entry_push_sec", 0.5)))

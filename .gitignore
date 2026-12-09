@@ -1,6 +1,18 @@
 # Godot 4 引擎缓存与导入临时文件
 .godot/
+
+# Windows 打包产物与 Godot 便携版配置目录
+win/
 AssetInfo/
+export_templates/
+feature_profiles/
+script_templates/
+text_editor_themes/
+*.zip
+
+# 宣传渲染与大型设计文档
+promo_output/
+*.docx
 
 # AI 方案、提示词与过程产出
 codex_plan/
@@ -16,6 +28,7 @@ AGENTS.md
 角色驻场/
 智勇Sprite_Sheet/
 美术/
+前端升级/
 
 # 测试过程日志、临时存档与验收截图（保留 smoke_test.gd）
 tests/*.log

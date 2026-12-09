@@ -48,6 +48,75 @@
     "monitor_replay_cost": 0.5,
     "initial_money": 0.0
   },
+  "hud_money": {
+    "assets": {
+      "empty_panel": "res://assets/ui/widgets/hud_progress_bar_empty.png",
+      "fill": "res://assets/ui/widgets/hud_progress_bar_fill.png",
+      "source": "res://assets/ui/widgets/hud_progress_bar.png",
+      "currency_icon": "res://assets/ui/retro_pack/ico_currency_coins.png"
+    },
+    "panel_rect": [
+      24,
+      12,
+      620,
+      104
+    ],
+    "art_size": [
+      620,
+      94
+    ],
+    "source_size": [
+      946,
+      141
+    ],
+    "source_track_rect": [
+      74,
+      34,
+      814,
+      60
+    ],
+    "track_rect": [
+      49,
+      22,
+      533,
+      40
+    ],
+    "ruler": {
+      "divisions": 50,
+      "major_every": 5,
+      "top_y": 86,
+      "height": 16,
+      "source_mask_rect": [
+        64,
+        106,
+        753,
+        31
+      ],
+      "major_sample_rect": [
+        147,
+        110,
+        7,
+        25
+      ],
+      "minor_sample_rect": [
+        223,
+        117,
+        4,
+        15
+      ]
+    },
+    "tween_duration_sec": 0.28,
+    "pulse_duration_sec": 0.32,
+    "progress_format": "当前进度：%.2f / %.2f 元",
+    "pending_format": "预计 +%.2f",
+    "achieved_hint": "已攒够目标",
+    "preview_color": "#ebbf704d",
+    "text_color": "#fff1d3",
+    "achieved_color": "#ffd47a",
+    "marker_color": "#ffe7ad",
+    "achieved_marker_color": "#fff1bf",
+    "outline_color": "#1a120e"
+  },
   "demo_mode": {
     "enabled": true,
     "lock_to_day_one": true,
@@ -67,8 +136,8 @@
     "empty_todo_hint": "· 打开左下[日记本]\n  接取街坊日常零工",
     "death_transition": {
       "pre_delay_sec": 0.2,
-      "night_milk_fade_sec": 0.75,
-      "milk_hold_sec": 1.25,
+      "night_milk_fade_sec": 1.2,
+      "milk_hold_sec": 2.4,
       "milk_still_asset": "res://assets/ui/death_ending/death_shot1_milk_bedside.png",
       "milk_icon_fallback": "res://assets/placeholders/items/item_milk_cup.png",
       "milk_caption": "夜深了……把妈热好的甜牛奶喝完，就该睡了。",
@@ -78,13 +147,13 @@
       "title": "第 壹 轮 · 甜牛奶与未醒之夜",
       "reason_label": "饮下睡前甜牛奶，在沉睡中迎来终局（Demo 体验收束）",
       "wood_desk_bg_asset": "res://assets/ui/death_ending/death_shot2_wood_desk_bg.png",
-      "evidence_page_asset": "res://assets/ui/death_ending/death_archive_sheet.png",
+      "evidence_page_asset": "res://assets/ui/death_ending/death_archive_sheet_realistic.png",
       "summary_template": "已完成街坊零工：%d / %d 项\n本轮攒下零花钱：%.2f / %.2f 元\n已记录生活线索：%d 条\n\n那些看似寻常的跑腿零工与街坊闲言背后，\n花坛与小卖部的秘密才刚刚浮出水面……",
       "restart_button": "翻回七月一日",
       "title_button": "返回标题",
       "studio_seal_text": "哇星大帅 大彤大 睦子米 制作",
-      "studio_seal_asset": "res://assets/ui/death_ending/studio_death_seal_stamp.png",
-      "stamp_press_body_asset": "res://assets/ui/death_ending/stamp_press_body.png",
+      "studio_seal_asset": "res://assets/ui/death_ending/studio_death_seal_stamp_realistic.png",
+      "stamp_press_body_asset": "res://assets/ui/death_ending/stamp_press_body_realistic.png",
       "studio_seal_fallback": "res://assets/ui/startup/author_emblem.png",
       "seal_slam_delay_sec": 0.28,
       "seal_slam_duration_sec": 0.18,
@@ -110,9 +179,9 @@
     "assets": {
       "shot1_milk_bedside": "res://assets/ui/death_ending/death_shot1_milk_bedside.png",
       "shot2_wood_desk_bg": "res://assets/ui/death_ending/death_shot2_wood_desk_bg.png",
-      "archive_sheet": "res://assets/ui/death_ending/death_archive_sheet.png",
-      "studio_seal_stamp": "res://assets/ui/death_ending/studio_death_seal_stamp.png",
-      "stamp_press_body": "res://assets/ui/death_ending/stamp_press_body.png",
+      "archive_sheet": "res://assets/ui/death_ending/death_archive_sheet_realistic.png",
+      "studio_seal_stamp": "res://assets/ui/death_ending/studio_death_seal_stamp_realistic.png",
+      "stamp_press_body": "res://assets/ui/death_ending/stamp_press_body_realistic.png",
       "fallback_night_room": "res://assets/scenes/zhiyong_home_night.png",
       "fallback_milk_icon": "res://assets/placeholders/items/item_milk_cup.png",
       "fallback_archive_sheet": "res://assets/ui/boards/card_note_detail.png",
@@ -121,25 +190,25 @@
     },
     "timeline": {
       "preroll_end_sec": 0.25,
-      "shot1_fade_in_end_sec": 0.85,
-      "blink1_close_sec": 1.1,
-      "blink1_reopen_sec": 1.28,
-      "blink2_shut_sec": 1.72,
-      "shot1_end_sec": 1.95,
-      "shot2_drop_end_sec": 2.35,
-      "shot2_text_end_sec": 2.85,
-      "shot2_blood_end_sec": 3.05,
-      "shot2_silence_end_sec": 3.15,
-      "stamp_impact_sec": 3.27,
-      "stamp_hold_end_sec": 3.35,
-      "stamp_stick_end_sec": 3.4,
-      "stamp_lift_end_sec": 3.62,
-      "buttons_fade_start_sec": 4.05,
-      "buttons_fade_end_sec": 4.65,
-      "total_duration_sec": 4.8,
-      "shot2_silence_start_sec": 2.95,
-      "shot2_header_end_sec": 2.58,
-      "shot2_body_start_sec": 2.55
+      "shot1_fade_in_end_sec": 1.35,
+      "blink1_close_sec": 1.85,
+      "blink1_reopen_sec": 2.25,
+      "blink2_shut_sec": 3.55,
+      "shot1_end_sec": 4.2,
+      "shot2_drop_end_sec": 4.6,
+      "shot2_body_start_sec": 4.8,
+      "shot2_header_end_sec": 4.83,
+      "shot2_text_end_sec": 5.1,
+      "shot2_silence_start_sec": 5.2,
+      "shot2_blood_end_sec": 5.3,
+      "shot2_silence_end_sec": 5.4,
+      "stamp_impact_sec": 5.52,
+      "stamp_hold_end_sec": 5.6,
+      "stamp_stick_end_sec": 5.65,
+      "stamp_lift_end_sec": 5.87,
+      "buttons_fade_start_sec": 6.3,
+      "buttons_fade_end_sec": 6.9,
+      "total_duration_sec": 7.05
     },
     "layout": {
       "archive_rect": [
@@ -154,25 +223,25 @@
         650
       ],
       "seal_size": [
-        352,
-        352
+        240,
+        240
       ],
       "seal_rotation_deg": -7.2,
       "stamp_body_size": [
-        380,
-        380
+        256,
+        256
       ],
       "stamp_start_center": [
         1310,
         410
       ],
       "stamp_lift_center": [
-        1285,
-        470
+        2110,
+        260
       ],
-      "stamp_start_scale": 2.35,
-      "stamp_impact_scale": 0.96,
-      "stamp_lift_scale": 1.68,
+      "stamp_start_scale": 1.14,
+      "stamp_impact_scale": 0.98,
+      "stamp_lift_scale": 1.18,
       "stamp_start_rot_deg": -3,
       "restart_button_rect": [
         620,
@@ -245,8 +314,12 @@
         38
       ],
       "stamp_shadow_size": [
-        330,
-        210
+        216,
+        216
+      ],
+      "stamp_shadow_offset": [
+        7,
+        9
       ],
       "stamp_dust_size": [
         400,
@@ -297,29 +370,32 @@
       "preroll_blur_amount": 2.8,
       "preroll_dim_amount": 0.85,
       "stamp_appear_speed": 3.5,
-      "milk_zoom_in": 1.012,
-      "milk_zoom_final": 1.022,
+      "milk_zoom_in": 1.02,
+      "milk_zoom_final": 1.055,
       "milk_fade_sec": 0.35,
       "whisper_start_sec": 0.35,
       "whisper_fade_sec": 0.4,
       "whisper_alpha": 0.92,
-      "ghost_duration_sec": 0.95,
-      "ghost_alpha": 0.42,
+      "ghost_duration_sec": 2.2,
+      "ghost_alpha": 0.46,
       "ghost_offset": [
-        22,
-        9
+        28,
+        12
       ],
       "ghost_frequency": [
-        7.5,
-        5
+        2.8,
+        1.9
       ],
       "ghost_tint": [
         1.05,
         0.96,
         0.86
       ],
-      "blink_half_openness": 0.52,
-      "blink_reopen_openness": 0.7,
+      "blink_half_openness": 0.42,
+      "blink_reopen_openness": 0.64,
+      "drowsy_tilt_deg": 1.2,
+      "drowsy_tilt_freq": 2.2,
+      "archive_blood_intensity": 0.16,
       "sheet_drop_sec": 0.26,
       "sheet_drop_scale": 1.015,
       "desk_fade_sec": 0.18,
@@ -328,17 +404,22 @@
       "shadow_start_alpha": 0.1,
       "shadow_end_alpha": 0.56,
       "ink_settle_sec": 0.15,
+      "ink_opacity": 0.9,
+      "ink_pigment_range": [
+        0.02,
+        0.18
+      ],
       "ink_start_tint": [
         1.08,
         0.96,
         0.95,
         0.94
       ],
-      "impact_flash_alpha": 0.16,
+      "impact_flash_alpha": 0.0,
       "impact_flash_sec": 0.08,
       "dust_scale_start": 0.88,
       "dust_scale_end": 1.26,
-      "dust_alpha": 0.45,
+      "dust_alpha": 0.0,
       "dust_duration_sec": 0.2,
       "button_slide_px": 12,
       "button_fade_sec": 0.55,
@@ -355,6 +436,7 @@
       "title_ink": "#30291f",
       "muted": "#82776b",
       "cinnabar": "#762c29",
+      "archive_stain": "#5c4431",
       "subtitle": "#f4e4c1"
     }
   },
@@ -1120,6 +1202,78 @@
           1200
         ]
       ]
+    },
+    "ZhiyongHome": {
+      "floor_profile": [
+        [
+          200,
+          1040
+        ],
+        [
+          2820,
+          1040
+        ]
+      ]
+    },
+    "GulinHome": {
+      "floor_profile": [
+        [
+          280,
+          1036
+        ],
+        [
+          2740,
+          1036
+        ]
+      ]
+    },
+    "XuyaHome": {
+      "floor_profile": [
+        [
+          280,
+          1040
+        ],
+        [
+          2740,
+          1040
+        ]
+      ]
+    },
+    "ZhangRepairShop": {
+      "floor_profile": [
+        [
+          260,
+          1040
+        ],
+        [
+          2760,
+          1040
+        ]
+      ]
+    },
+    "StairwellA": {
+      "floor_profile": [
+        [
+          200,
+          1036
+        ],
+        [
+          2820,
+          1036
+        ]
+      ]
+    },
+    "StairwellB": {
+      "floor_profile": [
+        [
+          200,
+          1036
+        ],
+        [
+          2820,
+          1036
+        ]
+      ]
     }
   },
   "startup": {
@@ -1150,25 +1304,91 @@
     "bg_pan_end": 534.0,
     "fg_pan_start": 120.0,
     "fg_pan_end": 600.0,
-    "perch_anchor_canvas": [2240.0, 328.0],
-    "flight_start_canvas": [2800.0, 220.0],
-    "corpse_screen_origin": [1196.0, 990.0],
-    "corpse_display_size": [141.0, 106.0],
+    "perch_anchor_canvas": [
+      2240.0,
+      328.0
+    ],
+    "flight_start_canvas": [
+      2800.0,
+      220.0
+    ],
+    "corpse_screen_origin": [
+      1196.0,
+      990.0
+    ],
+    "corpse_display_size": [
+      141.0,
+      106.0
+    ],
     "fly_fps": 10.0,
     "landing_fps": 8.0,
-    "fly_torso_pivot": [128.0, 132.0],
-    "perch_cell_pivots": [[140.0, 172.0], [133.0, 180.0], [128.0, 188.0], [128.0, 188.0], [128.0, 188.0], [128.0, 188.0]],
-    "landing_first_torso_landmark": [157.0, 135.0],
-    "landing_approach_canvas": [120.0, -58.0],
+    "fly_torso_pivot": [
+      128.0,
+      132.0
+    ],
+    "perch_cell_pivots": [
+      [
+        140.0,
+        172.0
+      ],
+      [
+        133.0,
+        180.0
+      ],
+      [
+        128.0,
+        188.0
+      ],
+      [
+        128.0,
+        188.0
+      ],
+      [
+        128.0,
+        188.0
+      ],
+      [
+        128.0,
+        188.0
+      ]
+    ],
+    "landing_first_torso_landmark": [
+      157.0,
+      135.0
+    ],
+    "landing_approach_canvas": [
+      120.0,
+      -58.0
+    ],
     "flight_arc_canvas_px": -14.0,
-    "fall_first_grip_pivots": [[126.0, 179.0], [127.0, 166.0]],
-    "fall_torso_pivot": [128.0, 128.0],
+    "fall_first_grip_pivots": [
+      [
+        126.0,
+        179.0
+      ],
+      [
+        127.0,
+        166.0
+      ]
+    ],
+    "fall_torso_pivot": [
+      128.0,
+      128.0
+    ],
     "release_drop_canvas_px": 9.0,
     "fall_end_canvas_y": 1220.0,
     "fall_initial_velocity_canvas": 110.0,
     "fall_sway_canvas_px": 5.0,
-    "fall_corridor_screen": [1160.0, 1380.0],
-    "night_tint": [0.46, 0.58, 0.76, 1.0],
+    "fall_corridor_screen": [
+      1160.0,
+      1380.0
+    ],
+    "night_tint": [
+      0.46,
+      0.58,
+      0.76,
+      1.0
+    ],
     "skip_hint": "点击或按 Space / Enter / Esc 跳过",
     "save_summary_format": "第%d周目 · D%d · %s · %.2f 元",
     "menu": {
@@ -1196,5 +1416,1105 @@
     "chen_xiaowen",
     "zhao_dazhuang",
     "zhou_qingqing"
-  ]
+  ],
+  "world_visual": {
+    "version": 1,
+    "z": {
+      "slot_grade": -95,
+      "lighting_back": -90,
+      "narrative": -85,
+      "rain_far": -60,
+      "puddle": -50,
+      "reflection": -45,
+      "ground_feedback": -40,
+      "lighting_front": 1350,
+      "foreground": 1400,
+      "rain_near": 1420,
+      "prompt": 1500
+    },
+    "slot_grade": {
+      "1": [
+        0.95,
+        0.96,
+        1.0
+      ],
+      "2": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "3": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "4": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "5": [
+        1.0,
+        0.94,
+        0.85
+      ]
+    },
+    "time_crossfade_sec": 0.45,
+    "character_shader": {
+      "player_foot_local_y": 190.0,
+      "npc_foot_local_y": 364.0,
+      "breath_amp": 0.008,
+      "breath_period_range": [
+        2.8,
+        3.6
+      ],
+      "turn_squash_sec": 0.11,
+      "rim_width_px": 6.0
+    },
+    "light_zones": {
+      "StreetResidentialA": [
+        {
+          "id": "store_bulb",
+          "lamp": [
+            844,
+            857
+          ],
+          "floor_x": 990,
+          "radius": 380,
+          "color": "#ffb969",
+          "rim": 0.55,
+          "fill": 0.1,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 1.4,
+          "flicker": 0.06
+        }
+      ],
+      "StreetResidentialB": [
+        {
+          "id": "unit_door",
+          "lamp": [
+            1058,
+            660
+          ],
+          "floor_x": 1060,
+          "radius": 340,
+          "color": "#ffd9a0",
+          "rim": 0.4,
+          "fill": 0.06,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 1.1,
+          "flicker": 0.03
+        },
+        {
+          "id": "street_lamp",
+          "lamp": [
+            453,
+            30
+          ],
+          "floor_x": 300,
+          "radius": 420,
+          "color": "#cfe0ff",
+          "rim": 0.3,
+          "fill": 0.04,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 1.6,
+          "flicker": 0.02
+        }
+      ],
+      "TramCrossing": [
+        {
+          "id": "signal_left",
+          "lamp": [
+            659,
+            700
+          ],
+          "floor_x": 660,
+          "radius": 300,
+          "color": "#ff5a3c",
+          "rim": 0.25,
+          "fill": 0.0,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.6,
+          "flicker": 0.0,
+          "blink_hz": 1.0
+        },
+        {
+          "id": "signal_right",
+          "lamp": [
+            2520,
+            624
+          ],
+          "floor_x": 2520,
+          "radius": 300,
+          "color": "#ff5a3c",
+          "rim": 0.25,
+          "fill": 0.0,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.6,
+          "flicker": 0.0,
+          "blink_hz": 1.0
+        }
+      ],
+      "ZhiyongHome": [
+        {
+          "id": "store_bulb",
+          "lamp": [
+            950,
+            396
+          ],
+          "floor_x": 950,
+          "radius": 360,
+          "color": "#ffb969",
+          "rim": 0.45,
+          "fill": 0.08,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 1.0,
+          "flicker": 0.05
+        },
+        {
+          "id": "dining_lamp",
+          "lamp": [
+            1950,
+            431
+          ],
+          "floor_x": 1950,
+          "radius": 380,
+          "color": "#ffc98a",
+          "rim": 0.4,
+          "fill": 0.08,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 1.1,
+          "flicker": 0.03
+        },
+        {
+          "id": "bedside",
+          "lamp": [
+            2560,
+            635
+          ],
+          "floor_x": 2560,
+          "radius": 300,
+          "color": "#ffb36b",
+          "rim": 0.35,
+          "fill": 0.06,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.8,
+          "flicker": 0.02
+        }
+      ],
+      "GulinHome": [
+        {
+          "id": "dining_lamp",
+          "lamp": [
+            726,
+            455
+          ],
+          "floor_x": 726,
+          "radius": 360,
+          "color": "#ffc98a",
+          "rim": 0.4,
+          "fill": 0.08,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 1.0,
+          "flicker": 0.03
+        },
+        {
+          "id": "living_lamp",
+          "lamp": [
+            1535,
+            455
+          ],
+          "floor_x": 1535,
+          "radius": 360,
+          "color": "#ffc98a",
+          "rim": 0.4,
+          "fill": 0.08,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 1.0,
+          "flicker": 0.03
+        },
+        {
+          "id": "crt_tv",
+          "lamp": [
+            1550,
+            690
+          ],
+          "floor_x": 1550,
+          "radius": 260,
+          "color": "#9fc6ff",
+          "rim": 0.2,
+          "fill": 0.0,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.5,
+          "flicker": 0.18
+        }
+      ],
+      "XuyaHome": [
+        {
+          "id": "dining_lamp",
+          "lamp": [
+            741,
+            490
+          ],
+          "floor_x": 741,
+          "radius": 340,
+          "color": "#ffd29a",
+          "rim": 0.35,
+          "fill": 0.06,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.9,
+          "flicker": 0.04
+        },
+        {
+          "id": "living_lamp",
+          "lamp": [
+            1539,
+            455
+          ],
+          "floor_x": 1539,
+          "radius": 340,
+          "color": "#ffc98a",
+          "rim": 0.35,
+          "fill": 0.06,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.9,
+          "flicker": 0.04
+        },
+        {
+          "id": "bedside",
+          "lamp": [
+            2843,
+            756
+          ],
+          "floor_x": 2800,
+          "radius": 280,
+          "color": "#ffb36b",
+          "rim": 0.3,
+          "fill": 0.05,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.7,
+          "flicker": 0.02
+        }
+      ],
+      "StairwellA": [
+        {
+          "id": "wall_bulb",
+          "lamp": [
+            378,
+            435
+          ],
+          "floor_x": 380,
+          "radius": 420,
+          "color": "#ffbf73",
+          "rim": 0.45,
+          "fill": 0.08,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 0.9,
+          "flicker": 0.1,
+          "dropout": 0.04
+        },
+        {
+          "id": "meter_box",
+          "lamp": [
+            2570,
+            635
+          ],
+          "floor_x": 2570,
+          "radius": 320,
+          "color": "#ffcf8f",
+          "rim": 0.25,
+          "fill": 0.04,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.6,
+          "flicker": 0.05
+        }
+      ],
+      "StairwellB": "@StairwellA",
+      "ZhangRepairShop": [
+        {
+          "id": "work_tube",
+          "lamp": [
+            1073,
+            348
+          ],
+          "floor_x": 1073,
+          "radius": 380,
+          "color": "#dfe9ff",
+          "rim": 0.3,
+          "fill": 0.05,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 1.2,
+          "flicker": 0.08
+        },
+        {
+          "id": "desk_bulb",
+          "lamp": [
+            2003,
+            396
+          ],
+          "floor_x": 2003,
+          "radius": 360,
+          "color": "#ffc27a",
+          "rim": 0.4,
+          "fill": 0.06,
+          "slots": [
+            6,
+            7
+          ],
+          "halo_scale": 0.9,
+          "flicker": 0.04
+        }
+      ]
+    },
+    "foreground": {
+      "factor": 1.18,
+      "camera_center_x": 1512.0,
+      "outdoor_only": [
+        "StreetResidentialA",
+        "StreetResidentialB",
+        "TramCrossing"
+      ],
+      "textures": {
+        "StreetResidentialA": "res://assets/scenes/parallax/fg_street_a_%s.png",
+        "StreetResidentialB": "res://assets/scenes/parallax/fg_street_b_%s.png",
+        "TramCrossing": "res://assets/scenes/parallax/fg_tram_%s.png"
+      },
+      "fallback_street_a": "res://assets/ui/startup/title_foreground_poles.png",
+      "closeup_fade_sec": 0.25
+    },
+    "sunlight": {
+      "StreetResidentialA": {
+        "beams": [
+          [
+            2050,
+            -60,
+            900,
+            1180,
+            -18.0
+          ]
+        ],
+        "leaf_rect": [
+          1500,
+          0,
+          1300,
+          900
+        ],
+        "dust_rect": [
+          1900,
+          200,
+          900,
+          900
+        ],
+        "slots": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "StreetResidentialB": {
+        "beams": [
+          [
+            2300,
+            -60,
+            800,
+            1100,
+            -14.0
+          ]
+        ],
+        "leaf_rect": [
+          1900,
+          0,
+          1124,
+          1100
+        ],
+        "dust_rect": [
+          2000,
+          200,
+          900,
+          900
+        ],
+        "slots": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "TramCrossing": {
+        "beams": [
+          [
+            80,
+            -60,
+            700,
+            1000,
+            16.0
+          ]
+        ],
+        "leaf_rect": [
+          0,
+          0,
+          900,
+          800
+        ],
+        "dust_rect": [
+          100,
+          200,
+          800,
+          800
+        ],
+        "slots": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "ZhiyongHome": {
+        "beams": [
+          [
+            2640,
+            380,
+            360,
+            520,
+            12.0
+          ]
+        ],
+        "dust_rect": [
+          2300,
+          400,
+          600,
+          600
+        ],
+        "slots": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "GulinHome": {
+        "beams": [
+          [
+            1440,
+            450,
+            260,
+            520,
+            10.0
+          ],
+          [
+            2600,
+            400,
+            300,
+            560,
+            12.0
+          ]
+        ],
+        "dust_rect": [
+          1400,
+          450,
+          1500,
+          550
+        ],
+        "slots": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "XuyaHome": {
+        "beams": [
+          [
+            1440,
+            450,
+            260,
+            520,
+            10.0
+          ],
+          [
+            2590,
+            420,
+            260,
+            560,
+            12.0
+          ]
+        ],
+        "dust_rect": [
+          1400,
+          450,
+          1450,
+          550
+        ],
+        "slots": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "narrative_states": {
+      "flowerbed": {
+        "world_kind": "StreetResidentialA",
+        "display_rect": [
+          1905,
+          895,
+          452,
+          365
+        ],
+        "texture": "res://assets/scenes/states/flowerbed_state_%s_%s.png",
+        "derived_texture": "res://assets/scenes/states/derived/flowerbed_corner_%s_%s.png",
+        "rules": [
+          {
+            "state": "intact",
+            "day_max": 3
+          },
+          {
+            "state": "damaged",
+            "day_min": 4,
+            "day_max": 6
+          },
+          {
+            "state": "rain_washed",
+            "day_min": 7
+          }
+        ]
+      },
+      "tram_seal": {
+        "world_kind": "TramCrossing",
+        "scale_factor": 0.42,
+        "ground_y": 1142.0,
+        "span_x": [1130.0, 2250.0],
+        "display_rect": [
+          1050,
+          680,
+          1280,
+          360
+        ],
+        "texture": "res://assets/scenes/states/tram_seal_%s_%s.png",
+        "rules": [
+          {
+            "state": "construction",
+            "day_max": 9
+          },
+          {
+            "state": "police_d10",
+            "day_min": 10
+          }
+        ],
+        "fallback_tape_y": [
+          930,
+          975
+        ],
+        "fallback_tape_x": [
+          1050,
+          2330
+        ]
+      },
+      "monitor": {
+        "world_kind": "ZhiyongHome",
+        "display_rect": [
+          1186,
+          698,
+          112,
+          112
+        ],
+        "texture": "res://assets/scenes/states/monitor_state_%s_%s.png",
+        "rules": [
+          {
+            "state": "broken",
+            "flag_true": "monitor_broken"
+          },
+          {
+            "state": "repaired",
+            "flag_true": "zhang_repaired_monitor"
+          }
+        ]
+      }
+    },
+    "rain": {
+      "outdoor_tint": [
+        0.12,
+        0.2,
+        0.3,
+        0.28
+      ],
+      "outdoor": [
+        "StreetResidentialA",
+        "StreetResidentialB",
+        "TramCrossing"
+      ],
+      "far": {
+        "amount": 140,
+        "lifetime": 0.9,
+        "angle_deg": -14.0,
+        "speed": [
+          1500,
+          1900
+        ],
+        "alpha": 0.32
+      },
+      "near": {
+        "amount": 36,
+        "lifetime": 0.55,
+        "angle_deg": -14.0,
+        "speed": [
+          2300,
+          2800
+        ],
+        "alpha": 0.22,
+        "scale": 2.2
+      },
+      "eaves": {
+        "StreetResidentialA": [
+          [
+            330,
+            700,
+            1590,
+            700
+          ]
+        ],
+        "StreetResidentialB": [
+          [
+            650,
+            582,
+            1262,
+            582
+          ]
+        ]
+      },
+      "windows": {
+        "ZhiyongHome": [
+          [
+            2669,
+            423,
+            174,
+            363
+          ]
+        ],
+        "GulinHome": [
+          [
+            1444,
+            461,
+            196,
+            227
+          ],
+          [
+            2608,
+            408,
+            272,
+            371
+          ],
+          [
+            1784,
+            514,
+            113,
+            363
+          ]
+        ],
+        "XuyaHome": [
+          [
+            1444,
+            454,
+            196,
+            234
+          ],
+          [
+            2593,
+            423,
+            144,
+            378
+          ],
+          [
+            1784,
+            499,
+            113,
+            393
+          ]
+        ],
+        "ZhangRepairShop": [
+          [
+            2623,
+            506,
+            129,
+            167
+          ]
+        ],
+        "StairwellA": [
+          [
+            96,
+            300,
+            100,
+            760
+          ]
+        ],
+        "StairwellB": [
+          [
+            96,
+            300,
+            100,
+            760
+          ]
+        ]
+      },
+      "puddles": {
+        "StreetResidentialA": [
+          [
+            800,
+            1214,
+            460,
+            74,
+            "store_bulb"
+          ],
+          [
+            1660,
+            1222,
+            260,
+            60,
+            ""
+          ]
+        ],
+        "StreetResidentialB": [
+          [
+            900,
+            1226,
+            600,
+            70,
+            "unit_door"
+          ]
+        ],
+        "TramCrossing": [
+          [
+            900,
+            1236,
+            1200,
+            58,
+            ""
+          ]
+        ]
+      },
+      "reflection_alpha": 0.18,
+      "reflection_scale_y": -0.45
+    },
+    "footsteps": {
+      "frames_run_side": [
+        1,
+        5
+      ],
+      "dust_color": "#cbb89a",
+      "dust_alpha": 0.35,
+      "splash_color": "#a9c3d6",
+      "splash_alpha": 0.5,
+      "shadow_width_pulse": [
+        76.0,
+        66.0
+      ],
+      "indoor_dust": false
+    },
+    "prompts": {
+      "tag_texture": "res://assets/ui/world_prompts/tag_hotspot_kraft_9slice.png",
+      "tag_margins": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "badge_texture": "res://assets/ui/world_prompts/badge_key_brass_e.png",
+      "glint_texture": "res://assets/ui/world_prompts/pin_distant_glint.png",
+      "story_marker": "res://assets/ui/world_prompts/marker_npc_story_seal.png",
+      "task_marker": "res://assets/ui/world_prompts/marker_npc_task_clip.png",
+      "chalk_ring": "res://assets/ui/world_prompts/cursor_walk_chalk_ring.png",
+      "caption_ink": "#30291f",
+      "glint_range": [
+        330.0,
+        900.0
+      ],
+      "chalk_ring_sec": 0.35
+    },
+    "flowerbed_closeup": {
+      "center": [
+        2140,
+        960
+      ],
+      "zoom": 1.45,
+      "sec": 0.45
+    },
+    "transition": {
+      "fade_color": [
+        0.055,
+        0.045,
+        0.035
+      ],
+      "entry_push_zoom_mul": 1.03,
+      "entry_push_sec": 0.5,
+      "stamp_rect": [
+        660,
+        176,
+        600,
+        70
+      ],
+      "stamp_hold_sec": 0.9,
+      "stamp_fade_sec": 0.5,
+      "location_stamps": {
+        "S0": "A栋前街",
+        "S1": "智勇家 · 小卖部",
+        "S2": "智勇家 · 里屋",
+        "S3": "A栋前街 · 花坛",
+        "S4": "许雅家",
+        "S5": "顾琳家",
+        "S6": "B栋前院",
+        "S7": "A栋前街 · 商业街口",
+        "S8": "轻轨道口",
+        "S9": "轻轨道口",
+        "S10": "A栋单元楼道",
+        "S11": "B栋单元楼道",
+        "S12": "张师傅家电维修"
+      }
+    }
+  },
+  "ui_skin_v2": {
+    "enabled": true,
+    "motion_enabled": true,
+    "assets": {
+      "task_liner": "res://assets/ui/overlays/liner_diary_ruled_spread.png",
+      "clue_liner": "res://assets/ui/overlays/liner_clue_kraft_spread.png",
+      "deduction_pad": "res://assets/ui/overlays/pad_cork_deduction_overlay.png",
+      "deduction_index_liner": "res://assets/ui/overlays/liner_right_page_index.png",
+      "npc_map_foldout": "res://assets/ui/overlays/overlay_map_compound_foldout.png",
+      "inspect_tray": "res://assets/ui/overlays/inspect_evidence_tray.png",
+      "victory_overlay": "res://assets/ui/overlays/victory_cassette_overlay.png",
+      "hud_calendar": "res://assets/ui/atlas_slices/ui5/hud_tear_calendar_card.png",
+      "hud_todo": "res://assets/ui/atlas_slices/ui5/hud_todo_ruled_slip.png",
+      "hud_item_tray": "res://assets/ui/atlas_slices/ui5/hud_pencilbox_tray.png",
+      "popup_panel": "res://assets/ui/atlas_slices/ui5/panel_clipboard_popup.png",
+      "choice_strip": "res://assets/ui/atlas_slices/ui5/btn_paper_choice_strip.png",
+      "metal_button": "res://assets/ui/atlas_slices/ui5/btn_metal_plate_hd.png",
+      "bookmark_active": "res://assets/ui/atlas_slices/ui5/tab_bookmark_kraft_active.png",
+      "bookmark_idle": "res://assets/ui/atlas_slices/ui5/tab_bookmark_kraft_idle.png",
+      "pin": "res://assets/ui/atlas_slices/ui5/pin_brass_red_tack.png",
+      "cotton_tile": "res://assets/ui/atlas_slices/ui5/line_red_cotton_tile.png",
+      "stamp_done": "res://assets/ui/atlas_slices/ui5/stamp_task_done.png",
+      "stamp_solved": "res://assets/ui/atlas_slices/ui5/stamp_case_solved.png",
+      "avatar_unknown": "res://assets/ui/atlas_slices/ui5/avatar_unknown_charcoal_256.png",
+      "polaroid_frame": "res://assets/ui/clues_formal/polaroid_frame_clean.png",
+      "polaroid_locked": "res://assets/ui/clues_formal/polaroid_locked_back.png"
+    },
+    "nine_patch": {
+      "deduction_pad": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "inspect_tray": [
+        36,
+        36,
+        36,
+        36
+      ],
+      "hud_calendar": [
+        16,
+        26,
+        16,
+        14
+      ],
+      "hud_todo": [
+        20,
+        28,
+        20,
+        22
+      ],
+      "hud_item_tray": [
+        24,
+        18,
+        24,
+        18
+      ],
+      "popup_panel": [
+        48,
+        64,
+        48,
+        52
+      ],
+      "choice_strip": [
+        36,
+        12,
+        20,
+        12
+      ],
+      "metal_button": [
+        24,
+        20,
+        24,
+        20
+      ],
+      "bookmark_active": [
+        18,
+        14,
+        24,
+        14
+      ],
+      "bookmark_idle": [
+        18,
+        14,
+        24,
+        14
+      ]
+    },
+    "item_icons": {
+      "item_demolition_notice": "res://assets/ui/items_formal/item_demolition_notice.png",
+      "item_cassette_flyer": "res://assets/ui/items_formal/item_cassette_flyer.png",
+      "item_milk_cup": "res://assets/ui/items_formal/item_milk_cup.png",
+      "item_candy": "res://assets/ui/items_formal/item_candy.png",
+      "item_flower_bookmark": "res://assets/ui/items_formal/item_flower_bookmark.png",
+      "item_cassette_player": "res://assets/ui/items_formal/item_cassette_player.png",
+      "item_comic_book": "res://assets/ui/items_formal/item_comic_book.png",
+      "item_fresh_flower": "res://assets/ui/items_formal/item_fresh_flower.png",
+      "item_garden_trowel": "res://assets/ui/items_formal/item_garden_trowel.png",
+      "item_gold_earring": "res://assets/ui/items_formal/item_gold_earring.png",
+      "item_hairpin_half": "res://assets/ui/items_formal/item_hairpin_half.png",
+      "item_monitor_tape": "res://assets/ui/items_formal/item_monitor_tape.png",
+      "item_toolbox_oil": "res://assets/ui/items_formal/item_toolbox_oil.png",
+      "item_withered_flower": "res://assets/ui/items_formal/item_withered_flower.png"
+    },
+    "clue_illustrations": {
+      "by_id": {
+        "CLUE_A1": "demolition_notice",
+        "CLUE_A3": "demolition_notice",
+        "CLUE_A4": "demolition_notice",
+        "CLUE_A8": "cctv_static",
+        "CLUE_A9": "flowerbed_broken",
+        "CLUE_C11": "flowerbed_broken",
+        "CLUE_C04": "hairpin_half",
+        "CLUE_C01": "store_night_window",
+        "CLUE_C07": "store_night_window",
+        "CLUE_A7": "worker_old_photo",
+        "CLUE_C06": "worker_old_photo",
+        "CLUE_C08": "stray_cat_night",
+        "CLUE_C13": "stray_cat_night",
+        "CLUE_DED_01": "ded_guarded_flowerbed",
+        "CLUE_DED_02": "ded_relic_hairpin"
+      },
+      "by_category": {
+        "main": "store_night_window",
+        "fuzzy": "worker_old_photo",
+        "smoke": "flower_feud",
+        "deduced": "ded_guarded_flowerbed"
+      },
+      "path_format": "res://assets/ui/clues_formal/clue_illust_%s.png"
+    },
+    "hud": {
+      "controls_hint_fade_delay_sec": 6.0,
+      "controls_hint_idle_alpha": 0.32,
+      "slot_colors": {
+        "past": "#82776b",
+        "current": "#a9dcdf",
+        "future": "#f3dfb6",
+        "play": "#c9a14a",
+        "night": "#3d4f6b"
+      },
+      "gain_float_rise_px": 26.0,
+      "gain_float_sec": 0.7
+    },
+    "motion": {
+      "overlay_fade_sec": 0.14,
+      "page_fold_out_sec": 0.11,
+      "page_unfold_sec": 0.16,
+      "card_fly_in_sec": 0.18,
+      "portrait_slide_sec": 0.2,
+      "thread_sag_px": 14.0,
+      "thread_points": 9,
+      "thread_snap_sec": 0.22,
+      "thread_fail_shake_px": 6.0,
+      "thread_fail_sec": 0.36,
+      "polaroid_tilt_max_deg": 2.5,
+      "victory_overlay_fade_sec": 0.4,
+      "victory_stamp_delay_sec": 0.9,
+      "victory_stamp_sec": 0.16
+    },
+    "portrait_tint": {
+      "night": {
+        "env": "#9fb4d6",
+        "strength": 0.28,
+        "rim": "#ffc77a",
+        "rim_strength": 0.35
+      },
+      "rain": {
+        "env": "#8fa6c4",
+        "strength": 0.32,
+        "rim": "#ffc77a",
+        "rim_strength": 0.3
+      }
+    }
+  }
 }

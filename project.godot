@@ -11,10 +11,12 @@ config_version=5
 [application]
 
 config/name="十日伯劳记"
+config/version="0.1.0"
 run/main_scene="res://scenes/main/StartupScreen.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="TenDayShrike"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/ui/startup/author_emblem.png"
 
 [autoload]
 

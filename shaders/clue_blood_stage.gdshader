@@ -24,6 +24,17 @@ float noise(vec2 p) {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 3; i++) {
+        v += a * noise(p);
+        p *= 2.03;
+        a *= 0.5;
+    }
+    return v;
+}
+
 void fragment() {
     vec4 tex = texture(TEXTURE, UV);
     if (tex.a < 0.01 || blood_stage == 0) {
@@ -47,8 +58,13 @@ void fragment() {
             col = mix(col, col * stain_color.rgb * 1.2, full_soak);
 
             float drip_x = noise(vec2(UV.x * 18.0, 1.0));
-            float drip_front = fract(TIME * blood_flow_speed * 0.25 + drip_x * 0.7);
-            float streak = smoothstep(0.12, 0.0, abs(UV.y - drip_front)) * step(0.45, drip_x);
+            float fiber = 0.7 * fbm(vec2(UV.x * 22.0, UV.y * 3.0))
+                + 0.3 * fbm(vec2(UV.x * 47.0, UV.y * 11.0));
+            float front = 0.18 + 0.50 * (0.5 + 0.5 * sin(TIME * blood_flow_speed * 0.6 + drip_x * 6.2832));
+            float streak = step(0.45, drip_x)
+                * smoothstep(front + 0.04, front - 0.10, UV.y + (fiber - 0.5) * 0.08)
+                * smoothstep(0.06, 0.12, UV.y)
+                * (0.55 + 0.45 * fiber);
             float top_ooze = smoothstep(0.35, 0.02, pin_dist + n * 0.1);
             float fresh_mask = clamp(streak * 0.8 + top_ooze * 0.9, 0.0, 1.0) * blood_intensity;
             col = mix(col, fresh_blood_color.rgb, fresh_mask * 0.82);

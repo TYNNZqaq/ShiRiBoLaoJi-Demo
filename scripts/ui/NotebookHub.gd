@@ -3,11 +3,17 @@ extends Control
 var page_container: Control
 var current_tab: String = ""
 var bookmarks: Dictionary = {}
+var ghost_layer: Control
 
 
 func _ready() -> void:
 	UIManager.make_backdrop(self)
 	UIManager.make_texture(self, "res://assets/ui/boards/bg_diary_hub.png", Rect2(120, 68, 1680, 945), "BookBackground")
+	ghost_layer = Control.new()
+	ghost_layer.name = "PageTurnGhostLayer"
+	ghost_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ghost_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ghost_layer)
 	page_container = Control.new()
 	page_container.name = "SubPageContainer"
 	page_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -17,7 +23,12 @@ func _ready() -> void:
 	var names: Array[String] = ["任务本", "线索本", "人物本"]
 	for index: int in range(tabs.size()):
 		var tab: String = tabs[index]
-		bookmarks[tab] = UIManager.make_button(self, names[index], Rect2(112, 320 + index * 122, 155, 92), select_tab.bind(tab))
+		var button: Button = UIManager.make_button(self, "  "+names[index], Rect2(108, 318 + index * 122, 168, 96), select_tab.bind(tab), UIManager.skin_path("bookmark_idle","res://assets/ui/retro_pack/btn_metal_plate.png"))
+		button.name = "Bookmark_"+tab
+		bookmarks[tab] = button
+		var icon: String = "res://assets/ui/retro_pack/icon_book_%s.png" % tab
+		if ResourceLoader.exists(icon):
+			UIManager.make_texture(button,icon,Rect2(8,34,28,28))
 	UIManager.make_button(self, "", Rect2(1700, 55, 150, 49), UIManager.close_top, "res://assets/ui/widgets/btn_close.png")
 
 
@@ -26,10 +37,50 @@ func select_tab(tab: String) -> void:
 		return
 	current_tab = tab
 	for child: Node in page_container.get_children():
-		page_container.remove_child(child)
-		child.queue_free()
+		if UIManager.ui_motion_enabled() and child is Control:
+			_fold_out_ghost(child as Control)
+		else:
+			page_container.remove_child(child)
+			child.queue_free()
 	var names: Dictionary = {"task": "TaskBookPanel", "clue": "ClueGalleryPanel", "deduction": "ClueDeductionPanel", "npc": "NpcSandboxPanel"}
 	var scene: PackedScene = load("res://scenes/ui/" + String(names.get(tab, "TaskBookPanel")) + ".tscn") as PackedScene
-	page_container.add_child(scene.instantiate())
+	var page: Control = scene.instantiate() as Control
+	page_container.add_child(page)
+	if UIManager.ui_motion_enabled():
+		page.pivot_offset = Vector2(960,540)
+		page.scale = Vector2(0.96,1)
+		page.modulate.a = 0
+		var t: Tween = create_tween().bind_node(page).set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		var duration: float = float(UIManager.skin_settings("motion").get("page_unfold_sec",0.16))
+		t.tween_property(page,"scale",Vector2.ONE,duration)
+		t.tween_property(page,"modulate:a",1.0,duration)
+	_refresh_bookmarks(tab)
+
+
+func _refresh_bookmarks(tab: String) -> void:
 	for key: String in bookmarks:
-		bookmarks[key].modulate = Color.WHITE if key == tab or (key == "clue" and tab == "deduction") else Color(0.55, 0.55, 0.55)
+		var active: bool = key == tab or (key == "clue" and tab == "deduction")
+		var button: Button = bookmarks[key]
+		var skin_key: String = "bookmark_active" if active else "bookmark_idle"
+		if UIManager.has_skin_asset(skin_key):
+			for state: String in ["normal","hover","pressed","disabled","focus"]:
+				var style: StyleBoxTexture = button.get_theme_stylebox(state).duplicate() as StyleBoxTexture
+				if style != null:
+					style.texture = load(UIManager.skin_path(skin_key)) as Texture2D
+					button.add_theme_stylebox_override(state,style)
+			button.position.x = 94 if active else 108
+			button.modulate = Color.WHITE if active else Color(0.72,0.66,0.58)
+		else:
+			button.modulate = Color.WHITE if active else Color(0.55,0.55,0.55)
+
+
+func _fold_out_ghost(child: Control) -> void:
+	child.reparent(ghost_layer)
+	child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for control: Node in child.find_children("*","Control",true,false):
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t: Tween = create_tween().bind_node(child).set_parallel(true)
+	var duration: float = float(UIManager.skin_settings("motion").get("page_fold_out_sec",0.11))
+	t.tween_property(child,"scale:x",0.96,duration)
+	t.tween_property(child,"modulate:a",0.0,duration)
+	t.chain().tween_callback(child.queue_free)

@@ -19,6 +19,7 @@ var world_height_px: float = 340.0
 var uses_idle_texture: bool = false
 var is_group_alias: bool = false
 var _hovered: bool = false
+var turn_tween: Tween
 
 @onready var avatar: Sprite2D = $AvatarSprite
 @onready var foot_blocker: StaticBody2D = $FootBlocker
@@ -131,8 +132,21 @@ func _update_appearance() -> void:
 			facing = "right" if difference > 0.0 else "left"
 		else:
 			facing = ("left" if base_facing == "right" else "right") if avatar.flip_h else base_facing
+	var was_flipped: bool = avatar.flip_h
 	avatar.flip_h = facing != base_facing
+	if was_flipped != avatar.flip_h and avatar.material is ShaderMaterial:
+		if turn_tween != null:
+			turn_tween.kill()
+		var duration: float = float(GameConfig.get_section("world_visual").get("character_shader",{}).get("turn_squash_sec",0.11))*0.5
+		turn_tween = create_tween().bind_node(self)
+		turn_tween.tween_method(_set_turn_squash,1.0,0.86,duration)
+		turn_tween.tween_method(_set_turn_squash,0.86,1.0,duration)
 	var tint: Color = Color(0.76, 0.83, 0.96, 1.0) if TimeSystem.is_night_slot() else Color.WHITE
 	if TimeSystem.is_rain_day():
 		tint *= Color(0.84, 0.9, 0.96, 1.0)
 	avatar.modulate = tint.lightened(0.06) if _hovered and not UIManager.has_modal() else tint
+
+
+func _set_turn_squash(value: float) -> void:
+	if avatar.material is ShaderMaterial:
+		avatar.material.set_shader_parameter("turn_squash",value)

@@ -65,6 +65,7 @@ var _divider: ColorRect
 var _body: Label
 var _shadow: Control
 var _seal: Control
+var _seal_ink_material: ShaderMaterial
 var _dust: Control
 var _press: Control
 var _fade: ColorRect
@@ -73,6 +74,10 @@ var _skip_hint: Label
 var _button_bar: Control
 var _restart_button: Button
 var _title_button: Button
+var _victory_fx: Control
+var _victory_stamp: Control
+var _victory_overlay: Control
+var _victory_tween: Tween
 
 
 func _ready() -> void:
@@ -88,11 +93,82 @@ func _build_victory_result() -> void:
 	_is_death_mode = false
 	set_process(false)
 	UIManager.make_backdrop(self)
-	UIManager.make_texture(self, "res://assets/ui/boards/card_note_detail.png", Rect2(535, 125, 850, 810), "ResultCard")
-	var title: Label = UIManager.make_label(self, "周目成功", Rect2(675, 270, 570, 95), 44)
+	var result_card: Control = UIManager.make_texture(self, "res://assets/ui/boards/card_note_detail.png", Rect2(535, 125, 850, 810), "ResultCard")
+	_build_victory_fx(result_card)
+	var formal_overlay: bool = UIManager.has_skin_asset("victory_overlay")
+	# The cassette reaches well into the upper half of the supplied illustration.
+	# Keep the ink on the lower central paper, inside its documented safe area.
+	var title: Label = UIManager.make_label(self, "周目成功", Rect2(835,567,410,52) if formal_overlay else Rect2(675,270,570,95), 34 if formal_overlay else 44, Color("322820"))
 	title.name = "VictoryTitle"
-	UIManager.make_label(self, "%s\n\n本轮金钱：%.2f 元\n磁带播放器：%s\n已收集线索：%d 条\n\n线索、推理与人物档案跨周目保留。\n天数、金钱、好感度与任务重新开始。" % [_result["reason"], _result["money"], "已购买" if _result["has_bought_tape"] else "未购买", _result["clues"]], Rect2(670, 390, 580, 350), 27)
+	var body_text: String = "%s\n本轮金钱：%.2f 元 · 线索：%d 条\n磁带播放器：%s\n线索、推理与人物档案跨周目保留。\n天数、金钱、好感度与任务重新开始。" % [_result["reason"], _result["money"], _result["clues"], "已购买" if _result["has_bought_tape"] else "未购买"]
+	if not formal_overlay:
+		body_text = "%s\n\n本轮金钱：%.2f 元\n磁带播放器：%s\n已收集线索：%d 条\n\n线索、推理与人物档案跨周目保留。\n天数、金钱、好感度与任务重新开始。" % [_result["reason"], _result["money"], "已购买" if _result["has_bought_tape"] else "未购买", _result["clues"]]
+	var body: Label = UIManager.make_label(result_card, "", Rect2(300,510,410,112) if formal_overlay else Rect2(135,265,580,350), 18 if formal_overlay else 27, Color("322820"))
+	body.name = "VictoryBody"
+	if formal_overlay:
+		body.add_theme_constant_override("line_spacing", -4)
+	body.text = body_text
 	UIManager.make_button(self, "开启新周目", Rect2(780, 775, 360, 110), func() -> void: LoopSaveManager.restart_loop(String(_result["reason"])))
+	gui_input.connect(_on_victory_input)
+
+
+func _build_victory_fx(card: Control) -> void:
+	_victory_fx = Control.new()
+	_victory_fx.name = "VictoryFxRoot"
+	_victory_fx.size = Vector2(850,810)
+	_victory_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(_victory_fx)
+	_victory_overlay = UIManager.make_skin_layer(_victory_fx,"victory_overlay","",Rect2(0,0,850,810),"VictoryCassetteOverlay")
+	_victory_stamp = UIManager.make_skin_layer(_victory_fx,"stamp_solved","",Rect2(659,599,192,192),"CaseSolvedStamp")
+	if _victory_stamp == null:
+		_victory_stamp = Control.new()
+		_victory_stamp.name = "CaseSolvedStamp"
+		_victory_stamp.position = Vector2(659,599)
+		_victory_stamp.size = Vector2(192,192)
+		_victory_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_victory_fx.add_child(_victory_stamp)
+		UIManager.make_round_ring(_victory_stamp,Rect2(6,6,180,180),"CaseSealRing")
+		var text: Label = UIManager.make_label(_victory_stamp,"真相\n查明",Rect2(20,20,152,152),36,Color("762c29"))
+		text.add_theme_font_override("font",UIManager.get_dialogue_font("important"))
+	_victory_stamp.pivot_offset = Vector2(96,96)
+	_victory_stamp.rotation_degrees = -7.2
+	if not UIManager.ui_motion_enabled():
+		return
+	_victory_tween = create_tween().bind_node(_victory_fx)
+	var settings: Dictionary = UIManager.skin_settings("motion")
+	if _victory_overlay != null:
+		_victory_overlay.modulate.a = 0
+		_victory_tween.tween_property(_victory_overlay,"modulate:a",1.0,float(settings.get("victory_overlay_fade_sec",0.4)))
+	_victory_stamp.scale = Vector2.ONE*1.6
+	_victory_stamp.modulate.a = 0
+	_victory_tween.tween_interval(maxf(0,float(settings.get("victory_stamp_delay_sec",0.9))-(float(settings.get("victory_overlay_fade_sec",0.4)) if _victory_overlay!=null else 0.0)))
+	var duration: float = float(settings.get("victory_stamp_sec",0.16))
+	_victory_tween.tween_property(_victory_stamp,"scale",Vector2.ONE,duration).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
+	_victory_tween.parallel().tween_property(_victory_stamp,"modulate:a",1.0,duration)
+	for offset: Vector2 in [Vector2(4,-3),Vector2(-4,2),Vector2(2,-1),Vector2.ZERO]:
+		_victory_tween.tween_property(_victory_fx,"position",offset,1.0/60.0)
+
+
+func _on_victory_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_finish_victory_fx()
+
+
+func _shortcut_input(event: InputEvent) -> void:
+	if not _is_death_mode and is_visible_in_tree() and event.is_action_pressed("ui_accept"):
+		_finish_victory_fx()
+
+
+func _finish_victory_fx() -> void:
+	if _is_death_mode or not is_instance_valid(_victory_fx):
+		return
+	if _victory_tween != null:
+		_victory_tween.kill()
+	_victory_fx.position = Vector2.ZERO
+	_victory_stamp.scale = Vector2.ONE
+	_victory_stamp.modulate.a = 1
+	if _victory_overlay != null:
+		_victory_overlay.modulate.a = 1
 
 
 func configure_death_ending(payload: Dictionary = {}) -> void:
@@ -174,6 +250,7 @@ func _build_death_sequence() -> void:
 	_blood_material = ShaderMaterial.new()
 	_blood_material.shader = load("res://shaders/clue_blood_stage.gdshader") as Shader
 	_blood_material.set_shader_parameter("blood_stage", 1)
+	_blood_material.set_shader_parameter("stain_color", _color("archive_stain"))
 	_sheet.material = _blood_material
 	_text_group = _control(_archive, "ArchiveTextGroup", _layout_rect("archive_rect"))
 	_header = _label(_text_group, "ArchiveHeaderLabel", String(_variant_data.get("archive_header", "")), _layout_rect("header_rect"), int(_motion["header_font_size"]), _color("muted"))
@@ -187,16 +264,22 @@ func _build_death_sequence() -> void:
 
 	var seal_center: Vector2 = _layout_vec("seal_center")
 	var shadow_size: Vector2 = _layout_vec("stamp_shadow_size")
-	_shadow = _paint(_archive, "StampDropShadow", Rect2(seal_center - shadow_size * 0.5, shadow_size), "shadow")
+	_shadow = _paint(_archive, "StampDropShadow", Rect2(seal_center + _layout_vec("stamp_shadow_offset") - shadow_size * 0.5, shadow_size), "shadow")
 	_shadow.pivot_offset = shadow_size * 0.5
 	var seal_size: Vector2 = _layout_vec("seal_size")
 	_seal = _control(_archive, "StudioSealSlot", Rect2(seal_center - seal_size * 0.5, seal_size))
 	_seal.pivot_offset = seal_size * 0.5
 	_seal.rotation_degrees = float(_layout["seal_rotation_deg"])
 	uses_formal_seal_art = _resource_exists(String(_assets.get("studio_seal_stamp", "")))
+	_seal_ink_material = null
 	if uses_formal_seal_art:
 		var stamp: TextureRect = _texture(_seal, String(_assets["studio_seal_stamp"]), Rect2(Vector2.ZERO, seal_size), "StudioSealStamp")
 		stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_seal_ink_material = ShaderMaterial.new()
+		_seal_ink_material.shader = load("res://shaders/archive_seal_ink.gdshader") as Shader
+		_seal_ink_material.set_shader_parameter("pigment_color", _color("cinnabar"))
+		_seal_ink_material.set_shader_parameter("pigment_range", _vec(_motion["ink_pigment_range"]))
+		stamp.material = _seal_ink_material
 	else:
 		_build_seal_fallback()
 	var dust_size: Vector2 = _layout_vec("stamp_dust_size")
@@ -247,7 +330,10 @@ func _build_milk_layer(parent: Control, node_name: String) -> Control:
 
 
 func _build_seal_fallback() -> void:
-	var stamp: Control = _control(_seal, "StudioSealStamp", Rect2(Vector2.ZERO, _seal.size))
+	# The fallback's engraved layout is authored on a 352px canvas; scale it as one rigid stamp.
+	var design_size: Vector2 = Vector2(352, 352)
+	var stamp: Control = _control(_seal, "StudioSealStamp", Rect2(Vector2.ZERO, design_size))
+	stamp.scale = _seal.size / design_size
 	_paint(stamp, "DoubleCinnabarRings", Rect2(Vector2.ZERO, stamp.size), "seal_frame")
 	var emblem: TextureRect = _texture(stamp, String(_assets.get("fallback_emblem", "")), Rect2(92, 88, 168, 168), "StudioEmblem")
 	if emblem != null:
@@ -301,7 +387,9 @@ func set_timeline_time(t: float) -> void:
 	_milk_container.visible = time >= _time("preroll_end_sec") and time < _time("shot1_end_sec")
 	_desk.visible = time >= _time("shot1_end_sec")
 	_milk_base.scale = Vector2.ONE
+	_milk_base.rotation_degrees = 0.0
 	_ghost.scale = Vector2.ONE
+	_ghost.rotation_degrees = 0.0
 	_ghost.position = Vector2.ZERO
 	var ghost_tint: Array = _motion["ghost_tint"]
 	_ghost.modulate = Color(float(ghost_tint[0]), float(ghost_tint[1]), float(ghost_tint[2]), 0.0)
@@ -314,7 +402,7 @@ func set_timeline_time(t: float) -> void:
 	_text_group.position = _layout_rect("archive_rect").position
 	_text_group.scale = Vector2.ONE
 	_set_text_alpha(1.0, 1.0)
-	_blood_material.set_shader_parameter("blood_intensity", _fraction(time, _time("shot2_drop_end_sec"), _time("shot2_blood_end_sec")))
+	_blood_material.set_shader_parameter("blood_intensity", float(_motion["archive_blood_intensity"]) * _fraction(time, _time("shot2_drop_end_sec"), _time("shot2_blood_end_sec")))
 	_seal.visible = time >= _time("stamp_impact_sec")
 	_seal.scale = Vector2.ONE
 	_seal.rotation_degrees = float(_layout["seal_rotation_deg"])
@@ -368,11 +456,14 @@ func set_timeline_time(t: float) -> void:
 		var amplitude: Vector2 = _vec(_motion["ghost_offset"])
 		var frequency: Vector2 = _vec(_motion["ghost_frequency"])
 		_ghost.position = Vector2(sin((time - start) * frequency.x) * amplitude.x, cos((time - start) * frequency.y) * amplitude.y)
+		var closing_fade: float = 1.0 - _fraction(time, _time("blink1_reopen_sec"), _time("blink2_shut_sec"))
+		var tilt: float = sin((time - start) * float(_motion["drowsy_tilt_freq"])) * float(_motion["drowsy_tilt_deg"]) * closing_fade
+		_milk_base.rotation_degrees = tilt
+		_ghost.rotation_degrees = tilt
 		_eyelid_material.set_shader_parameter("openness", _blink_openness(time))
-		_whisper.modulate.a = float(_motion["whisper_alpha"])
+		_whisper.modulate.a = float(_motion["whisper_alpha"]) * closing_fade
 		if time >= _time("blink2_shut_sec"):
 			_fade.color.a = 1.0
-			_whisper.modulate.a = 0.0
 	elif death_phase == DeathPhase.SHOT2_SHEET_DROP:
 		var start: float = _time("shot1_end_sec")
 		var u: float = _cubic_out(_fraction(time, start, start + float(_motion["sheet_drop_sec"])))
@@ -411,7 +502,8 @@ func set_timeline_time(t: float) -> void:
 		var lift: float = _cubic_out(_fraction(time, _time("stamp_stick_end_sec"), _time("stamp_lift_end_sec")))
 		_press.position = _layout_vec("seal_center").lerp(_layout_vec("stamp_lift_center"), lift) - _press.size * 0.5
 		_press.scale = Vector2.ONE * lerpf(float(_layout["stamp_impact_scale"]), float(_layout["stamp_lift_scale"]), lift)
-		_press.modulate.a = 1.0 - lift
+		# A solid wooden tool leaves the camera frame instead of dissolving over the paper.
+		_press.modulate.a = 1.0
 		_shadow.modulate.a = float(_motion["shadow_end_alpha"]) * (1.0 - lift)
 	elif death_phase == DeathPhase.SHOT3_SETTLEMENT:
 		var u: float = _fraction(time, _time("buttons_fade_start_sec"), _time("buttons_fade_start_sec") + float(_motion["button_fade_sec"]))
@@ -426,12 +518,16 @@ func set_timeline_time(t: float) -> void:
 
 	# The legacy blood shader writes its own alpha; a default-one uniform preserves existing cards.
 	_blood_material.set_shader_parameter("paper_opacity", _sheet.modulate.a)
+	if _seal_ink_material != null:
+		_seal_ink_material.set_shader_parameter("ink_opacity", float(_motion["ink_opacity"]))
 	if time >= _time("stamp_impact_sec"):
 		var ink_u: float = _fraction(time, _time("stamp_impact_sec"), _time("stamp_impact_sec") + float(_motion["ink_settle_sec"]))
 		var ink: Array = _motion["ink_start_tint"]
 		_seal.modulate = Color(lerpf(float(ink[0]), 1.0, ink_u), lerpf(float(ink[1]), 1.0, ink_u), lerpf(float(ink[2]), 1.0, ink_u), lerpf(float(ink[3]), 1.0, ink_u))
+		if _seal_ink_material != null:
+			_seal_ink_material.set_shader_parameter("ink_opacity", float(_motion["ink_opacity"]) * _seal.modulate.a)
 		var dust_u: float = _fraction(time, _time("stamp_impact_sec"), _time("stamp_impact_sec") + float(_motion["dust_duration_sec"]))
-		_dust.visible = dust_u < 1.0
+		_dust.visible = dust_u < 1.0 and float(_motion["dust_alpha"]) > 0.0
 		_dust.scale = Vector2.ONE * lerpf(float(_motion["dust_scale_start"]), float(_motion["dust_scale_end"]), dust_u)
 		_dust.modulate.a = float(_motion["dust_alpha"]) * (1.0 - dust_u)
 		_emit_seal_once()
