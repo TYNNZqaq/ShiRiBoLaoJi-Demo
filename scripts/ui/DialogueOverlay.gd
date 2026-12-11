@@ -1,8 +1,23 @@
 extends Control
 
+const PORTRAIT_RECT: Rect2 = Rect2(148, 504, 340, 340)
+const PORTRAIT_SLIDE_OFFSET_X: float = 24.0
+const TALK_PANEL_RECT: Rect2 = Rect2(196, 662, 1552, 386)
+# 以下矩形严格锁定在 dialogue_panel_full.png 放大后的不透明有效区内（名牌红皮区与羊皮纸安全区，互不重叠）
+const SPEAKER_RECT: Rect2 = Rect2(450, 738, 438, 50)
+const BODY_RECT: Rect2 = Rect2(452, 806, 1056, 106)
+const CONFIRM_HINT_RECT: Rect2 = Rect2(1192, 915, 286, 30)
+const CONFIRM_ARROW_RECT: Rect2 = Rect2(1484, 915, 24, 30)
+const DEMO_BODY_FONT_SIZE: int = 24
+const DEMO_BODY_MIN_FONT_SIZE: int = 16
+const FORMAL_BODY_FONT_SIZE: int = 36
+const SPEAKER_FONT_SIZE: int = 24
+const SPEAKER_MIN_FONT_SIZE: int = 16
+
 var context: Dictionary = {}
 var confirmed: bool = false
 var portrait: TextureRect
+var talk_panel: TextureRect
 var speaker_label: Label
 var body_label: Label
 var pages: Array[String] = ["无"]
@@ -17,25 +32,33 @@ func _ready() -> void:
 	dim.color = Color(0.03, 0.025, 0.02, 0.48)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	portrait = UIManager.make_texture(self, "res://assets/characters/portraits/he_zhiyong_bust.png", Rect2(120, 270, 620, 620), "PortraitLayer")
+	portrait = UIManager.make_texture(self, "res://assets/characters/portraits/he_zhiyong_bust.png", PORTRAIT_RECT, "PortraitLayer")
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var portrait_material: ShaderMaterial = ShaderMaterial.new()
 	portrait_material.shader = preload("res://shaders/portrait_edge_blend.gdshader")
 	portrait.material = portrait_material
-	UIManager.make_texture(self, "res://assets/ui/widgets/dialogue_panel_full.png", Rect2(448, 800, 1024, 203), "TalkPanel")
+	talk_panel = UIManager.make_texture(self, "res://assets/ui/widgets/dialogue_panel_full.png", TALK_PANEL_RECT, "TalkPanel")
 	# 完整底图已自带名牌，只在框内绘制姓名，不再叠加第二块名牌。
-	speaker_label = UIManager.make_label(self, "", Rect2(582, 827, 336, 36), 24, Color("f6e2bd"))
+	speaker_label = UIManager.make_label(self, "", SPEAKER_RECT, SPEAKER_FONT_SIZE, Color("f6e2bd"))
 	speaker_label.name = "SpeakerNameLabel"
-	body_label = UIManager.make_label(self, "无", Rect2(510, 854, 880, 100), 36)
+	speaker_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	speaker_label.clip_text = true
+	speaker_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	body_label = UIManager.make_label(self, "无", BODY_RECT, FORMAL_BODY_FONT_SIZE)
 	body_label.name = "BodyLabel"
-	confirm_hint = UIManager.make_label(self, "点击 / Enter 确认", Rect2(1145, 932, 245, 34), 20, Color("322820"))
+	body_label.clip_text = true
+	body_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	confirm_hint = UIManager.make_label(self, "点击 / Enter 确认", CONFIRM_HINT_RECT, 20, Color("322820"))
 	confirm_hint.name = "ConfirmHint"
-	var arrow: Label = UIManager.make_label(self,"▾",Rect2(1392,932,24,34),22,Color("762c29"))
+	confirm_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	confirm_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	confirm_hint.clip_text = true
+	var arrow: Label = UIManager.make_label(self, "▾", CONFIRM_ARROW_RECT, 22, Color("762c29"))
 	arrow.name = "ConfirmArrow"
 	if UIManager.ui_motion_enabled():
 		var bounce: Tween = create_tween().bind_node(arrow).set_loops().set_trans(Tween.TRANS_SINE)
-		bounce.tween_property(arrow,"position:y",935.0,0.5)
-		bounce.tween_property(arrow,"position:y",929.0,0.5)
+		bounce.tween_property(arrow, "position:y", CONFIRM_ARROW_RECT.position.y + 3.0, 0.5)
+		bounce.tween_property(arrow, "position:y", CONFIRM_ARROW_RECT.position.y - 3.0, 0.5)
 	gui_input.connect(_on_gui_input)
 
 
@@ -49,17 +72,19 @@ func display_dialogue(speaker_id: String, speaker_name: String, payload: Diction
 		portrait_path = "res://assets/characters/portraits/he_zhiyong_bust.png"
 	portrait.texture = load(portrait_path) as Texture2D
 	_apply_portrait_light()
-	speaker_label.text = speaker_name
+	_apply_speaker_name(speaker_name)
 	var tier: String = String(payload.get("tier", "normal"))
 	body_label.add_theme_font_override("font", UIManager.get_dialogue_font(tier))
+	body_label.position = BODY_RECT.position
+	body_label.size = BODY_RECT.size
+	body_label.clip_text = true
+	body_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if GameConfig.is_demo_dialogue_enabled():
-		body_label.position = Vector2(556, 876)
-		body_label.size = Vector2(780, 78)
 		body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body_label.add_theme_font_override("font", UIManager.get_dialogue_font())
-		body_label.add_theme_font_size_override("font_size", 24)
+		body_label.add_theme_font_size_override("font_size", DEMO_BODY_FONT_SIZE)
 		body_label.add_theme_color_override("font_color", Color("322820"))
 		var is_repeat: bool = String(payload.get("kind", "")) == "task" and String(payload.get("id", "")) in TaskManager.first_done_in_loop_ids
 		var dialogue_payload: Dictionary = context.duplicate(true)
@@ -71,19 +96,56 @@ func display_dialogue(speaker_id: String, speaker_name: String, payload: Diction
 		# 正式原型布局与正文原样保留，不接受 payload 中的替代文本。
 		# 先清掉长对白再设字号与尺寸，避免 Label 的最小高度撑大旧布局。
 		body_label.text = "无"
-		body_label.add_theme_font_size_override("font_size", 36)
-		body_label.position = Vector2(510, 854)
-		body_label.size = Vector2(880, 100)
+		body_label.add_theme_font_size_override("font_size", FORMAL_BODY_FONT_SIZE)
 		body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body_label.add_theme_color_override("font_color", Color("322820"))
 		pages = ["无"]
 	_render_current_page()
 
 
+func _apply_speaker_name(speaker_name: String) -> void:
+	speaker_label.position = SPEAKER_RECT.position
+	speaker_label.size = SPEAKER_RECT.size
+	speaker_label.text = speaker_name
+	var font: Font = speaker_label.get_theme_font("font")
+	var target_size: int = SPEAKER_FONT_SIZE
+	if font != null and not speaker_name.is_empty():
+		while target_size > SPEAKER_MIN_FONT_SIZE:
+			var text_width: float = font.get_string_size(speaker_name, HORIZONTAL_ALIGNMENT_CENTER, -1, target_size).x
+			if text_width <= SPEAKER_RECT.size.x - 16.0:
+				break
+			target_size -= 1
+	speaker_label.add_theme_font_size_override("font_size", target_size)
+
+
+func _fit_body_text_in_box(page_text: String) -> void:
+	body_label.position = BODY_RECT.position
+	body_label.size = BODY_RECT.size
+	body_label.clip_text = true
+	if not GameConfig.is_demo_dialogue_enabled():
+		body_label.add_theme_font_size_override("font_size", FORMAL_BODY_FONT_SIZE)
+		return
+	var target_size: int = DEMO_BODY_FONT_SIZE
+	var line_spacing: int = body_label.get_theme_constant("line_spacing")
+	while target_size >= DEMO_BODY_MIN_FONT_SIZE:
+		body_label.add_theme_font_size_override("font_size", target_size)
+		var line_count: int = maxi(1, body_label.get_line_count())
+		var line_height: int = body_label.get_line_height()
+		var total_height: int = line_count * line_height + maxi(0, line_count - 1) * line_spacing
+		if total_height <= int(BODY_RECT.size.y) or target_size == DEMO_BODY_MIN_FONT_SIZE:
+			break
+		target_size -= 1
+
+
 func _render_current_page() -> void:
-	body_label.text = pages[clampi(page_index, 0, pages.size() - 1)]
+	var current_text: String = pages[clampi(page_index, 0, pages.size() - 1)]
+	body_label.text = current_text
+	_fit_body_text_in_box(current_text)
 	if is_instance_valid(confirm_hint):
+		confirm_hint.position = CONFIRM_HINT_RECT.position
+		confirm_hint.size = CONFIRM_HINT_RECT.size
 		if pages.size() > 1 and page_index < pages.size() - 1:
 			confirm_hint.text = "点击 / Enter 继续 (%d/%d)" % [page_index + 1, pages.size()]
 		else:
@@ -122,19 +184,20 @@ func confirm() -> void:
 func _apply_portrait_light() -> void:
 	var mat: ShaderMaterial = portrait.material as ShaderMaterial
 	var key: String = "rain" if TimeSystem.is_rain_day() else ("night" if TimeSystem.is_night_slot() else "")
-	var settings: Dictionary = UIManager.skin_settings("portrait_tint").get(key,{}) if UIManager.ui_skin_enabled() else {}
-	mat.set_shader_parameter("env_tint",Color(String(settings.get("env","#ffffff"))))
-	mat.set_shader_parameter("tint_strength",float(settings.get("strength",0)))
-	mat.set_shader_parameter("rim_color",Color(String(settings.get("rim","#ffc77a"))))
-	mat.set_shader_parameter("rim_strength",float(settings.get("rim_strength",0)))
+	var settings: Dictionary = UIManager.skin_settings("portrait_tint").get(key, {}) if UIManager.ui_skin_enabled() else {}
+	mat.set_shader_parameter("env_tint", Color(String(settings.get("env", "#ffffff"))))
+	mat.set_shader_parameter("tint_strength", float(settings.get("strength", 0)))
+	mat.set_shader_parameter("rim_color", Color(String(settings.get("rim", "#ffc77a"))))
+	mat.set_shader_parameter("rim_strength", float(settings.get("rim_strength", 0)))
 	if portrait_tween != null:
 		portrait_tween.kill()
-	portrait.position.x = 120
+	portrait.size = PORTRAIT_RECT.size
+	portrait.position = PORTRAIT_RECT.position
 	portrait.modulate.a = 1
 	if UIManager.ui_motion_enabled():
-		portrait.position.x = 96
+		portrait.position.x = PORTRAIT_RECT.position.x - PORTRAIT_SLIDE_OFFSET_X
 		portrait.modulate.a = 0
 		portrait_tween = create_tween().bind_node(portrait).set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		var sec: float = float(UIManager.skin_settings("motion").get("portrait_slide_sec",0.2))
-		portrait_tween.tween_property(portrait,"position:x",120.0,sec)
-		portrait_tween.tween_property(portrait,"modulate:a",1.0,sec)
+		var sec: float = float(UIManager.skin_settings("motion").get("portrait_slide_sec", 0.2))
+		portrait_tween.tween_property(portrait, "position:x", PORTRAIT_RECT.position.x, sec)
+		portrait_tween.tween_property(portrait, "modulate:a", 1.0, sec)

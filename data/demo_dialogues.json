@@ -305,5 +305,50 @@
   },
   "fallback": [
     "院里蝉鸣声一阵接一阵，街坊们各忙各的家务，去别处看看有没有零工可搭把手吧。"
+  ],
+  "opening_cutscene": [
+    {
+      "speaker_id": "zhengxiuxiu",
+      "speaker_name": "郑秀秀",
+      "camera_x": 1800.0,
+      "portrait": "res://assets/characters/portraits/zhengxiuxiu_bust_weary.png",
+      "fallback_portrait": "res://assets/characters/portraits/zhengxiuxiu_bust.png",
+      "pages": [
+        "这孩子，昨晚喝完的甜牛奶杯子又搁床头闷了一宿！瞧这一圈干奶渍粘在玻璃棱上，泡半天都难刷干净。"
+      ]
+    },
+    {
+      "speaker_id": "he_zhiyong",
+      "speaker_name": "何智勇",
+      "camera_x": 1800.0,
+      "portrait": "res://assets/characters/portraits/he_zhiyong_bust_plead.png",
+      "fallback_portrait": "res://assets/characters/portraits/he_zhiyong_bust.png",
+      "pages": [
+        "昨晚喝完太困了嘛，眼皮一下子就粘住啦……妈，爸，跟你们商量个事儿呗——昨天我路过铁道口那家二手商店，看见一盘特别好听的磁带，还有一台九成新的磁带播放器！",
+        "老板说买机器就送那盘磁带，一共只要五十块钱！我想买回来这个暑假听……你们能不能先借我五十块呀？"
+      ]
+    },
+    {
+      "speaker_id": "heyigang",
+      "speaker_name": "何一刚",
+      "camera_x": 1740.0,
+      "portrait": "res://assets/characters/portraits/heyigang_bust_stern.png",
+      "fallback_portrait": "res://assets/characters/portraits/heyigang_bust.png",
+      "pages": [
+        "多少？张嘴就是五十块？！你当大人的钱是大风从铁道口刮来的？现在老厂子效益一年不如一年，院里多少叔伯都在犯愁生计！",
+        "我和你妈守着这间小卖部起早贪黑，卖一瓶汽水、一包盐巴才挣一两毛钱毛利！交完水电费、备完货，五十块钱得在柜台后头熬多少天、搬多少箱货才能省下来？赚钱有多不容易，你心里没点数！"
+      ]
+    },
+    {
+      "speaker_id": "zhengxiuxiu",
+      "speaker_name": "郑秀秀",
+      "camera_x": 1740.0,
+      "portrait": "res://assets/characters/portraits/zhengxiuxiu_bust_weary.png",
+      "fallback_portrait": "res://assets/characters/portraits/zhengxiuxiu_bust.png",
+      "pages": [
+        "行了老何，大清早别冲孩子发火……智勇，爸妈赚钱确实一分一毛都不容易，五十块不是小数目，家里不能惯着你伸手就要。真想要那台磁带机，就自己动手去挣。",
+        "正好放暑假，前屋小卖部看店理货、院里爷爷奶奶和街坊邻居跑腿搭把手，肯出力就能攒下零花钱。宣传单上不是写着十天特价吗？十天里你要是能凭自己攒够五十块，爸妈绝不拦着你买——去把这页记你日记本上吧！"
+      ]
+    }
   ]
 }

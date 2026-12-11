@@ -26,7 +26,7 @@ var _caption_slide: float = 0.0
 
 func _ready() -> void:
 	add_to_group("interact_hotspot")
-	input_pickable = true
+	input_pickable = false
 	caption = Label.new()
 	caption.position = Vector2(-150, caption_base_y)
 	caption.size = Vector2(300, 74)
@@ -43,9 +43,9 @@ func _ready() -> void:
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(caption)
 	prompt = Label.new()
-	prompt.text = "[ E ] / 点击"
-	prompt.position = Vector2(-100, 38)
-	prompt.size = Vector2(200, 40)
+	prompt.text = "调 查"
+	prompt.position = Vector2(-12, 38)
+	prompt.size = Vector2(64, 40)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_size_override("font_size", 20)
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -55,13 +55,6 @@ func _ready() -> void:
 	interaction_icon.hide()
 	prompt.hide()
 	_build_visual_prompts()
-	input_event.connect(_on_input_event)
-	mouse_entered.connect(_set_hovered.bind(true))
-	mouse_exited.connect(_set_hovered.bind(false))
-
-
-func _set_hovered(value: bool) -> void:
-	modulate = Color(1.2, 1.15, 1.0) if value else Color.WHITE
 
 
 func _keyboard_priority_for(player: PlayerZhiyong) -> int:
@@ -246,7 +239,7 @@ func _sync_visual_prompts() -> void:
 	caption_tag.size = Vector2(caption.size.x+24.0,48.0)
 	caption_tag.visible = caption.visible
 	caption_tag.modulate.a = caption.modulate.a
-	badge_e.position = prompt.position+Vector2(-38,2)
+	badge_e.position = prompt.position+Vector2(-36,2)
 	badge_e.visible = prompt.visible
 	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	var distance: float = float(player.call("get_interaction_distance_to",self)) if player != null else INF
@@ -282,16 +275,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		player.cancel_auto_interaction()
 		_trigger_interaction()
-
-
-func _on_input_event(_viewport: Node, event: InputEvent, _shape_index: int) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		get_viewport().set_input_as_handled()
-		if UIManager.has_modal() or is_queued_for_deletion():
-			return
-		var player: PlayerZhiyong = get_tree().get_first_node_in_group("player") as PlayerZhiyong
-		if player != null:
-			player.move_to_and_interact(self, _trigger_interaction)
 
 
 func _trigger_interaction() -> void:

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="十日伯劳记"
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://scenes/main/StartupScreen.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="TenDayShrike"
@@ -21,6 +21,7 @@ config/icon="res://assets/ui/startup/author_emblem.png"
 [autoload]
 
 GameConfig="*res://scripts/autoload/GameConfig.gd"
+SystemSettings="*res://scripts/autoload/SystemSettings.gd"
 LoopSaveManager="*res://scripts/autoload/LoopSaveManager.gd"
 TimeSystem="*res://scripts/autoload/TimeSystem.gd"
 TaskManager="*res://scripts/autoload/TaskManager.gd"

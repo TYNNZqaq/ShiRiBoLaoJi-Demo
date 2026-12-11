@@ -30,11 +30,15 @@ func _capture_views() -> void:
 	var hud: Control = main.get_node("UILayer/MainHUD") as Control
 	hud.call("toggle_inventory")
 	await _capture("u1_i1_01_hud_inventory")
-	geometry["calendar_time"] = var_to_str(hud.get("time_label").get_rect())
+	geometry["calendar_time"] = var_to_str(hud.get_node("CalendarCard/DateHeaderLabel").get_rect()) if bool(hud.get("calendar_v3")) else var_to_str(hud.get("time_label").get_rect())
+	if bool(hud.get("calendar_v3")):
+		geometry["calendar_slot"] = var_to_str(hud.get_node("CalendarCard/SlotRangeLabel").get_rect())
+		geometry["calendar_progress"] = var_to_str(hud.get_node("CalendarCard/CalendarSubLabel").get_rect())
 	geometry["slot_strip"] = var_to_str(hud.get_node("CalendarCard/SlotPunchStrip").get_rect())
 	geometry["item_tray"] = var_to_str(hud.get_node("ItemTray").get_rect())
 	geometry["item_bar"] = var_to_str(hud.get("item_bar").get_rect())
-	geometry["controls_slip"] = var_to_str(hud.get_node("ControlsHintBackdrop/ControlsHintSlip").get_rect())
+	if hud.has_node("ControlsHintBackdrop/ControlsHintSlip"):
+		geometry["controls_slip"] = var_to_str(hud.get_node("ControlsHintBackdrop/ControlsHintSlip").get_rect())
 	TimeSystem.advance_slot()
 	if not "C-01" in TaskManager.accepted_task_ids:
 		TaskManager.accept_task("C-01")

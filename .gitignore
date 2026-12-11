@@ -12,6 +12,7 @@ text_editor_themes/
 
 # 宣传渲染与大型设计文档
 promo_output/
+pv_production/
 *.docx
 
 # AI 方案、提示词与过程产出
@@ -23,12 +24,15 @@ AGENTS.md
 场景不大全/
 场景/
 开场/
+开场动画/
+日历与图层修复/
 死亡结局/
 角色基础形象/
 角色驻场/
 智勇Sprite_Sheet/
 美术/
 前端升级/
+设置界面/
 
 # 测试过程日志、临时存档与验收截图（保留 smoke_test.gd）
 tests/*.log

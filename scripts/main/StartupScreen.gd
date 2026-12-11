@@ -85,7 +85,7 @@ func _build_ui() -> void:
 	_bottom_author.name = "BottomAuthorLabel"
 	_bottom_author.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_bottom_author.hide()
-	_save_summary = UIManager.make_label(_menu, "", Rect2(1395, 456, 495, 40), 21, Color("f4e4c1"))
+	_save_summary = UIManager.make_label(_menu, "", Rect2(1395, 412, 495, 40), 21, Color("f4e4c1"))
 	_save_summary.name = "SaveSummaryLabel"
 	_save_summary.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_skip_hint = UIManager.make_label(self, String(_settings["skip_hint"]), Rect2(1420, 1004, 430, 42), 22, Color("d8c5a3"))
@@ -94,15 +94,17 @@ func _build_ui() -> void:
 	move_child(_skip_hint, _modal_layer.get_index())
 	var labels: Dictionary = _settings["menu"]
 	var container: Control = $MenuLayer/MenuContainer
-	_continue_button = UIManager.make_button(container, String(labels["continue"]), Rect2(1455, 502, 375, 88), _continue_game, METAL_BUTTON)
+	_continue_button = UIManager.make_button(container, String(labels["continue"]), Rect2(1455, 458, 375, 84), _continue_game, METAL_BUTTON)
 	_continue_button.name = "ContinueButton"
-	_new_game_button = UIManager.make_button(container, String(labels["new_game"]), Rect2(1455, 618, 375, 88), _request_new_game, METAL_BUTTON)
+	_new_game_button = UIManager.make_button(container, String(labels["new_game"]), Rect2(1455, 562, 375, 84), _request_new_game, METAL_BUTTON)
 	_new_game_button.name = "NewGameButton"
-	var controls: Button = UIManager.make_button(container, String(labels["controls"]), Rect2(1455, 734, 375, 88), _show_controls, METAL_BUTTON)
+	var settings_button: Button = UIManager.make_button(container, String(labels.get("settings", "系统设置")), Rect2(1455, 666, 375, 84), _show_settings, METAL_BUTTON)
+	settings_button.name = "SettingsButton"
+	var controls: Button = UIManager.make_button(container, String(labels["controls"]), Rect2(1455, 770, 375, 84), _show_controls, METAL_BUTTON)
 	controls.name = "ControlsInfoButton"
-	var quit_button: Button = UIManager.make_button(container, String(labels["quit"]), Rect2(1455, 850, 375, 88), _quit_game, METAL_BUTTON)
+	var quit_button: Button = UIManager.make_button(container, String(labels["quit"]), Rect2(1455, 874, 375, 84), _quit_game, METAL_BUTTON)
 	quit_button.name = "QuitButton"
-	_menu_buttons = [_continue_button, _new_game_button, controls, quit_button]
+	_menu_buttons = [_continue_button, _new_game_button, settings_button, controls, quit_button]
 	for index: int in range(_menu_buttons.size()):
 		var button: Button = _menu_buttons[index]
 		var previous: Button = _menu_buttons[posmod(index - 1, _menu_buttons.size())]
@@ -420,7 +422,13 @@ func _request_new_game() -> void:
 		_start_new_game()
 		return
 	var page: Control = _make_modal("ConfirmResetModal")
-	UIManager.make_nine_patch(page, "res://assets/ui/retro_pack/panel_confirm_popup.png", Rect2(440, 235, 1040, 610), Vector4(12, 20, 12, 18), 2.5)
+	var settings_assets: Dictionary = GameConfig.get_section("system_settings").get("assets", {})
+	var confirm_bg: String = String(settings_assets.get("confirm_modal_bg", ""))
+	if not confirm_bg.is_empty() and ResourceLoader.exists(confirm_bg):
+		UIManager.make_texture(page, confirm_bg, Rect2(440, 235, 1040, 610), "ConfirmPopupArt")
+	else:
+		var art: NinePatchRect = UIManager.make_nine_patch(page, UIManager.skin_path("popup_panel", "res://assets/ui/retro_pack/panel_confirm_popup.png"), Rect2(440, 235, 1040, 610), UIManager.skin_margins("popup_panel", Vector4(12, 20, 12, 18)), 1.0 if UIManager.has_skin_asset("popup_panel") else 2.5)
+		art.name = "ConfirmPopupArt"
 	UIManager.make_label(page, String(_settings["reset_confirm_title"]), Rect2(550, 295, 820, 65), 38)
 	var body: Label = UIManager.make_label(page, String(_settings["reset_confirm_body"]), Rect2(575, 395, 770, 215), 29)
 	body.name = "WarningLabel"
@@ -440,7 +448,32 @@ func _start_new_game() -> void:
 		return
 	_close_modal()
 	LoopSaveManager.reset_all_save()
+	var opening_cfg: Dictionary = GameConfig.get_section("opening_cutscene")
+	var opening_enabled: bool = bool(opening_cfg.get("enabled", true))
+	var start_scene: String = String(opening_cfg.get("initial_scene_id", "S2")) if opening_enabled else "S0"
+	LoopSaveManager.set_flag("pending_opening_cutscene", opening_enabled)
+	LoopSaveManager.set_flag("current_scene", start_scene)
+	LoopSaveManager.save_game()
 	_transition_out(false)
+
+
+func _show_settings() -> void:
+	if not _can_use_menu():
+		return
+	_last_menu_focus = get_viewport().gui_get_focus_owner()
+	for button: Button in _menu_buttons:
+		button.disabled = true
+	var scene: PackedScene = load("res://scenes/ui/SystemSettingsOverlay.tscn") as PackedScene
+	var page: Control = scene.instantiate() as Control
+	page.theme = UIManager.ui_theme
+	if page.has_method("configure_host"):
+		page.call("configure_host", "startup", _close_modal)
+	_modal_layer.add_child(page)
+	_modal_layer.show()
+	if UIManager.ui_motion_enabled():
+		page.modulate.a = 0.0
+		var fade_in: Tween = create_tween().bind_node(page)
+		fade_in.tween_property(page, "modulate:a", 1.0, float(UIManager.skin_settings("motion").get("overlay_fade_sec", 0.14)))
 
 
 func _show_controls() -> void:

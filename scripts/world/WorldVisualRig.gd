@@ -29,8 +29,10 @@ func build(target: Node2D) -> void:
 	mul.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	grade.material = mul
 	world.add_child(grade)
-	for pair: Array in [["LightingFXBack", -90], ["NarrativeStateLayer", -85], ["PuddleLayer", -50], ["GroundFeedbackLayer", -40], ["LightingFXFront", 1350]]:
+	for pair: Array in [["BasemapPatchLayer", -98], ["LightingFXBack", -90], ["NarrativeStateLayer", -85], ["PuddleLayer", -50], ["GroundFeedbackLayer", -40], ["LightingFXFront", 1350]]:
 		_layer(String(pair[0]), int(pair[1]))
+	_build_basemap_patches()
+	_build_cutaway()
 	narrative = preload("res://scripts/world/WorldNarrativeStates.gd").new()
 	add_child(narrative)
 	narrative.build(world, world.get_node("NarrativeStateLayer"), config)
@@ -81,6 +83,59 @@ func _resolve_ref(section: String) -> Array:
 	return value if value is Array else []
 
 
+func _build_cutaway() -> void:
+	var rules: Dictionary = GameConfig.get_section("cutaway_occlusion")
+	var regions: Array = rules.get("scenes", {}).get(String(world.get("world_kind")), [])
+	if not bool(rules.get("enabled", false)) or regions.is_empty():
+		return
+	var layer: Node2D = _layer("CutawayOcclusionLayer", int(rules.get("z_index", 1320)))
+	for entry: Array in regions:
+		var rect: Rect2 = Rect2(float(entry[0]),float(entry[1]),float(entry[2]),float(entry[3]))
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.name = "Occluder_%d" % layer.get_child_count()
+		sprite.centered = false
+		sprite.position = rect.position
+		sprite.set_meta("source_rect", rect)
+		var mat: ShaderMaterial = ShaderMaterial.new()
+		mat.shader = preload("res://shaders/cutaway_occluder.gdshader")
+		mat.set_shader_parameter("feather_px", float(rules.get("feather_px", 2)))
+		mat.set_shader_parameter("uv_rect", Vector4(rect.position.x/3024.0, rect.position.y/1296.0, rect.end.x/3024.0, rect.end.y/1296.0))
+		sprite.material = mat
+		layer.add_child(sprite)
+
+
+func _update_cutaway(night: bool, transition: bool) -> void:
+	var layer: Node2D = world.get_node_or_null("CutawayOcclusionLayer") as Node2D
+	if layer == null:
+		return
+	var old_grade: Color = layer.get_child(0).modulate if layer.get_child_count() > 0 else Color.WHITE
+	if transition:
+		var old: Node = world.get_node_or_null("CutawayCrossfadeSnapshot")
+		if old != null:
+			world.remove_child(old)
+			old.queue_free()
+		var snapshot: Node2D = layer.duplicate() as Node2D
+		snapshot.name = "CutawayCrossfadeSnapshot"
+		snapshot.z_index = layer.z_index + 1
+		world.add_child(snapshot)
+		var fade: Tween = create_tween().bind_node(snapshot)
+		fade.tween_property(snapshot,"modulate:a",0.0,float(config.get("time_crossfade_sec",0.45)))
+		fade.tween_callback(snapshot.queue_free)
+	var source: Sprite2D = world.get_node("BackgroundNight" if night else "BackgroundDay") as Sprite2D
+	for sprite: Sprite2D in layer.get_children():
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = source.texture
+		atlas.region = sprite.get_meta("source_rect")
+		atlas.filter_clip = true
+		sprite.texture = atlas
+		sprite.modulate = Color.WHITE if night else grade_color()
+		# Match the basemap snapshot's incoming/outgoing grading during crossfade.
+	if transition:
+		var bg_snapshot: Sprite2D = world.get_node_or_null("TimeCrossfadeSnapshot") as Sprite2D
+		if bg_snapshot != null:
+			bg_snapshot.self_modulate = old_grade
+
+
 func _build_lighting() -> void:
 	var kind: String = String(world.get("world_kind"))
 	var sunlight: Dictionary = config.get("sunlight", {}).get(kind, {})
@@ -115,16 +170,75 @@ func _build_lighting() -> void:
 	for zone: Dictionary in _resolve_ref("light_zones"):
 		var lamp: Array = zone["lamp"]
 		var halo_scale: float = float(zone.get("halo_scale", 1))
-		var halo: Sprite2D = _sprite(front, "LampHalo_"+String(zone["id"]), _tex("tungsten_halo"), Rect2(Vector2(float(lamp[0]),float(lamp[1]))-Vector2.ONE*256*halo_scale, Vector2.ONE*512*halo_scale), preload("res://shaders/world_lamp_flicker.gdshader"))
+		var halo_rect: Rect2 = Rect2(Vector2(float(lamp[0]), float(lamp[1])) - Vector2.ONE * 256.0 * halo_scale, Vector2.ONE * 512.0 * halo_scale)
+		var halo: Sprite2D = _sprite(front, "LampHalo_" + String(zone["id"]), _tex("tungsten_halo"), halo_rect, preload("res://shaders/world_lamp_flicker.gdshader"))
 		halo.set_meta("slots", zone.get("slots", []))
 		var mat: ShaderMaterial = halo.material as ShaderMaterial
 		mat.set_shader_parameter("glow_color", Color(String(zone["color"])))
-		mat.set_shader_parameter("flicker_amount", float(zone.get("flicker",0.06)))
-		mat.set_shader_parameter("dropout", float(zone.get("dropout",0)))
-		mat.set_shader_parameter("blink_hz", float(zone.get("blink_hz",0)))
-		mat.set_shader_parameter("seed", float(posmod(String(zone["id"]).hash(),1000))/1000.0)
+		mat.set_shader_parameter("base_intensity", float(zone.get("intensity", 0.5)))
+		mat.set_shader_parameter("flicker_amount", float(zone.get("flicker", 0.06)))
+		mat.set_shader_parameter("dropout", float(zone.get("dropout", 0)))
+		mat.set_shader_parameter("blink_hz", float(zone.get("blink_hz", 0)))
+		mat.set_shader_parameter("blink_floor", float(zone.get("blink_floor", 0.22)))
+		mat.set_shader_parameter("downward_bias", float(zone.get("downward_bias", 0.0)))
+		var clip_arr: Array = zone.get("clip_rect", [])
+		if clip_arr.size() == 4:
+			var uv_bounds: Vector4 = Vector4(
+				(float(clip_arr[0]) - halo_rect.position.x) / halo_rect.size.x,
+				(float(clip_arr[1]) - halo_rect.position.y) / halo_rect.size.y,
+				(float(clip_arr[2]) - halo_rect.position.x) / halo_rect.size.x,
+				(float(clip_arr[3]) - halo_rect.position.y) / halo_rect.size.y
+			)
+			mat.set_shader_parameter("clip_uv_bounds", uv_bounds)
+		var phase: float = float(zone.get("phase", float(posmod(String(zone["id"]).hash(), 1000)) / 1000.0))
+		mat.set_shader_parameter("seed", phase)
 	if not kind in config.get("rain",{}).get("outdoor",[]):
 		_sprite(back, "IndoorVignette", FALLBACK.texture("vignette"), Rect2(0,0,3024,1296))
+
+
+func _build_basemap_patches() -> void:
+	var patch_layer: Node2D = world.get_node_or_null("BasemapPatchLayer") as Node2D
+	if patch_layer == null:
+		return
+	for entry: Dictionary in _resolve_ref("basemap_patches"):
+		var rect_arr: Array = entry.get("rect", [])
+		if rect_arr.size() != 4:
+			continue
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.name = String(entry.get("id", "Patch_%d" % patch_layer.get_child_count()))
+		sprite.centered = false
+		sprite.position = Vector2(float(rect_arr[0]), float(rect_arr[1]))
+		sprite.set_meta("day_path", String(entry.get("day", "")))
+		sprite.set_meta("night_path", String(entry.get("night", "")))
+		sprite.set_meta("target_size", Vector2(float(rect_arr[2]), float(rect_arr[3])))
+		patch_layer.add_child(sprite)
+
+
+func _update_basemap_patches(night: bool, parent_snapshot: Sprite2D = null) -> void:
+	var patch_layer: Node2D = world.get_node_or_null("BasemapPatchLayer") as Node2D
+	if patch_layer == null:
+		return
+	for node: Node in patch_layer.get_children():
+		var sprite: Sprite2D = node as Sprite2D
+		if sprite == null:
+			continue
+		if parent_snapshot != null and sprite.visible and sprite.texture != null:
+			var snap_patch: Sprite2D = Sprite2D.new()
+			snap_patch.name = sprite.name + "_Snapshot"
+			snap_patch.centered = false
+			snap_patch.texture = sprite.texture
+			snap_patch.position = sprite.position
+			snap_patch.scale = sprite.scale
+			parent_snapshot.add_child(snap_patch)
+		var path: String = String(sprite.get_meta("night_path" if night else "day_path", ""))
+		if not path.is_empty() and ResourceLoader.exists(path):
+			var tex: Texture2D = load(path) as Texture2D
+			sprite.texture = tex
+			var target_size: Vector2 = sprite.get_meta("target_size", tex.get_size()) as Vector2
+			sprite.scale = target_size / tex.get_size()
+			sprite.visible = true
+		else:
+			sprite.visible = false
 
 
 func _update_foreground() -> void:
@@ -165,6 +279,7 @@ func _update_foreground() -> void:
 func on_time_changed(_day: int, slot: int, night: bool, first: bool) -> void:
 	if config.is_empty():
 		return
+	var crossfade_snapshot: Sprite2D = null
 	if not first and night != night_applied:
 		var old: Node = world.get_node_or_null("TimeCrossfadeSnapshot")
 		if old != null:
@@ -180,14 +295,17 @@ func on_time_changed(_day: int, slot: int, night: bool, first: bool) -> void:
 		snapshot.z_as_relative = false
 		snapshot.z_index = -94
 		world.add_child(snapshot)
+		crossfade_snapshot = snapshot
 		var fade: Tween = create_tween().bind_node(snapshot)
 		fade.tween_property(snapshot,"modulate:a",0.0,float(config.get("time_crossfade_sec",0.45)))
 		fade.tween_callback(snapshot.queue_free)
+	_update_cutaway(night, not first and night != night_applied)
 	night_applied = night
 	var grade: Color = grade_color()
 	var overlay: ColorRect = world.get_node("SlotGradeOverlay") as ColorRect
 	overlay.color = grade
 	overlay.visible = not night and not grade.is_equal_approx(Color.WHITE)
+	_update_basemap_patches(night, crossfade_snapshot)
 	_update_foreground()
 	narrative.refresh(grade)
 	weather.apply(world, TimeSystem.is_rain_day(), not weather.outdoor)

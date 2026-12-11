@@ -18,7 +18,6 @@ var default_facing: String = ""
 var world_height_px: float = 340.0
 var uses_idle_texture: bool = false
 var is_group_alias: bool = false
-var _hovered: bool = false
 var turn_tween: Tween
 
 @onready var avatar: Sprite2D = $AvatarSprite
@@ -117,12 +116,6 @@ func _process(delta: float) -> void:
 	_update_appearance()
 
 
-func _set_hovered(value: bool) -> void:
-	_hovered = value
-	modulate = Color.WHITE
-	_update_appearance()
-
-
 func _update_appearance() -> void:
 	var facing: String = default_facing if not default_facing.is_empty() else base_facing
 	var player: PlayerZhiyong = get_tree().get_first_node_in_group("player") as PlayerZhiyong
@@ -144,7 +137,7 @@ func _update_appearance() -> void:
 	var tint: Color = Color(0.76, 0.83, 0.96, 1.0) if TimeSystem.is_night_slot() else Color.WHITE
 	if TimeSystem.is_rain_day():
 		tint *= Color(0.84, 0.9, 0.96, 1.0)
-	avatar.modulate = tint.lightened(0.06) if _hovered and not UIManager.has_modal() else tint
+	avatar.modulate = tint
 
 
 func _set_turn_squash(value: float) -> void:

@@ -147,7 +147,7 @@ func _resolve_spawn_position(spawn_key: String) -> Vector2:
 		"ZhiyongHome":
 			if spawn_key == "S2":
 				return Vector2(1520.0, 1100.0)
-			return Vector2(440.0, 1100.0)
+			return Vector2(480.0, 1096.0)
 		"StairwellA":
 			if spawn_key == "from_gulin":
 				return Vector2(1660.0, 1090.0)
@@ -163,7 +163,7 @@ func _resolve_spawn_position(spawn_key: String) -> Vector2:
 		"GulinHome", "XuyaHome":
 			return Vector2(440.0, 1090.0)
 		"ZhangRepairShop":
-			return Vector2(420.0, 1090.0)
+			return Vector2(440.0, 1094.0)
 	return Vector2(440.0, 1120.0)
 
 
@@ -226,7 +226,7 @@ func refresh_interactions() -> void:
 			_hotspot("← 轻轨", Vector2(200, 1040), {"kind": "scene", "scene_id": "S9", "spawn_point": "from_building_b"})
 			_hotspot("B栋单元门 · 进入楼道", Vector2(1340, 940), {"kind": "scene", "scene_id": "S11", "spawn_point": "default"})
 		"ZhiyongHome":
-			_hotspot("← 离开家（居民楼 A）", Vector2(320, 1060), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_zhiyong"})
+			_hotspot("← 离开家（居民楼 A）", Vector2(465, 960), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_zhiyong"})
 			_hotspot("小卖部柜台 / 看店", Vector2(780, 880), {"kind": "location", "scene_id": "S1"})
 			_hotspot("监控回放", Vector2(1240, 740), {"kind": "monitor"})
 			_hotspot("饭桌", Vector2(1720, 920), {"kind": "meal"})
@@ -237,22 +237,22 @@ func refresh_interactions() -> void:
 			_hotspot("电车道口", Vector2(2050, 1030), {"kind": "tram"})
 			_hotspot("居民楼 B →", Vector2(2520, 1020), {"kind": "scene", "scene_id": "S6", "spawn_point": "default"})
 		"StairwellA":
-			_hotspot("← 返回居民楼 A", Vector2(260, 1040), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_stairwell_a"})
+			_hotspot("← 返回居民楼 A", Vector2(280, 980), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_stairwell_a"})
 			_hotspot("楼梯 · 选择楼层住户", Vector2(1660, 920), {"kind": "stairwell_menu", "building": "A"})
 		"StairwellB":
-			_hotspot("← 返回居民楼 B", Vector2(260, 1040), {"kind": "scene", "scene_id": "S6", "spawn_point": "from_stairwell_b"})
+			_hotspot("← 返回居民楼 B", Vector2(280, 980), {"kind": "scene", "scene_id": "S6", "spawn_point": "from_stairwell_b"})
 			_hotspot("1楼防盗门 · 小雅家", Vector2(1010, 880), {"kind": "enter_household", "npc_id": "xuya", "scene_id": "S4", "spawn_point": "default"})
 			_hotspot("楼梯 · 选择楼层住户", Vector2(1760, 920), {"kind": "stairwell_menu", "building": "B"})
 		"GulinHome":
-			_hotspot("← 返回 A栋楼道", Vector2(360, 1020), {"kind": "scene", "scene_id": "S10", "spawn_point": "from_gulin"})
+			_hotspot("← 返回 A栋楼道", Vector2(380, 960), {"kind": "scene", "scene_id": "S10", "spawn_point": "from_gulin"})
 			_hotspot("餐桌 / 客厅", Vector2(920, 920), {"kind": "household_room", "npc_id": "gulin"})
 			_hotspot("书房 / 练琴角", Vector2(2360, 920), {"kind": "location", "scene_id": "S5"})
 		"XuyaHome":
-			_hotspot("← 返回 B栋楼道", Vector2(360, 1020), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_xuya"})
+			_hotspot("← 返回 B栋楼道", Vector2(390, 960), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_xuya"})
 			_hotspot("客厅茶几", Vector2(1480, 920), {"kind": "household_room", "npc_id": "xuya"})
 			_hotspot("卧室窗台", Vector2(2360, 920), {"kind": "location", "scene_id": "S4"})
 		"ZhangRepairShop":
-			_hotspot("← 返回 B栋楼道", Vector2(320, 1020), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_zhang"})
+			_hotspot("← 返回 B栋楼道", Vector2(380, 960), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_zhang"})
 			_hotspot("家电维修台", Vector2(1340, 900), {"kind": "location", "scene_id": "S12"})
 			_hotspot("旧电器工作桌", Vector2(2060, 920), {"kind": "household_room", "npc_id": "zhang_shifu"})
 	# 同一物理街景承载多个策划场景，任务与事件从表中读取。
@@ -347,7 +347,7 @@ func _resolve_npc_position(npc_id: String, fallback_index: int, occupied: Array)
 	var my_half_w: float = _get_npc_spacing_half_width(npc_id)
 	var margin: float = maxf(float(placement.get("safe_margin_px", 100.0)), my_half_w)
 	var safe_min: Vector2 = player.walking_bounds.position + Vector2(margin, 0.0)
-	var safe_max: Vector2 = player.walking_bounds.end - Vector2(margin, 0.0)
+	var safe_max: Vector2 = player.walking_bounds.end - Vector2(margin, 2.0)
 	var step_x: float = maxf(spacing, my_half_w * 2.0)
 	# 原定点优先，冲突时左右微错开；密集情况下使用行走带的另一深度层。
 	for row: int in [0, 1, -1, 2, -2]:

@@ -30,6 +30,11 @@ var money_float_tween: Tween
 var slot_pulse_tween: Tween
 var pending_pulse_tween: Tween
 var pending_event: bool = false
+var calendar_v3: bool = false
+var calendar_settings: Dictionary = {}
+var date_header: Label
+var slot_range: Label
+var calendar_sub: Label
 
 
 func _ready() -> void:
@@ -37,10 +42,27 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_money_settings = GameConfig.get_section("hud_money")
 	_build_money_panel()
-	var calendar: Control = UIManager.make_skin_layer(self,"hud_calendar","res://assets/ui/atlas_slices/ui4/bar_dark_capsule.png",Rect2(1538,20,350,112),"CalendarCard")
+	calendar_settings = GameConfig.get_section("hud_calendar_v3")
+	calendar_v3 = UIManager.ui_skin_enabled() and bool(calendar_settings.get("enabled", false))
+	for path: String in calendar_settings.get("assets", {}).values():
+		calendar_v3 = calendar_v3 and ResourceLoader.exists(path)
+	var calendar: Control
+	if calendar_v3:
+		calendar = UIManager.make_texture(self, String(calendar_settings["assets"]["cal_tear_board_hd"]), _money_rect(calendar_settings["panel_rect"]), "CalendarCard")
+	else:
+		calendar = UIManager.make_skin_layer(self,"hud_calendar","res://assets/ui/atlas_slices/ui4/bar_dark_capsule.png",Rect2(1538,20,350,112),"CalendarCard")
 	var formal_calendar: bool = UIManager.has_skin_asset("hud_calendar")
 	time_label = UIManager.make_label(calendar, "", Rect2(18, 28, 314, 44) if formal_calendar else Rect2(16, 2, 316, 64), 18 if formal_calendar else 22, Color("322820") if formal_calendar else Color("f4e4c1"))
 	time_label.name = "TimeLabel"
+	if calendar_v3:
+		time_label.hide()
+		date_header = UIManager.make_label(calendar, "", _money_rect(calendar_settings["date_rect"]), int(calendar_settings["date_size"]), Color(calendar_settings["date_color"]))
+		date_header.name = "DateHeaderLabel"
+		date_header.add_theme_font_override("font", preload("res://assets/fonts/SourceHanSerifSC-Medium.otf"))
+		slot_range = UIManager.make_label(calendar, "", _money_rect(calendar_settings["slot_rect"]), int(calendar_settings["slot_size"]), Color(calendar_settings["slot_color"]))
+		slot_range.name = "SlotRangeLabel"
+		calendar_sub = UIManager.make_label(calendar, "", _money_rect(calendar_settings["sub_rect"]), int(calendar_settings["sub_size"]), Color(calendar_settings["sub_color"]))
+		calendar_sub.name = "CalendarSubLabel"
 	if formal_calendar:
 		# WenKai's default line gap makes two 18px lines 53px tall.
 		time_label.add_theme_constant_override("line_spacing", -6)
@@ -48,32 +70,20 @@ func _ready() -> void:
 	slot_strip.name = "SlotPunchStrip"
 	slot_strip.position = Vector2(28,76) if formal_calendar else Vector2(28,68)
 	slot_strip.size = Vector2(294,22)
+	if calendar_v3:
+		var strip_rect: Rect2 = _money_rect(calendar_settings["strip_rect"])
+		slot_strip.position = strip_rect.position
+		slot_strip.size = strip_rect.size
 	slot_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	calendar.add_child(slot_strip)
 	var todo: Control = UIManager.make_skin_layer(self,"hud_todo","res://assets/ui/atlas_slices/ui4/panel_dark_note.png",Rect2(1538,136,350,196),"TodoSlip")
+	if calendar_v3:
+		todo.position.y = float(calendar_settings["todo_y"])
 	todo_label = UIManager.make_label(todo, "", Rect2(24,22,304,155), 21, Color("322820") if UIManager.has_skin_asset("hud_todo") else Color("f4e4c1"))
 	UIManager.make_button(self, "日记本", Rect2(28, 834, 168, 218), func() -> void: UIManager.open_diary(), "res://assets/ui/atlas_slices/ui/diary_book_black.png")
 	advance_button = UIManager.make_button(self, "下一时段 →", Rect2(1560, 944, 300, 88), _advance)
 	UIManager.make_texture(advance_button, "res://assets/ui/retro_pack/ico_time_cycle.png", Rect2(12, 22, 40, 40))
 	UIManager.make_button(self, "本时段事项", Rect2(1560, 840, 300, 88), UIManager.show_current_location_menu)
-	var controls_backdrop: ColorRect = ColorRect.new()
-	controls_backdrop.name = "ControlsHintBackdrop"
-	controls_backdrop.position = Vector2(400, 120)
-	controls_backdrop.size = Vector2(1120, 40)
-	controls_backdrop.color = Color(0.05, 0.04, 0.03, 0.68)
-	if UIManager.ui_skin_enabled():
-		controls_backdrop.color.a = 0
-	controls_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(controls_backdrop)
-	var controls_slip: Control = UIManager.make_skin_layer(controls_backdrop,"choice_strip","",Rect2(200,0,720,40),"ControlsHintSlip")
-	var controls_label: Label = UIManager.make_label(self, "WASD / 方向键移动    E / 点击调查    TAB 物品栏    Esc 返回", Rect2(410, 120, 1100, 40), 20, Color("30291f") if controls_slip != null else Color("f1dfb8"))
-	controls_label.name = "ControlsHintLabel"
-	if UIManager.ui_motion_enabled():
-		var hint: Tween = create_tween().bind_node(self)
-		hint.tween_interval(float(UIManager.skin_settings("hud").get("controls_hint_fade_delay_sec",6)))
-		hint.tween_property(controls_label,"modulate:a",float(UIManager.skin_settings("hud").get("controls_hint_idle_alpha",0.32)),0.5)
-		if controls_slip != null:
-			hint.parallel().tween_property(controls_slip,"modulate:a",float(UIManager.skin_settings("hud").get("controls_hint_idle_alpha",0.32)),0.5)
 	# The visible bar spans local x=-65..495, whose midpoint is 215.
 	# Its origin at 745 aligns both page buttons and the tray with screen x=960.
 	item_tray = UIManager.make_skin_layer(self,"hud_item_tray","",Rect2(640,760,640,200),"ItemTray")
@@ -86,8 +96,13 @@ func _ready() -> void:
 	item_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	item_bar.hide()
 	add_child(item_bar)
-	inventory_toggle = UIManager.make_button(self, "", Rect2(760, 970, 400, 58), toggle_inventory, "res://assets/ui/retro_pack/bar_clue_strip.png")
+	inventory_toggle = Button.new()
 	inventory_toggle.name = "InventoryToggle"
+	inventory_toggle.disabled = true
+	inventory_toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inventory_toggle.focus_mode = Control.FOCUS_NONE
+	inventory_toggle.hide()
+	add_child(inventory_toggle)
 	diary_badge = UIManager.make_texture(self,"res://assets/ui/retro_pack/badge_alert_bookmark.png",Rect2(150,840,36,60),"DiaryBadge")
 	diary_badge.hide()
 	ClueManager.clue_unlocked.connect(func(_id: String) -> void: diary_badge.show())
@@ -250,7 +265,7 @@ func _sync_inventory_visibility(animate: bool = false) -> void:
 	var blocked: bool = UIManager.has_modal()
 	if item_tray != null:
 		item_tray.visible = not blocked and is_inventory_open
-	inventory_toggle.visible = not blocked
+	inventory_toggle.hide()
 	if blocked or not is_inventory_open:
 		if inventory_tween != null:
 			inventory_tween.kill()
@@ -327,6 +342,11 @@ func _refresh(animate: bool = true) -> void:
 	else:
 		time_label.text = "第 %d 天 · %s\n自由行动剩余 %d / 49" % [TimeSystem.current_day, GameConfig.get_slot_label(TimeSystem.current_slot), TimeSystem.get_remaining_free_slots()]
 	var titles: PackedStringArray = []
+	if calendar_v3:
+		date_header.text = String(calendar_settings["date_format"]) % TimeSystem.current_day
+		slot_range.text = GameConfig.get_slot_label(TimeSystem.current_slot)
+		calendar_sub.text = String(calendar_settings["demo_format"]) % [TaskManager.demo_completed_c_tasks_count, GameConfig.get_demo_target_c_tasks()] if GameConfig.is_demo_mode() else String(calendar_settings["free_format"]) % TimeSystem.get_remaining_free_slots()
+		time_label.text = date_header.text + " · " + slot_range.text + "\n" + calendar_sub.text
 	for task_id: String in TaskManager.accepted_task_ids.slice(0, 3):
 		titles.append("· " + String(TaskManager.tasks_c_by_id[task_id]["title"]))
 	todo_label.text = "待做事项\n" + "\n".join(titles)
@@ -382,7 +402,6 @@ func _refresh_items() -> void:
 		child.queue_free()
 	var items: Array = LoopSaveManager.get_inventory()
 	inventory_snapshot = items
-	inventory_toggle.text = "[TAB] 物品栏 (%d)" % items.size()
 	var pages: int = maxi(1, ceili(items.size() / 3.0))
 	item_page = clampi(item_page, 0, pages - 1)
 	var previous: Button = UIManager.make_button(item_bar, "‹", Rect2(-65, 8, 55, 88), func() -> void: item_page = (item_page + pages - 1) % pages; _refresh_items())
@@ -446,6 +465,17 @@ func _refresh_slot_strip() -> void:
 	var colors: Dictionary = UIManager.skin_settings("hud").get("slot_colors",{})
 	for slot: int in range(1,8):
 		var state: String = "past" if slot<TimeSystem.current_slot else ("current" if slot==TimeSystem.current_slot else "future")
+		if calendar_v3:
+			var key: String = "slot_stamp_" + (state if state != "future" else ("future_night" if slot >= 6 else "future_day"))
+			var stamp: TextureRect = UIManager.make_texture(slot_strip, String(calendar_settings["assets"][key]), Rect2((slot-1)*42,0,38,26), "SlotPunch_%d" % slot)
+			stamp.set_meta("state", state)
+			if slot == 5 or (TimeSystem.current_day <= 3 and slot == 7):
+				UIManager.make_texture(stamp, String(calendar_settings["assets"]["slot_stamp_play_mark"]), Rect2(0,0,38,26), "PlayMark")
+			if state == "current" and UIManager.ui_motion_enabled():
+				slot_pulse_tween = create_tween().bind_node(stamp).set_loops().set_trans(Tween.TRANS_SINE)
+				slot_pulse_tween.tween_property(stamp,"modulate",Color(calendar_settings["pulse_tint"]),float(calendar_settings["pulse_sec"]))
+				slot_pulse_tween.tween_property(stamp,"modulate",Color.WHITE,float(calendar_settings["pulse_sec"]))
+			continue
 		var punch: Panel = Panel.new()
 		punch.name = "SlotPunch_%d" % slot
 		punch.position = Vector2((slot-1)*42,0)

@@ -1394,6 +1394,7 @@
     "menu": {
       "continue": "继续调查",
       "new_game": "开始新游戏",
+      "settings": "系统设置",
       "controls": "操作说明",
       "quit": "退出游戏"
     },
@@ -1471,15 +1472,30 @@
       "turn_squash_sec": 0.11,
       "rim_width_px": 6.0
     },
+    "basemap_patches": {
+      "TramCrossing": [
+        {
+          "id": "TramRightSignalFix",
+          "rect": [
+            2448,
+            592,
+            128,
+            84
+          ],
+          "day": "res://assets/scenes/states/derived/tram_right_signal_fix_day.png",
+          "night": "res://assets/scenes/states/derived/tram_right_signal_fix_night.png"
+        }
+      ]
+    },
     "light_zones": {
       "StreetResidentialA": [
         {
           "id": "store_bulb",
           "lamp": [
-            844,
-            857
+            845,
+            860
           ],
-          "floor_x": 990,
+          "floor_x": 960,
           "radius": 380,
           "color": "#ffb969",
           "rim": 0.55,
@@ -1488,7 +1504,9 @@
             6,
             7
           ],
-          "halo_scale": 1.4,
+          "halo_scale": 1.15,
+          "intensity": 0.42,
+          "downward_bias": 0.45,
           "flicker": 0.06
         }
       ],
@@ -1497,7 +1515,7 @@
           "id": "unit_door",
           "lamp": [
             1058,
-            660
+            662
           ],
           "floor_x": 1060,
           "radius": 340,
@@ -1508,16 +1526,18 @@
             6,
             7
           ],
-          "halo_scale": 1.1,
+          "halo_scale": 0.85,
+          "intensity": 0.34,
+          "downward_bias": 0.55,
           "flicker": 0.03
         },
         {
           "id": "street_lamp",
           "lamp": [
-            453,
-            30
+            458,
+            42
           ],
-          "floor_x": 300,
+          "floor_x": 455,
           "radius": 420,
           "color": "#cfe0ff",
           "rim": 0.3,
@@ -1526,7 +1546,9 @@
             6,
             7
           ],
-          "halo_scale": 1.6,
+          "halo_scale": 1.25,
+          "intensity": 0.36,
+          "downward_bias": 0.65,
           "flicker": 0.02
         }
       ],
@@ -1534,8 +1556,8 @@
         {
           "id": "signal_left",
           "lamp": [
-            659,
-            700
+            658,
+            701
           ],
           "floor_x": 660,
           "radius": 300,
@@ -1546,17 +1568,20 @@
             6,
             7
           ],
-          "halo_scale": 0.6,
+          "halo_scale": 0.52,
+          "intensity": 0.44,
           "flicker": 0.0,
-          "blink_hz": 1.0
+          "blink_hz": 1.0,
+          "blink_floor": 0.24,
+          "phase": 0.0
         },
         {
           "id": "signal_right",
           "lamp": [
-            2520,
-            624
+            2533,
+            631
           ],
-          "floor_x": 2520,
+          "floor_x": 2533,
           "radius": 300,
           "color": "#ff5a3c",
           "rim": 0.25,
@@ -1565,19 +1590,22 @@
             6,
             7
           ],
-          "halo_scale": 0.6,
+          "halo_scale": 0.48,
+          "intensity": 0.44,
           "flicker": 0.0,
-          "blink_hz": 1.0
+          "blink_hz": 1.0,
+          "blink_floor": 0.24,
+          "phase": 0.5
         }
       ],
       "ZhiyongHome": [
         {
           "id": "store_bulb",
           "lamp": [
-            950,
-            396
+            941,
+            408
           ],
-          "floor_x": 950,
+          "floor_x": 941,
           "radius": 360,
           "color": "#ffb969",
           "rim": 0.45,
@@ -1591,16 +1619,24 @@
             6,
             7
           ],
-          "halo_scale": 1.0,
+          "halo_scale": 0.92,
+          "intensity": 0.4,
+          "downward_bias": 0.48,
+          "clip_rect": [
+            330,
+            290,
+            2930,
+            1110
+          ],
           "flicker": 0.05
         },
         {
           "id": "dining_lamp",
           "lamp": [
-            1950,
-            431
+            1952,
+            444
           ],
-          "floor_x": 1950,
+          "floor_x": 1952,
           "radius": 380,
           "color": "#ffc98a",
           "rim": 0.4,
@@ -1609,16 +1645,24 @@
             6,
             7
           ],
-          "halo_scale": 1.1,
+          "halo_scale": 1.0,
+          "intensity": 0.42,
+          "downward_bias": 0.45,
+          "clip_rect": [
+            330,
+            290,
+            2930,
+            1110
+          ],
           "flicker": 0.03
         },
         {
           "id": "bedside",
           "lamp": [
-            2560,
-            635
+            2564,
+            648
           ],
-          "floor_x": 2560,
+          "floor_x": 2564,
           "radius": 300,
           "color": "#ffb36b",
           "rim": 0.35,
@@ -1627,7 +1671,14 @@
             6,
             7
           ],
-          "halo_scale": 0.8,
+          "halo_scale": 0.76,
+          "intensity": 0.42,
+          "clip_rect": [
+            330,
+            290,
+            2930,
+            1110
+          ],
           "flicker": 0.02
         }
       ],
@@ -1635,10 +1686,10 @@
         {
           "id": "dining_lamp",
           "lamp": [
-            726,
-            455
+            705,
+            458
           ],
-          "floor_x": 726,
+          "floor_x": 705,
           "radius": 360,
           "color": "#ffc98a",
           "rim": 0.4,
@@ -1647,16 +1698,24 @@
             6,
             7
           ],
-          "halo_scale": 1.0,
+          "halo_scale": 0.92,
+          "intensity": 0.42,
+          "downward_bias": 0.45,
+          "clip_rect": [
+            140,
+            285,
+            2890,
+            1080
+          ],
           "flicker": 0.03
         },
         {
           "id": "living_lamp",
           "lamp": [
-            1535,
-            455
+            1532,
+            382
           ],
-          "floor_x": 1535,
+          "floor_x": 1532,
           "radius": 360,
           "color": "#ffc98a",
           "rim": 0.4,
@@ -1665,7 +1724,15 @@
             6,
             7
           ],
-          "halo_scale": 1.0,
+          "halo_scale": 0.92,
+          "intensity": 0.42,
+          "downward_bias": 0.48,
+          "clip_rect": [
+            140,
+            285,
+            2890,
+            1080
+          ],
           "flicker": 0.03
         },
         {
@@ -1683,7 +1750,8 @@
             6,
             7
           ],
-          "halo_scale": 0.5,
+          "halo_scale": 0.48,
+          "intensity": 0.36,
           "flicker": 0.18
         }
       ],
@@ -1691,10 +1759,10 @@
         {
           "id": "dining_lamp",
           "lamp": [
-            741,
-            490
+            742,
+            502
           ],
-          "floor_x": 741,
+          "floor_x": 742,
           "radius": 340,
           "color": "#ffd29a",
           "rim": 0.35,
@@ -1703,16 +1771,24 @@
             6,
             7
           ],
-          "halo_scale": 0.9,
+          "halo_scale": 0.88,
+          "intensity": 0.4,
+          "downward_bias": 0.42,
+          "clip_rect": [
+            150,
+            285,
+            2866,
+            1080
+          ],
           "flicker": 0.04
         },
         {
           "id": "living_lamp",
           "lamp": [
-            1539,
-            455
+            1540,
+            467
           ],
-          "floor_x": 1539,
+          "floor_x": 1540,
           "radius": 340,
           "color": "#ffc98a",
           "rim": 0.35,
@@ -1721,14 +1797,22 @@
             6,
             7
           ],
-          "halo_scale": 0.9,
+          "halo_scale": 0.88,
+          "intensity": 0.4,
+          "downward_bias": 0.45,
+          "clip_rect": [
+            150,
+            285,
+            2866,
+            1080
+          ],
           "flicker": 0.04
         },
         {
           "id": "bedside",
           "lamp": [
-            2843,
-            756
+            2845,
+            758
           ],
           "floor_x": 2800,
           "radius": 280,
@@ -1739,7 +1823,14 @@
             6,
             7
           ],
-          "halo_scale": 0.7,
+          "halo_scale": 0.65,
+          "intensity": 0.4,
+          "clip_rect": [
+            2300,
+            285,
+            2866,
+            1080
+          ],
           "flicker": 0.02
         }
       ],
@@ -1748,7 +1839,7 @@
           "id": "wall_bulb",
           "lamp": [
             378,
-            435
+            436
           ],
           "floor_x": 380,
           "radius": 420,
@@ -1764,7 +1855,8 @@
             6,
             7
           ],
-          "halo_scale": 0.9,
+          "halo_scale": 0.85,
+          "intensity": 0.42,
           "flicker": 0.1,
           "dropout": 0.04
         },
@@ -1783,7 +1875,8 @@
             6,
             7
           ],
-          "halo_scale": 0.6,
+          "halo_scale": 0.56,
+          "intensity": 0.34,
           "flicker": 0.05
         }
       ],
@@ -1792,10 +1885,10 @@
         {
           "id": "work_tube",
           "lamp": [
-            1073,
-            348
+            1074,
+            352
           ],
-          "floor_x": 1073,
+          "floor_x": 1074,
           "radius": 380,
           "color": "#dfe9ff",
           "rim": 0.3,
@@ -1809,14 +1902,22 @@
             6,
             7
           ],
-          "halo_scale": 1.2,
+          "halo_scale": 0.95,
+          "intensity": 0.36,
+          "downward_bias": 0.8,
+          "clip_rect": [
+            260,
+            302,
+            2760,
+            1060
+          ],
           "flicker": 0.08
         },
         {
           "id": "desk_bulb",
           "lamp": [
             2003,
-            396
+            400
           ],
           "floor_x": 2003,
           "radius": 360,
@@ -1827,7 +1928,15 @@
             6,
             7
           ],
-          "halo_scale": 0.9,
+          "halo_scale": 0.85,
+          "intensity": 0.42,
+          "downward_bias": 0.5,
+          "clip_rect": [
+            260,
+            302,
+            2760,
+            1060
+          ],
           "flicker": 0.04
         }
       ]
@@ -2054,7 +2163,10 @@
         "world_kind": "TramCrossing",
         "scale_factor": 0.42,
         "ground_y": 1142.0,
-        "span_x": [1130.0, 2250.0],
+        "span_x": [
+          1130.0,
+          2250.0
+        ],
         "display_rect": [
           1050,
           680,
@@ -2515,6 +2627,508 @@
         "rim": "#ffc77a",
         "rim_strength": 0.3
       }
+    }
+  },
+  "opening_cutscene": {
+    "enabled": true,
+    "loop2_brief_enabled": false,
+    "initial_scene_id": "S2",
+    "skip_hold_sec": 0.6,
+    "skip_hint": "长按 Space / Esc 跳过开场",
+    "bed_start_pos": [
+      2380.0,
+      1098.0
+    ],
+    "talk_stop_pos": [
+      1880.0,
+      1098.0
+    ],
+    "walk_speed_px_sec": 125.0,
+    "father_cutscene_pos": [
+      1560.0,
+      1096.0
+    ],
+    "father_home_pos": [
+      1020.0,
+      1096.0
+    ],
+    "mother_cutscene_pos": [
+      2080.0,
+      1096.0
+    ],
+    "mother_home_pos": [
+      2100.0,
+      1096.0
+    ],
+    "camera_start": {
+      "pos": [
+        2240.0,
+        760.0
+      ],
+      "zoom": 1.28
+    },
+    "camera_talk": {
+      "pos": [
+        1800.0,
+        680.0
+      ],
+      "zoom": 0.96
+    },
+    "camera_father_shift_x": 1740.0,
+    "camera_gameplay": {
+      "pos": [
+        1872.0,
+        648.0
+      ],
+      "zoom": 0.833333
+    },
+    "window_shrike_bar_contact_img": [
+      1416.0,
+      462.0
+    ],
+    "window_shrike_scale": 0.46,
+    "window_shrike_fly_target": [
+      1780.0,
+      152.0
+    ],
+    "cup_handoff_toast": "把隔夜没洗的牛奶杯递给了妈妈",
+    "quest_banner_title": "【主线目标开启】夏日磁带 · 十日攒钱计划",
+    "quest_banner_desc": "在第 10 天结束前靠日常零工攒够 50.00 元，前往轻轨道口二手商店买下磁带播放器",
+    "subtitles": {
+      "shot_02": "……天亮了。头还有点沉……外头太阳已经晒到窗台上了。",
+      "shot_04_line1": "嗯～嗯嗯～♪  风吹过铁道口的老槐树梢——",
+      "shot_04_line2": "把整个夏天的歌，都装进小匣子里摇啊摇……♪",
+      "shot_05": "就是昨天放学路过铁道口那家二手商店时，橱窗里放的这首歌……",
+      "shot_06_a": "九成新的银色磁带机，买机器还送里面那盘好听的磁带！",
+      "shot_06_b": "可是牌子上写着……要整整五十块钱。",
+      "shot_07": "我把两边裤兜都翻遍了，连一块钱都凑不齐……老板说就这一台，卖完就没了。",
+      "shot_09": "糟了，昨晚喝完的牛奶杯又忘端出去洗了……正好，端杯子出去找爸妈商量买磁带的事！"
+    },
+    "assets": {
+      "pov_window_bg": "res://assets/ui/opening_cutscene/pov/op_pov_window_courtyard_bg.png",
+      "pov_window_fg": "res://assets/ui/opening_cutscene/pov/op_pov_window_ironbars_fg.png",
+      "pov_desk_bg": "res://assets/ui/opening_cutscene/pov/op_pov_desk_unwashed_cup_bg.png",
+      "pov_milk_cup": "res://assets/ui/opening_cutscene/pov/op_pov_unwashed_milk_cup_prop.png",
+      "pov_hand_sheet": "res://assets/ui/opening_cutscene/pov/op_pov_hand_reach_grab_sheet.png",
+      "fb_shop_window": "res://assets/ui/opening_cutscene/flashback/op_fb_shop_window_attract.png",
+      "fb_pricetag": "res://assets/ui/opening_cutscene/flashback/op_fb_cassette_pricetag_closeup.png",
+      "fb_empty_pocket": "res://assets/ui/opening_cutscene/flashback/op_fb_empty_pocket_sigh.png",
+      "fb_vignette_frame": "res://assets/ui/opening_cutscene/flashback/op_fb_memory_vignette_frame.png",
+      "chr_bed_wakeup": "res://assets/characters/player/zhiyong_bed_wakeup.png",
+      "chr_hold_cup_walk": "res://assets/characters/player/zhiyong_hold_cup_walk.png",
+      "bust_zhiyong_plead": "res://assets/characters/portraits/he_zhiyong_bust_plead.png",
+      "bust_heyigang_stern": "res://assets/characters/portraits/heyigang_bust_stern.png",
+      "bust_zhengxiuxiu_weary": "res://assets/characters/portraits/zhengxiuxiu_bust_weary.png",
+      "ui_milk_cup_unwashed": "res://assets/ui/items_formal/item_milk_cup_unwashed.png",
+      "ui_hum_notes": "res://assets/ui/opening_cutscene/ui_music_hum_notes.png",
+      "ui_quest_banner": "res://assets/ui/opening_cutscene/ui_main_quest_banner.png"
+    }
+  },
+  "system_settings": {
+    "defaults": {
+      "master_volume": 0.8,
+      "sfx_volume": 1.0,
+      "window_mode": "windowed",
+      "windowed_size": [
+        1280,
+        720
+      ]
+    },
+    "volume_step": 0.05,
+    "buses": {
+      "master": "Master",
+      "sfx": "SFX"
+    },
+    "assets": {
+      "board_bg": "res://assets/ui/system_settings/bg_system_settings_board.png",
+      "confirm_modal_bg": "res://assets/ui/system_settings/panel_modal_confirm_hd.png",
+      "fallback_board_bg": "res://assets/ui/atlas_slices/ui5/panel_clipboard_popup.png",
+      "fallback_page_liner": "res://assets/ui/overlays/liner_diary_ruled_spread.png",
+      "close_button": "res://assets/ui/widgets/btn_close.png",
+      "slider_track": "res://assets/ui/atlas_slices/ui4/ruler_dark.png",
+      "slider_fill": "res://assets/ui/widgets/hud_progress_bar_fill.png",
+      "slider_knob": "res://assets/ui/atlas_slices/ui5/pin_brass_red_tack.png",
+      "toggle_on": "res://assets/ui/atlas_slices/ui/toggle_copper_on.png",
+      "toggle_off": "res://assets/ui/atlas_slices/ui/toggle_copper_off.png"
+    },
+    "texts": {
+      "panel_title": "",
+      "nav_settings": "设 置",
+      "nav_save": "存 档",
+      "nav_load": "读 档",
+      "nav_return_title": "回到开始",
+      "nav_quit": "退出游戏",
+      "nav_resume": "返回游戏",
+      "nav_resume_startup": "返回标题",
+      "tab_audio": "音 量",
+      "tab_display": "画 面",
+      "master_volume": "主音量",
+      "sfx_volume": "音效音量",
+      "display_mode": "画面显示",
+      "mode_windowed": "窗口模式",
+      "mode_fullscreen": "全屏模式",
+      "display_hint": "基准画幅 1920×1080（等比保持黑边，切换立即生效）",
+      "save_unimplemented_toast": "存档功能暂未开放",
+      "load_unimplemented_toast": "读档功能暂未开放",
+      "volume_minus": "-",
+      "volume_plus": "+",
+      "volume_value_format": "%d%%"
+    },
+    "layout": {
+      "board": [
+        280,
+        130,
+        1360,
+        820
+      ],
+      "fallback_liner": [
+        368,
+        72,
+        932,
+        684
+      ],
+      "binding_divider": [
+        356,
+        76,
+        3,
+        676
+      ],
+      "close": [
+        1482,
+        118,
+        150,
+        49
+      ],
+      "title": [
+        44,
+        74,
+        292,
+        54
+      ],
+      "nav_settings": [
+        56,
+        108,
+        268,
+        78
+      ],
+      "nav_save": [
+        56,
+        200,
+        268,
+        78
+      ],
+      "nav_load": [
+        56,
+        292,
+        268,
+        78
+      ],
+      "nav_return_title": [
+        56,
+        404,
+        268,
+        78
+      ],
+      "nav_quit": [
+        56,
+        496,
+        268,
+        78
+      ],
+      "nav_resume": [
+        56,
+        630,
+        268,
+        80
+      ],
+      "tab_audio": [
+        410,
+        88,
+        188,
+        78
+      ],
+      "tab_display": [
+        616,
+        88,
+        188,
+        78
+      ],
+      "subtab_divider": [
+        410,
+        172,
+        840,
+        2
+      ],
+      "master_row": [
+        410,
+        224,
+        840,
+        118
+      ],
+      "sfx_row": [
+        410,
+        382,
+        840,
+        118
+      ],
+      "row_strip": [
+        0,
+        0,
+        780,
+        86
+      ],
+      "volume_label": [
+        14,
+        8,
+        160,
+        68
+      ],
+      "volume_minus": [
+        178,
+        15,
+        56,
+        56
+      ],
+      "volume_track": [
+        250,
+        22,
+        340,
+        42
+      ],
+      "volume_plus": [
+        606,
+        15,
+        56,
+        56
+      ],
+      "volume_value": [
+        680,
+        8,
+        100,
+        68
+      ],
+      "display_row": [
+        410,
+        236,
+        840,
+        140
+      ],
+      "mode_windowed": [
+        178,
+        2,
+        248,
+        82
+      ],
+      "mode_fullscreen": [
+        450,
+        2,
+        248,
+        82
+      ],
+      "display_hint": [
+        420,
+        412,
+        820,
+        64
+      ]
+    }
+  },
+  "hud_calendar_v3": {
+    "enabled": true,
+    "panel_rect": [
+      1524,
+      16,
+      368,
+      138
+    ],
+    "todo_y": 158,
+    "assets": {
+      "cal_tear_board_hd": "res://assets/ui/hud_calendar_v3/cal_tear_board_hd.png",
+      "slot_stamp_past": "res://assets/ui/hud_calendar_v3/slot_stamp_past.png",
+      "slot_stamp_current": "res://assets/ui/hud_calendar_v3/slot_stamp_current.png",
+      "slot_stamp_future_day": "res://assets/ui/hud_calendar_v3/slot_stamp_future_day.png",
+      "slot_stamp_future_night": "res://assets/ui/hud_calendar_v3/slot_stamp_future_night.png",
+      "slot_stamp_play_mark": "res://assets/ui/hud_calendar_v3/slot_stamp_play_mark.png"
+    },
+    "date_rect": [
+      24,
+      31,
+      132,
+      31
+    ],
+    "slot_rect": [
+      164,
+      33,
+      180,
+      29
+    ],
+    "sub_rect": [
+      24,
+      65,
+      320,
+      25
+    ],
+    "strip_rect": [
+      37,
+      99,
+      294,
+      26
+    ],
+    "date_size": 22,
+    "slot_size": 19,
+    "sub_size": 17,
+    "date_color": "#762c29",
+    "slot_color": "#30291f",
+    "sub_color": "#5c4431",
+    "date_format": "第 %d 天",
+    "demo_format": "零工体验：%d / %d",
+    "free_format": "自由行动剩余 %d / 49",
+    "pulse_tint": "#f5eddf",
+    "pulse_sec": 1.1
+  },
+  "cutaway_occlusion": {
+    "enabled": true,
+    "z_index": 1320,
+    "feather_px": 2,
+    "scenes": {
+      "ZhiyongHome": [
+        [
+          1354,
+          212,
+          136,
+          980
+        ],
+        [
+          0,
+          0,
+          368,
+          1296
+        ],
+        [
+          2956,
+          0,
+          68,
+          1296
+        ],
+        [
+          0,
+          1088,
+          3024,
+          208
+        ]
+      ],
+      "GulinHome": [
+        [
+          0,
+          0,
+          284,
+          1296
+        ],
+        [
+          2936,
+          0,
+          88,
+          1296
+        ],
+        [
+          0,
+          1076,
+          3024,
+          220
+        ]
+      ],
+      "XuyaHome": [
+        [
+          0,
+          0,
+          294,
+          1296
+        ],
+        [
+          2936,
+          0,
+          88,
+          1296
+        ],
+        [
+          0,
+          1076,
+          3024,
+          220
+        ]
+      ],
+      "ZhangRepairShop": [
+        [
+          0,
+          0,
+          158,
+          1296
+        ],
+        [
+          2952,
+          0,
+          72,
+          1296
+        ],
+        [
+          0,
+          1076,
+          3024,
+          220
+        ]
+      ],
+      "StairwellA": [
+        [
+          1296,
+          168,
+          82,
+          902
+        ],
+        [
+          0,
+          0,
+          174,
+          1296
+        ],
+        [
+          2840,
+          0,
+          184,
+          1296
+        ],
+        [
+          0,
+          1078,
+          3024,
+          218
+        ]
+      ],
+      "StairwellB": [
+        [
+          1296,
+          168,
+          82,
+          902
+        ],
+        [
+          0,
+          0,
+          174,
+          1296
+        ],
+        [
+          2840,
+          0,
+          184,
+          1296
+        ],
+        [
+          0,
+          1078,
+          3024,
+          218
+        ]
+      ]
     }
   }
 }

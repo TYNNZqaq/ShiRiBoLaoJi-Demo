@@ -14,10 +14,32 @@ func _ready() -> void:
 	TimeSystem.day10_settlement_reached.connect(_on_settlement)
 	TaskManager.demo_death_triggered.connect(_on_demo_death_triggered)
 	LoopSaveManager.loop_restarted.connect(_on_loop_restarted)
-	change_world_scene(String(LoopSaveManager.get_flag("current_scene", "S0")))
+	var play_opening: bool = _should_play_opening_cutscene()
+	var initial_scene: String = String(GameConfig.get_section("opening_cutscene").get("initial_scene_id", "S2")) if play_opening else String(LoopSaveManager.get_flag("current_scene", "S0"))
+	change_world_scene(initial_scene)
+	if play_opening:
+		UIManager.show_opening_cutscene()
+		return
 	TimeSystem.check_forced_events()
 	if TimeSystem.settlement_reached or (GameConfig.is_demo_mode() and bool(LoopSaveManager.get_flag("demo_death_settled", false))):
 		call_deferred("_on_settlement", true)
+
+
+func _should_play_opening_cutscene() -> bool:
+	var opening_cfg: Dictionary = GameConfig.get_section("opening_cutscene")
+	if not bool(opening_cfg.get("enabled", true)):
+		return false
+	if bool(LoopSaveManager.get_flag("pending_opening_cutscene", false)):
+		return true
+	var is_interactive_user_run: bool = DisplayServer.get_name() != "headless" and LoopSaveManager.storage_path == "user://save_loop.json"
+	if is_interactive_user_run:
+		var loop_count: int = int(LoopSaveManager.persistent_data.get("loop_count", 1))
+		var fresh_d1_s1: bool = loop_count <= 1 and TimeSystem.current_day == 1 and TimeSystem.current_slot == 1
+		var no_progress: bool = TaskManager.first_done_in_loop_ids.is_empty() and TaskManager.completed_today_ids.is_empty() and TaskManager.completed_event_ids.is_empty()
+		var not_played: bool = not bool(LoopSaveManager.get_flag("opening_cutscene_played", false))
+		if fresh_d1_s1 and no_progress and not_played and not TimeSystem.settlement_reached:
+			return true
+	return false
 
 
 func change_world_scene(scene_id: String, spawn_point: String = "default") -> void:
@@ -139,3 +161,20 @@ func _on_scene_stamp(id: String) -> void:
 	stamp_tween.tween_property(stamp,"modulate:a",0.0,float(settings.get("stamp_fade_sec",0.5)))
 	stamp_tween.tween_callback(stamp.hide)
 	current_world.play_entry_push()
+
+
+func show_location_stamp_now(id: String = "") -> void:
+	var resolved_id: String = id if not id.is_empty() else (current_world.scene_id if current_world != null else "S2")
+	var settings: Dictionary = GameConfig.get_section("world_visual").get("transition", {})
+	var stamp: Control = $TransitionLayer/LocationStamp
+	var label: Label = stamp.get_node_or_null("LocationStampLabel") as Label
+	if label != null:
+		label.text = "%s  ·  %s" % [String(settings.get("location_stamps", {}).get(resolved_id, resolved_id)), GameConfig.get_slot_label(TimeSystem.current_slot)]
+	if stamp_tween != null:
+		stamp_tween.kill()
+	stamp.show()
+	stamp.modulate.a = 1.0
+	stamp_tween = create_tween().bind_node(stamp)
+	stamp_tween.tween_interval(float(settings.get("stamp_hold_sec", 0.9)))
+	stamp_tween.tween_property(stamp, "modulate:a", 0.0, float(settings.get("stamp_fade_sec", 0.5)))
+	stamp_tween.tween_callback(stamp.hide)

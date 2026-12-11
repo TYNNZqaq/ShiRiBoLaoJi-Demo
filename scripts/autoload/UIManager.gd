@@ -6,6 +6,7 @@ signal overlay_closed(overlay_name: String)
 signal modal_state_changed(active: bool)
 signal death_seal_stamped(variant_id: String)
 signal demo_death_seal_stamped(ending_id: String)
+signal quit_requested()
 
 const FONT_UI_MAIN_PATH: String = "res://assets/fonts/LXGWWenKai-Regular.ttf"
 const FONT_DIALOGUE_IMPORTANT_PATH: String = "res://assets/fonts/SourceHanSerifSC-Medium.otf"
@@ -17,6 +18,7 @@ var notice: Label
 var notice_banner: Control
 var ui_main_font: Font
 var dialogue_important_font: Font
+var quit_interceptor: Callable = Callable()
 
 
 func _ready() -> void:
@@ -203,9 +205,58 @@ func show_dialogue_overlay(speaker_id: String, speaker_name: String, on_confirm_
 		page.call("display_dialogue", speaker_id, speaker_name, on_confirm_payload)
 
 
+func show_opening_cutscene(payload: Dictionary = {}) -> Control:
+	close_all()
+	var page: Control = _open_scene("OpeningCutsceneOverlay")
+	if page != null and not payload.is_empty() and page.has_method("configure_opening_cutscene"):
+		page.call("configure_opening_cutscene", payload)
+	if page != null and bool(payload.get("skip_to_handoff", false)) and page.has_method("skip_to_handoff"):
+		page.call("skip_to_handoff")
+	return page
+
+
+func show_opening_dialogue_turn(turn_data: Dictionary, turn_index: int) -> Control:
+	var speaker_id: String = String(turn_data.get("speaker_id", turn_data.get("npc_id", "zhengxiuxiu")))
+	var npc: Dictionary = NpcManager.npcs_by_id.get(speaker_id, {})
+	var speaker_name: String = String(turn_data.get("speaker_name", turn_data.get("name", npc.get("name", ""))))
+	var page: Control = _open_scene("DialogueOverlay")
+	if page == null:
+		return null
+	page.call("display_dialogue", speaker_id, speaker_name, {"kind": "opening_cutscene", "turn_index": turn_index})
+	var portrait_rect: TextureRect = page.get("portrait") as TextureRect
+	if portrait_rect != null:
+		var preferred_portrait: String = String(turn_data.get("portrait", ""))
+		var fallback_portrait: String = String(turn_data.get("fallback_portrait", npc.get("portrait_path", "")))
+		var resolved_portrait: String = preferred_portrait if (not preferred_portrait.is_empty() and ResourceLoader.exists(preferred_portrait)) else fallback_portrait
+		if not resolved_portrait.is_empty() and ResourceLoader.exists(resolved_portrait):
+			portrait_rect.texture = load(resolved_portrait) as Texture2D
+	if GameConfig.is_demo_dialogue_enabled():
+		var turn_pages: Array[String] = []
+		for raw_line: Variant in turn_data.get("pages", []):
+			var line_str: String = String(raw_line).strip_edges()
+			if not line_str.is_empty():
+				turn_pages.append(line_str)
+		if not turn_pages.is_empty():
+			page.set("pages", turn_pages)
+			page.set("page_index", 0)
+			page.call("_render_current_page")
+	else:
+		var fixed: String = String(GameConfig.config_data.get("dialogue_hard_constraint", {}).get("fixed_body_text", "无"))
+		var fixed_pages: Array[String] = [fixed]
+		page.set("pages", fixed_pages)
+		page.set("page_index", 0)
+		page.call("_render_current_page")
+	return page
+
+
 func confirm_dialogue(context: Dictionary) -> void:
 	close_top()
 	match String(context.get("kind", "")):
+		"opening_cutscene":
+			dialogue_finished.emit(context)
+			if not overlay_stack.is_empty() and overlay_stack.back().has_method("on_opening_dialogue_turn_confirmed"):
+				overlay_stack.back().call("on_opening_dialogue_turn_confirmed", int(context.get("turn_index", 0)))
+			return
 		"task":
 			if TaskManager.complete_task(String(context.get("id", ""))).is_empty():
 				toast("任务窗口已变化，请重新选择")
@@ -232,7 +283,7 @@ func _open_scene(scene_name: String) -> Control:
 
 
 func push_overlay(page: Control) -> void:
-	if not overlay_stack.is_empty():
+	if not overlay_stack.is_empty() and overlay_stack.back().name != "OpeningCutsceneOverlay":
 		overlay_stack.back().hide()
 	page.theme = ui_theme
 	page.add_to_group("modal_overlay")
@@ -268,13 +319,57 @@ func close_all() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and has_modal():
+	if event is InputEventKey and event.echo:
+		return
+	var escape: bool = event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)
+	if not escape:
+		return
+	if has_modal():
 		if overlay_stack.back().has_method("confirm"):
 			return
 		if overlay_stack.back().has_method("is_mandatory"):
 			return
 		close_top()
 		get_viewport().set_input_as_handled()
+	elif can_open_system_settings():
+		open_system_settings()
+		get_viewport().set_input_as_handled()
+
+
+func can_open_system_settings() -> bool:
+	if not is_instance_valid(main) or not main.is_inside_tree() or has_modal():
+		return false
+	var world: Node = main.get("current_world") as Node
+	if not is_instance_valid(world) or TaskManager.has_pending_forced_event() or TimeSystem.settlement_reached:
+		return false
+	var fade: ColorRect = main.get_node_or_null("TransitionLayer/FadeRect") as ColorRect
+	return fade != null and fade.color.a <= 0.05
+
+
+func open_system_settings(subtab: String = "audio") -> Control:
+	if not can_open_system_settings():
+		return null
+	var page: Control = _open_scene("SystemSettingsOverlay")
+	if page != null:
+		page.call("select_subtab", subtab)
+	return page
+
+
+func return_to_start_screen() -> void:
+	close_all()
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		tree.change_scene_to_file("res://scenes/main/StartupScreen.tscn")
+
+
+func quit_game() -> void:
+	quit_requested.emit()
+	if quit_interceptor.is_valid():
+		quit_interceptor.call()
+		return
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		tree.quit()
 
 
 func show_flowerbed_closeup(active: bool) -> void:
@@ -590,10 +685,13 @@ func show_choices(title_text: String, titles: Array[String], actions: Array[Call
 	make_button(page, "返回", Rect2(800, 840, 320, 84), close_top)
 
 
-func toast(message: String) -> void:
-	if message.is_empty() or main == null:
+func toast(message: String, fallback_parent: Node = null) -> void:
+	var host: Node = main.get_node("UILayer/OverlayStack") if is_instance_valid(main) else fallback_parent
+	if message.is_empty() or not is_instance_valid(host):
 		return
 	if is_instance_valid(notice_banner):
+		notice_banner.hide()
+		notice_banner.name = "_closing_CluePromptBanner"
 		notice_banner.queue_free()
 	elif is_instance_valid(notice):
 		notice.queue_free()
@@ -602,7 +700,7 @@ func toast(message: String) -> void:
 	notice_banner.position = Vector2(360, 180)
 	notice_banner.size = Vector2(1200, 94)
 	notice_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	main.get_node("UILayer/OverlayStack").add_child(notice_banner)
+	host.add_child(notice_banner)
 	make_nine_patch(notice_banner, "res://assets/ui/retro_pack/banner_clue_prompt.png", Rect2(0, 0, 1200, 94), Vector4(31, 12, 10, 12), 2.0)
 	notice = make_label(notice_banner, message, Rect2(95, 12, 1060, 70), 26, Color("322820"))
 	var fading_banner: Control = notice_banner

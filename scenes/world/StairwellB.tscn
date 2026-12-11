@@ -39,10 +39,10 @@ theme_override_font_sizes/font_size = 44
 text = "施工 / 安全封条"
 
 [node name="WalkableBounds" type="ReferenceRect" parent="."]
-offset_left = 200.0
-offset_top = 1020.0
-offset_right = 2820.0
-offset_bottom = 1160.0
+offset_left = 250.0
+offset_top = 1060.0
+offset_right = 2780.0
+offset_bottom = 1100.0
 editor_only = true
 mouse_filter = 2
 
