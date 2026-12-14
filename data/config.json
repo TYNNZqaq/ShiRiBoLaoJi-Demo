@@ -118,7 +118,7 @@
     "outline_color": "#1a120e"
   },
   "demo_mode": {
-    "enabled": true,
+    "enabled": false,
     "lock_to_day_one": true,
     "max_playable_day": 1,
     "day_one_death_ending_id": "DEMO_DEATH_DAY1_END",

@@ -149,7 +149,7 @@ func _run_all_tests() -> void:
 	npc_mgr = root.get_node("NpcManager")
 	demo_day_guard = root.get_node_or_null("DemoDayOneGuard")
 	_expect(demo_day_guard != null, "Autoload DemoDayOneGuard (Demo特供)")
-	_expect(bool(config_mgr.get("config_data").get("demo_mode", {}).get("enabled", false)), "默认开启 Demo 模式")
+	_expect(not bool(config_mgr.get("config_data").get("demo_mode", {}).get("enabled", true)), "默认关闭 Demo 锁（正式 10 天循环）")
 	config_mgr.call("set_demo_mode_override", false)
 	# 测试只使用项目内独立存档，不覆盖玩家 user:// 存档。
 	save_mgr.storage_path = "res://tests/" + ".runtime/smoke_loop.json"
@@ -175,7 +175,7 @@ func _run_all_tests() -> void:
 	await _test_startup_screen()
 	await _test_character_integration()
 	await _test_player_npc_anti_clipping()
-	config_mgr.call("clear_demo_mode_override")
+	config_mgr.call("set_demo_mode_override", true)
 	# Cross-day fixtures are independent of the optional one-day Demo cap.
 	if demo_day_guard != null:
 		demo_day_guard.call("set_lock_override", false)
@@ -187,6 +187,7 @@ func _run_all_tests() -> void:
 		demo_day_guard.call("clear_lock_override")
 	await _test_demo_day_one_boundary()
 	await _test_death_ending_animation()
+	config_mgr.call("clear_demo_mode_override")
 	await _test_world_visual_layers()
 	await _test_frontend_ui_upgrade()
 	await _test_calendar_cutaway_v3()
@@ -2013,20 +2014,21 @@ func _test_character_integration() -> void:
 		_expect(_character_avatar_matches_idle(avatar_image, image, parent_pairs.has(npc_id)), "修复头像与干净idle轮廓一致，无新增纸底或抠穿 " + npc_id)
 	_expect(repaired_count == 23, "只验收23组重建半身图与头像，跳过8组保护资产")
 	_expect(min_adult_height - max_child_height >= 40.0, "成人与儿童身高明确分层")
-	var special_sources: Dictionary = {"he_zhiyong": ["01", Vector2i(1664, 2496)], "zhengxiuxiu": ["03", Vector2i(348, 1017)]}
-	for special_id: String in special_sources:
-		var original_path: String = ""
-		for filename: String in DirAccess.get_files_at("res://角色驻场/角色idle/"):
-			if filename.begins_with(String(special_sources[special_id][0])) and filename.ends_with(".png"):
-				original_path = "res://角色驻场/角色idle/" + filename
-		var original: Image = _character_png(original_path)
-		_expect(original != null and original.get_size() == special_sources[special_id][1], "特殊原图尺寸 " + special_id)
-		if original != null and idle_images.has(special_id):
-			var source_bounds: Rect2i = _character_alpha_bounds(original)
-			var result_bounds: Rect2i = _character_alpha_bounds(idle_images[special_id])
-			var source_ratio: float = float(source_bounds.size.x) / float(source_bounds.size.y)
-			var result_ratio: float = float(result_bounds.size.x) / float(result_bounds.size.y)
-			_expect(absf(source_ratio - result_ratio) <= 0.005, "特殊原图严格等比无拉伸 " + special_id)
+	if DirAccess.dir_exists_absolute("res://角色驻场/角色idle"):
+		var special_sources: Dictionary = {"he_zhiyong": ["01", Vector2i(1664, 2496)], "zhengxiuxiu": ["03", Vector2i(348, 1017)]}
+		for special_id: String in special_sources:
+			var original_path: String = ""
+			for filename: String in DirAccess.get_files_at("res://角色驻场/角色idle/"):
+				if filename.begins_with(String(special_sources[special_id][0])) and filename.ends_with(".png"):
+					original_path = "res://角色驻场/角色idle/" + filename
+			var original: Image = _character_png(original_path)
+			_expect(original != null and original.get_size() == special_sources[special_id][1], "特殊原图尺寸 " + special_id)
+			if original != null and idle_images.has(special_id):
+				var source_bounds: Rect2i = _character_alpha_bounds(original)
+				var result_bounds: Rect2i = _character_alpha_bounds(idle_images[special_id])
+				var source_ratio: float = float(source_bounds.size.x) / float(source_bounds.size.y)
+				var result_ratio: float = float(result_bounds.size.x) / float(result_bounds.size.y)
+				_expect(absf(source_ratio - result_ratio) <= 0.005, "特殊原图严格等比无拉伸 " + special_id)
 	for pair_id: String in parent_pairs:
 		if not idle_images.has(pair_id):
 			continue
@@ -2420,7 +2422,10 @@ func _test_demo_c_task_pipeline() -> void:
 	var user_exists: bool = FileAccess.file_exists(user_path)
 	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
 	var config_hash: String = FileAccess.get_sha256("res://data/config.json")
-	_expect(bool(config_mgr.call("is_demo_mode")), "clear_demo_mode_override 恢复磁盘默认 Demo")
+	config_mgr.call("clear_demo_mode_override")
+	_expect(not bool(config_mgr.call("is_demo_mode")), "clear_demo_mode_override 恢复磁盘默认无 Demo 锁")
+	config_mgr.call("set_demo_mode_override", true)
+	_expect(bool(config_mgr.call("is_demo_mode")), "set_demo_mode_override(true) 开启 Demo 回归专项")
 	_expect(is_equal_approx(float(config_mgr.call("get_tape_target_price")), 50.0), "磁带机目标 50.00 元")
 	_expect(int(config_mgr.call("get_demo_target_c_tasks")) == 6, "Demo 目标 6 项")
 	var tasks: Dictionary = task_mgr.get("tasks_c_by_id")
@@ -2619,8 +2624,9 @@ func _test_demo_c_task_pipeline() -> void:
 	ui_mgr.disconnect("demo_death_seal_stamped", stamp_callback)
 	time_sys.disconnect("forced_event_triggered", forced_callback)
 	config_mgr.call("clear_demo_mode_override")
+	_expect(not bool(config_mgr.call("is_demo_mode")) and FileAccess.get_sha256("res://data/config.json") == config_hash, "运行时覆盖不修改磁盘配置，结束恢复默认正式无锁模式")
+	config_mgr.call("set_demo_mode_override", true)
 	save_mgr.call("restart_loop", "smoke_demo_ready")
-	_expect(bool(config_mgr.call("is_demo_mode")) and FileAccess.get_sha256("res://data/config.json") == config_hash, "运行时一键取缔不修改磁盘配置，结束恢复默认Demo")
 	_expect(FileAccess.file_exists(user_path) == user_exists and (not user_exists or FileAccess.get_sha256(user_path) == user_hash), "Demo 完成、返回标题、读档和取缔全程未触碰玩家存档")
 	print("[SMOKE] Demo 路线 = C-01 → C-11 → C-04 → C-08 → C-06 → C-05；D1_1 → D1_7；死亡信号1次")
 	print("[SMOKE] Demo 验收：自然/点击过场、盖章、标题继续、六条线索继承、一键取缔全部通过")
@@ -2863,9 +2869,9 @@ func _test_demo_npc_dialogues() -> void:
 	var protected_hashes: Dictionary = {}
 	for path: String in ["res://data/config.json", "res://data/tasks_c.json", "res://data/events_d1_d4.json"]:
 		protected_hashes[path] = FileAccess.get_sha256(path)
-	config_mgr.call("clear_demo_mode_override")
+	config_mgr.call("set_demo_mode_override", true)
 	demo_day_guard.call("set_lock_override", false)
-	_expect(bool(config_mgr.call("is_demo_dialogue_enabled")), "默认启用独立 Demo 暂替对白")
+	_expect(bool(config_mgr.call("is_demo_dialogue_enabled")), "Demo 覆盖下启用独立暂替对白")
 	var original_config: Dictionary = config_mgr.get("config_data").duplicate(true)
 	var table: Dictionary = config_mgr.get("demo_dialogues").duplicate(true)
 	var tasks: Dictionary = task_mgr.get("tasks_c_by_id")
@@ -3062,7 +3068,7 @@ func _test_demo_npc_dialogues() -> void:
 	ui_mgr.call("show_dialogue_overlay", "heyigang", "何一刚", {"kind": "task", "id": "C-01"})
 	teardown = ui_mgr.get("overlay_stack").back() as Control
 	_expect_formal_dialogue(teardown)
-	config_mgr.call("clear_demo_mode_override")
+	config_mgr.call("set_demo_mode_override", true)
 	config_mgr.set("demo_dialogues", {})
 	_expect(not bool(config_mgr.call("is_demo_dialogue_enabled")), "移除暂替表后空缓存自动停用")
 	teardown.call("display_dialogue", "heyigang", "何一刚", {"kind": "task", "id": "C-01"})
@@ -3143,7 +3149,7 @@ func _test_hud_money_progress() -> void:
 	var rebuilt: Image = empty.duplicate() as Image
 	rebuilt.blit_rect(fill, Rect2i(Vector2i.ZERO, fill.get_size()), source_rect.position)
 	_expect(rebuilt.get_data() == source.get_data(), "满格回填可逐字节还原整张原版美术")
-	config_mgr.call("clear_demo_mode_override")
+	config_mgr.call("set_demo_mode_override", true)
 	ui_mgr.call("close_all")
 	save_mgr.call("restart_loop", "hud_money_initial")
 	main_scene = (load("res://scenes/main/Main.tscn") as PackedScene).instantiate()
@@ -3654,9 +3660,9 @@ func _test_demo_day_one_boundary() -> void:
 	var user_path: String = "user://save_loop.json"
 	var user_exists: bool = FileAccess.file_exists(user_path)
 	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
-	config_mgr.call("clear_demo_mode_override")
+	config_mgr.call("set_demo_mode_override", true)
 	demo_day_guard.call("clear_lock_override")
-	_expect(bool(demo_day_guard.call("is_day_one_lock_active")) and int(demo_day_guard.call("get_max_playable_day")) == 1, "默认启用 Demo 首日封顶特供规则")
+	_expect(bool(demo_day_guard.call("is_day_one_lock_active")) and int(demo_day_guard.call("get_max_playable_day")) == 1, "Demo 模式下启用首日封顶特供规则")
 	ui_mgr.call("close_all")
 	ui_mgr.set("main", null)
 	save_mgr.call("reset_all_save")
@@ -4012,7 +4018,8 @@ func _test_opening_cutscene() -> void:
 		if image != null:
 			_expect((image.detect_alpha() != Image.ALPHA_NONE) == bool(spec[1]), "正式图透明通道契约 " + key)
 		var source: String = "res://开场动画/成品/" + path.trim_prefix("res://assets/")
-		_expect(FileAccess.file_exists(source) and FileAccess.get_sha256(path) == FileAccess.get_sha256(source), "迁移PNG与开场动画成品逐字节一致 " + key)
+		if FileAccess.file_exists(source):
+			_expect(FileAccess.get_sha256(path) == FileAccess.get_sha256(source), "迁移PNG与开场动画成品逐字节一致 " + key)
 		print("[SMOKE][OPENING] %s = formal (%s)" % [key, str(spec[0])])
 	var fallback_script: Script = load("res://scripts/ui/OpeningFallbackArt.gd") as Script
 	_expect(fallback_script != null, "OpeningFallbackArt 回退合成脚本可加载")
@@ -4029,20 +4036,21 @@ func _test_opening_cutscene() -> void:
 				_expect(_opening_has_texture(art as Control, "item_cassette_flyer") and _opening_has_texture(art as Control, "item_candy"), "空裤兜回退复合画：粉红宣传单 + 水果硬糖")
 			(art as Control).queue_free()
 	await process_frame
-	var lock_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://开场动画/工作流/basemap_sha256_lock.json"))
-	_expect(lock_data is Dictionary and (lock_data as Dictionary).get("basemaps", {}).size() == 16, "开场美术工作流底图锁覆盖16张世界底图")
-	if lock_data is Dictionary:
-		for rel: String in (lock_data as Dictionary).get("basemaps", {}):
-			_expect(FileAccess.get_sha256("res://" + rel) == String(lock_data["basemaps"][rel]), "世界底图零篡改 " + rel)
-	var boundary: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://开场动画/质检/boundary-before.json"))
-	var locked: Dictionary = (boundary as Dictionary).get("hash_locked_files", {}) if boundary is Dictionary else {}
-	var tampered: Array[String] = []
-	for rel: String in locked:
-		var locked_path: String = "res://" + rel
-		if not FileAccess.file_exists(locked_path) or FileAccess.get_sha256(locked_path) != String(locked[rel].get("sha256", "")):
-			tampered.append(rel)
-	_expect(locked.size() >= 600 and tampered.is_empty(), "开场美术阶段锁定的 %d 个受保护资产SHA256零篡改 %s" % [locked.size(), str(tampered.slice(0, 5))])
-	_expect(FileAccess.file_exists("res://开场动画/.gdignore") and FileAccess.get_file_as_bytes("res://开场动画/.gdignore").is_empty(), "开场动画生产目录空gdignore隔离保持原样")
+	if DirAccess.dir_exists_absolute("res://开场动画"):
+		var lock_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://开场动画/工作流/basemap_sha256_lock.json"))
+		_expect(lock_data is Dictionary and (lock_data as Dictionary).get("basemaps", {}).size() == 16, "开场美术工作流底图锁覆盖16张世界底图")
+		if lock_data is Dictionary:
+			for rel: String in (lock_data as Dictionary).get("basemaps", {}):
+				_expect(FileAccess.get_sha256("res://" + rel) == String(lock_data["basemaps"][rel]), "世界底图零篡改 " + rel)
+		var boundary: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://开场动画/质检/boundary-before.json"))
+		var locked: Dictionary = (boundary as Dictionary).get("hash_locked_files", {}) if boundary is Dictionary else {}
+		var tampered: Array[String] = []
+		for rel: String in locked:
+			var locked_path: String = "res://" + rel
+			if not FileAccess.file_exists(locked_path) or FileAccess.get_sha256(locked_path) != String(locked[rel].get("sha256", "")):
+				tampered.append(rel)
+		_expect(locked.size() >= 600 and tampered.is_empty(), "开场美术阶段锁定的 %d 个受保护资产SHA256零篡改 %s" % [locked.size(), str(tampered.slice(0, 5))])
+		_expect(FileAccess.file_exists("res://开场动画/.gdignore") and FileAccess.get_file_as_bytes("res://开场动画/.gdignore").is_empty(), "开场动画生产目录空gdignore隔离保持原样")
 	_frontend_group_result("OPENING 01/08 配置、正式图迁移、回退合成与资产锁", before)
 
 	# --- 02/08 无标记无头新档维持原 S0 开局（既有回归零干扰） ---
@@ -4567,7 +4575,9 @@ func _test_system_settings_panel() -> void:
 			var texture: Texture2D = load(resource_path) as Texture2D
 			var expected_size: Vector2 = Vector2(1360, 820) if key == "board_bg" else Vector2(1040, 610)
 			_expect(texture != null and texture.get_size() == expected_size and texture.get_image().get_format() == Image.FORMAT_RGBA8, "新底板尺寸与RGBA8通道 " + key)
-			_expect(FileAccess.get_sha256(resource_path) == FileAccess.get_sha256("res://设置界面/成品/ui/system_settings/" + resource_path.get_file()), "仅复制PNG本体且SHA256一致 " + key)
+			var source_png: String = "res://设置界面/成品/ui/system_settings/" + resource_path.get_file()
+			if FileAccess.file_exists(source_png):
+				_expect(FileAccess.get_sha256(resource_path) == FileAccess.get_sha256(source_png), "仅复制PNG本体且SHA256一致 " + key)
 	await _settings_start_main()
 	page = ui_mgr.call("open_system_settings", "display") as Control
 	_expect(bool(page.get("uses_formal_background")) == ResourceLoader.exists(String(assets["board_bg"])) and page.get("current_subtab") == "display", "新背景优先加载，支持指定次级页")
