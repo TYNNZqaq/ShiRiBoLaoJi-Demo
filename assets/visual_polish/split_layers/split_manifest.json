@@ -1,0 +1,1135 @@
+{
+  "StreetResidentialB": [
+    {
+      "id": "b_left_lamp",
+      "mode": "depth",
+      "day_indices": [
+        13
+      ],
+      "day_z": 1245,
+      "night_indices": [
+        14
+      ],
+      "night_z": 1236,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        70,
+        0,
+        438,
+        1245
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_left_lamp_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        67,
+        0,
+        438,
+        1236
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_left_lamp_night.png"
+    },
+    {
+      "id": "b_bicycles",
+      "mode": "depth",
+      "day_indices": [
+        12
+      ],
+      "day_z": 1271,
+      "night_indices": [
+        13
+      ],
+      "night_z": 1255,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        160,
+        934,
+        1053,
+        337
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_bicycles_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        163,
+        923,
+        1035,
+        332
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_bicycles_night.png"
+    },
+    {
+      "id": "b_pingpong",
+      "mode": "depth",
+      "day_indices": [
+        11
+      ],
+      "day_z": 1216,
+      "night_indices": [
+        12
+      ],
+      "night_z": 1199,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        1954,
+        956,
+        574,
+        260
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_pingpong_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        1935,
+        945,
+        566,
+        254
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_pingpong_night.png"
+    },
+    {
+      "id": "b_fitness_right",
+      "mode": "depth",
+      "day_indices": [
+        10
+      ],
+      "day_z": 1170,
+      "night_indices": [
+        10
+      ],
+      "night_z": 1153,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        2525,
+        712,
+        499,
+        458
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_fitness_right_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        2543,
+        702,
+        469,
+        451
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_fitness_right_night.png"
+    },
+    {
+      "id": "b_right_tree",
+      "mode": "sway",
+      "amp": 5.5,
+      "freq": 0.9,
+      "anchor": 1,
+      "day_indices": [
+        14
+      ],
+      "day_z": 1310,
+      "night_indices": [
+        11
+      ],
+      "night_z": 1310,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        2099,
+        0,
+        925,
+        868
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_day.png",
+      "day_clean_rect": [
+        2091,
+        0,
+        933,
+        876
+      ],
+      "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_clean_bg_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        1911,
+        0,
+        1113,
+        855
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_night.png",
+      "night_clean_rect": [
+        1903,
+        0,
+        1121,
+        863
+      ],
+      "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_clean_bg_night.png"
+    },
+    {
+      "id": "b_left_tree",
+      "mode": "sway",
+      "amp": 3.5,
+      "freq": 1.1,
+      "anchor": 1,
+      "day_indices": [
+        8
+      ],
+      "day_z": -82,
+      "night_indices": [
+        9
+      ],
+      "night_z": -82,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        269,
+        495,
+        366,
+        213
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_day.png",
+      "day_clean_rect": [
+        261,
+        487,
+        382,
+        229
+      ],
+      "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_clean_bg_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        266,
+        491,
+        360,
+        221
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_night.png",
+      "night_clean_rect": [
+        258,
+        483,
+        376,
+        237
+      ],
+      "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_clean_bg_night.png"
+    },
+    {
+      "id": "b_laundry_mid",
+      "mode": "sway",
+      "amp": 4.0,
+      "freq": 1.3,
+      "anchor": 0,
+      "day_indices": [
+        7
+      ],
+      "day_z": -82,
+      "night_indices": [
+        6
+      ],
+      "night_z": -82,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        1560,
+        341,
+        245,
+        153
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_day.png",
+      "day_clean_rect": [
+        1552,
+        333,
+        261,
+        169
+      ],
+      "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_clean_bg_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        1542,
+        338,
+        245,
+        151
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_night.png",
+      "night_clean_rect": [
+        1534,
+        330,
+        261,
+        167
+      ],
+      "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_clean_bg_night.png"
+    },
+    {
+      "id": "b_laundry_top",
+      "mode": "sway",
+      "amp": 4.2,
+      "freq": 1.2,
+      "anchor": 0,
+      "day_indices": [
+        6
+      ],
+      "day_z": -82,
+      "night_indices": [
+        7
+      ],
+      "night_z": -82,
+      "day_psd": "居民楼B白天.psd",
+      "day_rect": [
+        1908,
+        109,
+        191,
+        158
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_day.png",
+      "day_clean_rect": [
+        1900,
+        101,
+        207,
+        174
+      ],
+      "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_clean_bg_day.png",
+      "night_psd": "居民楼B夜晚.psd",
+      "night_rect": [
+        1887,
+        102,
+        190,
+        162
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_night.png",
+      "night_clean_rect": [
+        1879,
+        94,
+        206,
+        178
+      ],
+      "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_clean_bg_night.png"
+    }
+  ],
+  "StreetResidentialA": [
+    {
+      "id": "a_wooden_table",
+      "mode": "depth",
+      "day_indices": [
+        8
+      ],
+      "day_z": 1170,
+      "night_indices": [
+        8
+      ],
+      "night_z": 1185,
+      "day_psd": "居民楼A白天.psd",
+      "day_rect": [
+        1261,
+        1031,
+        305,
+        154
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_a/a_wooden_table_day.png",
+      "night_psd": "居民楼A夜晚.psd",
+      "night_rect": [
+        1261,
+        1021,
+        308,
+        164
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_a/a_wooden_table_night.png"
+    },
+    {
+      "id": "a_clothes_rack",
+      "mode": "sway",
+      "amp": 3.2,
+      "freq": 1.15,
+      "anchor": 0,
+      "day_indices": [
+        10
+      ],
+      "day_z": 1160,
+      "night_indices": [
+        7
+      ],
+      "night_z": 1160,
+      "day_psd": "居民楼A白天.psd",
+      "day_rect": [
+        127,
+        843,
+        187,
+        331
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_day.png",
+      "day_clean_rect": [
+        119,
+        835,
+        203,
+        347
+      ],
+      "day_clean": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_clean_bg_day.png",
+      "night_psd": "居民楼A夜晚.psd",
+      "night_rect": [
+        127,
+        849,
+        191,
+        332
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_night.png",
+      "night_clean_rect": [
+        119,
+        841,
+        207,
+        348
+      ],
+      "night_clean": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_clean_bg_night.png"
+    },
+    {
+      "id": "a_entry_door",
+      "mode": "highlight",
+      "day_indices": [
+        5
+      ],
+      "night_indices": [
+        1
+      ],
+      "day_z": -81,
+      "night_z": -81,
+      "hotspot_match": "单元门",
+      "day_psd": "居民楼A白天.psd",
+      "day_rect": [
+        1661,
+        768,
+        156,
+        388
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_a/a_entry_door_day.png",
+      "night_psd": "居民楼A夜晚.psd",
+      "night_rect": [
+        1657,
+        761,
+        166,
+        396
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_a/a_entry_door_night.png"
+    },
+    {
+      "id": "a_notice_poster",
+      "mode": "highlight",
+      "day_indices": [
+        4
+      ],
+      "night_indices": [
+        2
+      ],
+      "day_z": -81,
+      "night_z": -81,
+      "hotspot_match": "公告栏",
+      "day_psd": "居民楼A白天.psd",
+      "day_rect": [
+        1240,
+        845,
+        103,
+        193
+      ],
+      "day": "res://assets/visual_polish/split_layers/street_residential_a/a_notice_poster_day.png",
+      "night_psd": "居民楼A夜晚.psd",
+      "night_rect": [
+        1243,
+        842,
+        100,
+        191
+      ],
+      "night": "res://assets/visual_polish/split_layers/street_residential_a/a_notice_poster_night.png"
+    }
+  ],
+  "ZhiyongHome": [
+    {
+      "id": "zy_grocery_counter",
+      "mode": "depth",
+      "day_indices": [
+        3
+      ],
+      "day_z": 1061,
+      "night_indices": [
+        8
+      ],
+      "night_z": 1061,
+      "day_psd": "智勇家白天.psd",
+      "day_rect": [
+        671,
+        800,
+        681,
+        261
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_grocery_counter_day.png",
+      "night_psd": "智勇家夜晚.psd",
+      "night_rect": [
+        665,
+        800,
+        666,
+        261
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_grocery_counter_night.png"
+    },
+    {
+      "id": "zy_dining_table",
+      "mode": "depth",
+      "day_indices": [
+        4
+      ],
+      "day_z": 1047,
+      "night_indices": [
+        5
+      ],
+      "night_z": 1047,
+      "day_psd": "智勇家白天.psd",
+      "day_rect": [
+        1648,
+        728,
+        445,
+        319
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_dining_table_day.png",
+      "night_psd": "智勇家夜晚.psd",
+      "night_rect": [
+        1633,
+        728,
+        438,
+        319
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_dining_table_night.png"
+    },
+    {
+      "id": "zy_bed",
+      "mode": "depth",
+      "day_indices": [
+        2
+      ],
+      "day_z": 1070,
+      "night_indices": [
+        2
+      ],
+      "night_z": 1070,
+      "day_psd": "智勇家白天.psd",
+      "day_rect": [
+        2316,
+        771,
+        545,
+        299
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_bed_day.png",
+      "night_psd": "智勇家夜晚.psd",
+      "night_rect": [
+        2295,
+        772,
+        538,
+        298
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_bed_night.png"
+    },
+    {
+      "id": "zy_potted_plants",
+      "mode": "depth",
+      "day_indices": [
+        5
+      ],
+      "day_z": 1085,
+      "night_indices": [
+        1
+      ],
+      "night_z": 1086,
+      "day_psd": "智勇家白天.psd",
+      "day_rect": [
+        2761,
+        908,
+        172,
+        177
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_potted_plants_day.png",
+      "night_psd": "智勇家夜晚.psd",
+      "night_rect": [
+        2740,
+        908,
+        184,
+        178
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_potted_plants_night.png"
+    },
+    {
+      "id": "zy_curtains",
+      "mode": "sway",
+      "amp": 2.6,
+      "freq": 0.85,
+      "anchor": 0,
+      "day_indices": [
+        9
+      ],
+      "day_z": -82,
+      "night_indices": [
+        3
+      ],
+      "night_z": -82,
+      "day_psd": "智勇家白天.psd",
+      "day_rect": [
+        2613,
+        391,
+        296,
+        486
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_day.png",
+      "day_clean_rect": [
+        2605,
+        383,
+        312,
+        502
+      ],
+      "day_clean": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_clean_bg_day.png",
+      "night_psd": "智勇家夜晚.psd",
+      "night_rect": [
+        2589,
+        400,
+        305,
+        477
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_night.png",
+      "night_clean_rect": [
+        2581,
+        392,
+        321,
+        493
+      ],
+      "night_clean": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_clean_bg_night.png"
+    }
+  ],
+  "XuyaHome": [
+    {
+      "id": "xy_left_shelf",
+      "mode": "depth",
+      "day_indices": [
+        4
+      ],
+      "day_z": 1042,
+      "night_indices": [
+        6
+      ],
+      "night_z": 1039,
+      "day_psd": "许雅家白天.psd",
+      "day_rect": [
+        287,
+        657,
+        194,
+        385
+      ],
+      "day": "res://assets/visual_polish/split_layers/xuya_home/xy_left_shelf_day.png",
+      "night_psd": "许雅家夜晚.psd",
+      "night_rect": [
+        290,
+        654,
+        188,
+        385
+      ],
+      "night": "res://assets/visual_polish/split_layers/xuya_home/xy_left_shelf_night.png"
+    },
+    {
+      "id": "xy_box_table",
+      "mode": "depth",
+      "day_indices": [
+        16
+      ],
+      "day_z": 1052,
+      "night_indices": [
+        16
+      ],
+      "night_z": 1048,
+      "day_psd": "许雅家白天.psd",
+      "day_rect": [
+        1346,
+        857,
+        341,
+        195
+      ],
+      "day": "res://assets/visual_polish/split_layers/xuya_home/xy_box_table_day.png",
+      "night_psd": "许雅家夜晚.psd",
+      "night_rect": [
+        1346,
+        853,
+        338,
+        195
+      ],
+      "night": "res://assets/visual_polish/split_layers/xuya_home/xy_box_table_night.png"
+    },
+    {
+      "id": "xy_bedside_lamp",
+      "mode": "depth",
+      "day_indices": [
+        11
+      ],
+      "day_z": 1055,
+      "night_indices": [
+        14
+      ],
+      "night_z": 1051,
+      "day_psd": "许雅家白天.psd",
+      "day_rect": [
+        2676,
+        826,
+        197,
+        229
+      ],
+      "day": "res://assets/visual_polish/split_layers/xuya_home/xy_bedside_lamp_day.png",
+      "night_psd": "许雅家夜晚.psd",
+      "night_rect": [
+        2706,
+        824,
+        164,
+        227
+      ],
+      "night": "res://assets/visual_polish/split_layers/xuya_home/xy_bedside_lamp_night.png"
+    },
+    {
+      "id": "xy_chairs",
+      "mode": "depth",
+      "day_indices": [
+        14
+      ],
+      "day_z": 1061,
+      "night_indices": [
+        10,
+        11
+      ],
+      "night_z": 1055,
+      "day_psd": "许雅家白天.psd",
+      "day_rect": [
+        466,
+        775,
+        895,
+        286
+      ],
+      "day": "res://assets/visual_polish/split_layers/xuya_home/xy_chairs_day.png",
+      "night_psd": "许雅家夜晚.psd",
+      "night_rect": [
+        469,
+        772,
+        586,
+        283
+      ],
+      "night": "res://assets/visual_polish/split_layers/xuya_home/xy_chairs_night.png"
+    },
+    {
+      "id": "xy_crt_tv",
+      "mode": "crt_glow",
+      "day_indices": [
+        12
+      ],
+      "day_z": -80,
+      "night_indices": [
+        15
+      ],
+      "night_z": -80,
+      "day_psd": "许雅家白天.psd",
+      "day_rect": [
+        1461,
+        686,
+        178,
+        121
+      ],
+      "day": "res://assets/visual_polish/split_layers/xuya_home/xy_crt_tv_day.png",
+      "night_psd": "许雅家夜晚.psd",
+      "night_rect": [
+        1461,
+        683,
+        175,
+        118
+      ],
+      "night": "res://assets/visual_polish/split_layers/xuya_home/xy_crt_tv_night.png"
+    }
+  ],
+  "GulinHome": [
+    {
+      "id": "gl_dining_table",
+      "mode": "depth",
+      "day_indices": [
+        1
+      ],
+      "day_z": 1039,
+      "night_indices": [
+        5
+      ],
+      "night_z": 1039,
+      "day_psd": "顾琳家白天.psd",
+      "day_rect": [
+        463,
+        715,
+        559,
+        324
+      ],
+      "day": "res://assets/visual_polish/split_layers/gulin_home/gl_dining_table_day.png",
+      "night_psd": "顾琳家夜晚.psd",
+      "night_rect": [
+        429,
+        665,
+        569,
+        329
+      ],
+      "night": "res://assets/visual_polish/split_layers/gulin_home/gl_dining_table_night.png"
+    },
+    {
+      "id": "gl_sofa",
+      "mode": "depth",
+      "day_indices": [
+        2
+      ],
+      "day_z": 1020,
+      "night_indices": [
+        9
+      ],
+      "night_z": 1020,
+      "day_psd": "顾琳家白天.psd",
+      "day_rect": [
+        1152,
+        737,
+        284,
+        283
+      ],
+      "day": "res://assets/visual_polish/split_layers/gulin_home/gl_sofa_day.png",
+      "night_psd": "顾琳家夜晚.psd",
+      "night_rect": [
+        1131,
+        687,
+        290,
+        301
+      ],
+      "night": "res://assets/visual_polish/split_layers/gulin_home/gl_sofa_night.png"
+    },
+    {
+      "id": "gl_coffee_table",
+      "mode": "depth",
+      "day_indices": [
+        9
+      ],
+      "day_z": 1036,
+      "night_indices": [
+        11
+      ],
+      "night_z": 1036,
+      "day_psd": "顾琳家白天.psd",
+      "day_rect": [
+        1515,
+        816,
+        184,
+        190
+      ],
+      "day": "res://assets/visual_polish/split_layers/gulin_home/gl_coffee_table_day.png",
+      "night_psd": "顾琳家夜晚.psd",
+      "night_rect": [
+        1503,
+        769,
+        184,
+        190
+      ],
+      "night": "res://assets/visual_polish/split_layers/gulin_home/gl_coffee_table_night.png"
+    },
+    {
+      "id": "gl_crt_tv",
+      "mode": "crt_glow",
+      "day_indices": [
+        12
+      ],
+      "day_z": -80,
+      "night_indices": [
+        14
+      ],
+      "night_z": -80,
+      "day_psd": "顾琳家白天.psd",
+      "day_rect": [
+        1485,
+        677,
+        172,
+        121
+      ],
+      "day": "res://assets/visual_polish/split_layers/gulin_home/gl_crt_tv_day.png",
+      "night_psd": "顾琳家夜晚.psd",
+      "night_rect": [
+        1467,
+        626,
+        178,
+        128
+      ],
+      "night": "res://assets/visual_polish/split_layers/gulin_home/gl_crt_tv_night.png"
+    }
+  ],
+  "ZhangRepairShop": [
+    {
+      "id": "zr_left_appliances",
+      "mode": "depth",
+      "day_indices": [
+        6,
+        10
+      ],
+      "day_z": 1055,
+      "night_indices": [
+        8
+      ],
+      "night_z": 1076,
+      "day_psd": "张师傅家白天.psd",
+      "day_rect": [
+        411,
+        806,
+        357,
+        249
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_left_appliances_day.png",
+      "night_psd": "张师傅家夜晚.psd",
+      "night_rect": [
+        239,
+        721,
+        723,
+        355
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_left_appliances_night.png"
+    },
+    {
+      "id": "zr_right_table_stool",
+      "mode": "depth",
+      "day_indices": [
+        8,
+        14
+      ],
+      "day_z": 1074,
+      "night_indices": [
+        12
+      ],
+      "night_z": 1068,
+      "day_psd": "张师傅家白天.psd",
+      "day_rect": [
+        1769,
+        805,
+        457,
+        269
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_table_stool_day.png",
+      "night_psd": "张师傅家夜晚.psd",
+      "night_rect": [
+        1748,
+        737,
+        469,
+        331
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_table_stool_night.png"
+    },
+    {
+      "id": "zr_right_tv_pile",
+      "mode": "depth",
+      "day_indices": [
+        9
+      ],
+      "day_z": 1070,
+      "night_indices": [
+        9
+      ],
+      "night_z": 1061,
+      "day_psd": "张师傅家白天.psd",
+      "day_rect": [
+        2589,
+        876,
+        263,
+        194
+      ],
+      "day": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_tv_pile_day.png",
+      "night_psd": "张师傅家夜晚.psd",
+      "night_rect": [
+        2292,
+        814,
+        545,
+        247
+      ],
+      "night": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_tv_pile_night.png"
+    }
+  ],
+  "StairwellA": [
+    {
+      "id": "st_chair",
+      "mode": "depth",
+      "day_indices": [
+        8
+      ],
+      "day_z": 1063,
+      "night_indices": [
+        8
+      ],
+      "night_z": 1063,
+      "day_psd": "单元楼白天.psd",
+      "day_rect": [
+        218,
+        806,
+        160,
+        257
+      ],
+      "day": "res://assets/visual_polish/split_layers/stairwell_a/st_chair_day.png",
+      "night_psd": "单元楼夜晚.psd",
+      "night_rect": [
+        218,
+        806,
+        160,
+        257
+      ],
+      "night": "res://assets/visual_polish/split_layers/stairwell_a/st_chair_night.png"
+    },
+    {
+      "id": "st_bicycles",
+      "mode": "depth",
+      "day_indices": [
+        7
+      ],
+      "day_z": 1039,
+      "night_indices": [
+        7
+      ],
+      "night_z": 1039,
+      "day_psd": "单元楼白天.psd",
+      "day_rect": [
+        357,
+        673,
+        647,
+        366
+      ],
+      "day": "res://assets/visual_polish/split_layers/stairwell_a/st_bicycles_day.png",
+      "night_psd": "单元楼夜晚.psd",
+      "night_rect": [
+        357,
+        673,
+        647,
+        366
+      ],
+      "night": "res://assets/visual_polish/split_layers/stairwell_a/st_bicycles_night.png"
+    },
+    {
+      "id": "st_green_door",
+      "mode": "highlight",
+      "day_indices": [
+        4
+      ],
+      "night_indices": [
+        4
+      ],
+      "day_z": -81,
+      "night_z": -81,
+      "hotspot_match": "防盗门",
+      "day_psd": "单元楼白天.psd",
+      "day_rect": [
+        877,
+        412,
+        248,
+        554
+      ],
+      "day": "res://assets/visual_polish/split_layers/stairwell_a/st_green_door_day.png",
+      "night_psd": "单元楼夜晚.psd",
+      "night_rect": [
+        877,
+        412,
+        248,
+        554
+      ],
+      "night": "res://assets/visual_polish/split_layers/stairwell_a/st_green_door_night.png"
+    },
+    {
+      "id": "st_stairs",
+      "mode": "highlight",
+      "day_indices": [
+        3
+      ],
+      "night_indices": [
+        3
+      ],
+      "day_z": -81,
+      "night_z": -81,
+      "hotspot_match": "楼梯",
+      "day_psd": "单元楼白天.psd",
+      "day_rect": [
+        1509,
+        321,
+        965,
+        692
+      ],
+      "day": "res://assets/visual_polish/split_layers/stairwell_a/st_stairs_day.png",
+      "night_psd": "单元楼夜晚.psd",
+      "night_rect": [
+        1509,
+        321,
+        965,
+        692
+      ],
+      "night": "res://assets/visual_polish/split_layers/stairwell_a/st_stairs_night.png"
+    }
+  ],
+  "TramCrossing": [
+    {
+      "id": "tr_left_pole",
+      "mode": "depth",
+      "day_indices": [
+        6
+      ],
+      "day_z": 1077,
+      "night_indices": [
+        6
+      ],
+      "night_z": 1089,
+      "day_psd": "轻轨白天.psd",
+      "day_rect": [
+        227,
+        0,
+        205,
+        1077
+      ],
+      "day": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_pole_day.png",
+      "night_psd": "轻轨夜晚.psd",
+      "night_rect": [
+        230,
+        0,
+        202,
+        1089
+      ],
+      "night": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_pole_night.png"
+    },
+    {
+      "id": "tr_left_signal",
+      "mode": "depth",
+      "day_indices": [
+        9
+      ],
+      "day_z": 1109,
+      "night_indices": [
+        7
+      ],
+      "night_z": 1080,
+      "day_psd": "轻轨白天.psd",
+      "day_rect": [
+        544,
+        365,
+        224,
+        744
+      ],
+      "day": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_signal_day.png",
+      "night_psd": "轻轨夜晚.psd",
+      "night_rect": [
+        550,
+        382,
+        215,
+        698
+      ],
+      "night": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_signal_night.png"
+    },
+    {
+      "id": "tr_barrier",
+      "mode": "depth",
+      "day_indices": [
+        8
+      ],
+      "day_z": 969,
+      "night_indices": [
+        4
+      ],
+      "night_z": 972,
+      "day_psd": "轻轨白天.psd",
+      "day_rect": [
+        783,
+        874,
+        1627,
+        95
+      ],
+      "day": "res://assets/visual_polish/split_layers/tram_crossing/tr_barrier_day.png",
+      "night_psd": "轻轨夜晚.psd",
+      "night_rect": [
+        780,
+        876,
+        1615,
+        96
+      ],
+      "night": "res://assets/visual_polish/split_layers/tram_crossing/tr_barrier_night.png"
+    }
+  ]
+}

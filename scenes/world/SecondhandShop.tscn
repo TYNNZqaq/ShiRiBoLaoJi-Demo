@@ -1,0 +1,80 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/SecondhandShop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlayerZhiyong.tscn" id="2"]
+
+[sub_resource type="Gradient" id="Gradient_edge"]
+offsets = PackedFloat32Array(0.42, 1)
+colors = PackedColorArray(0.08, 0.06, 0.05, 0, 0.08, 0.06, 0.05, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_edge"]
+gradient = SubResource("Gradient_edge")
+width = 480
+height = 270
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="SecondhandShop" type="Node2D"]
+script = ExtResource("1")
+scene_id = "S8"
+world_kind = "SecondhandShop"
+
+[node name="BackgroundDay" type="Sprite2D" parent="."]
+centered = false
+
+[node name="BackgroundNight" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="RainOverlay" type="ColorRect" parent="."]
+visible = false
+offset_right = 3024.0
+offset_bottom = 1296.0
+mouse_filter = 2
+color = Color(0.12, 0.2, 0.3, 0.28)
+
+[node name="CounterStage" type="Node2D" parent="."]
+z_index = -86
+z_as_relative = false
+
+[node name="ShopkeeperSprite" type="AnimatedSprite2D" parent="CounterStage"]
+
+[node name="ShowcasePropSprite" type="Sprite2D" parent="CounterStage"]
+z_index = 1
+
+[node name="SealOverlay" type="Node2D" parent="."]
+visible = false
+
+[node name="SealLabel" type="Label" parent="SealOverlay"]
+visible = false
+
+[node name="WalkableBounds" type="ReferenceRect" parent="."]
+offset_left = 160.0
+offset_top = 1102.0
+offset_right = 2864.0
+offset_bottom = 1304.0
+mouse_filter = 2
+editor_only = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="NpcAnchors" type="Node2D" parent="."]
+
+[node name="PlayerZhiyong" parent="." instance=ExtResource("2")]
+
+[node name="SceneCamera" type="Camera2D" parent="."]
+position = Vector2(1512, 648)
+zoom = Vector2(0.833333, 0.833333)
+limit_left = 0
+limit_top = 0
+limit_right = 3024
+limit_bottom = 1296
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="FocusVignette" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0)
+z_index = 1700
+texture_filter = 2
+texture = SubResource("GradientTexture2D_edge")

@@ -14,6 +14,7 @@ text_editor_themes/
 promo_output/
 pv_production/
 *.docx
+*.mp4
 
 # AI 方案、提示词与过程产出
 codex_plan/
@@ -33,6 +34,13 @@ AGENTS.md
 美术/
 前端升级/
 设置界面/
+二手商店/
+何一刚Sprite_Sheet/
+场景拆分图层/
+怀疑追击过场/
+怀疑追击镜头优化/
+画面优化产出/
+npc_Idle_spirte_sheet/
 
 # 测试过程日志、临时存档与验收截图（保留 smoke_test.gd）
 tests/*.log

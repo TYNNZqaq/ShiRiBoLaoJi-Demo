@@ -1,6 +1,6 @@
 extends Control
 
-const PORTRAIT_RECT: Rect2 = Rect2(148, 504, 340, 340)
+const PORTRAIT_RECT: Rect2 = Rect2(352, 532, 340, 340)
 const PORTRAIT_SLIDE_OFFSET_X: float = 24.0
 const TALK_PANEL_RECT: Rect2 = Rect2(196, 662, 1552, 386)
 # 以下矩形严格锁定在 dialogue_panel_full.png 放大后的不透明有效区内（名牌红皮区与羊皮纸安全区，互不重叠）
@@ -68,7 +68,12 @@ func display_dialogue(speaker_id: String, speaker_name: String, payload: Diction
 	page_index = 0
 	var npc: Dictionary = NpcManager.npcs_by_id.get(speaker_id, {})
 	var portrait_path: String = String(npc.get("portrait_path", "res://assets/characters/portraits/he_zhiyong_bust.png"))
-	if not ResourceLoader.exists(portrait_path):
+	var override_path: String = String(payload.get("portrait_override", ""))
+	if not override_path.is_empty() and ResourceLoader.exists(override_path, "Texture2D"):
+		portrait_path = override_path
+	elif not ResourceLoader.exists(portrait_path, "Texture2D"):
+		portrait_path = String(payload.get("fallback_portrait", npc.get("fallback_portrait", "")))
+	if portrait_path.is_empty() or not ResourceLoader.exists(portrait_path, "Texture2D"):
 		portrait_path = "res://assets/characters/portraits/he_zhiyong_bust.png"
 	portrait.texture = load(portrait_path) as Texture2D
 	_apply_portrait_light()
@@ -143,6 +148,7 @@ func _render_current_page() -> void:
 	var current_text: String = pages[clampi(page_index, 0, pages.size() - 1)]
 	body_label.text = current_text
 	_fit_body_text_in_box(current_text)
+	body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if body_label.get_line_count() <= 2 else VERTICAL_ALIGNMENT_TOP
 	if is_instance_valid(confirm_hint):
 		confirm_hint.position = CONFIRM_HINT_RECT.position
 		confirm_hint.size = CONFIRM_HINT_RECT.size
@@ -199,5 +205,5 @@ func _apply_portrait_light() -> void:
 		portrait.modulate.a = 0
 		portrait_tween = create_tween().bind_node(portrait).set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		var sec: float = float(UIManager.skin_settings("motion").get("portrait_slide_sec", 0.2))
-		portrait_tween.tween_property(portrait, "position:x", PORTRAIT_RECT.position.x, sec)
+		portrait_tween.tween_method(func(x: float) -> void: portrait.position.x = roundf(x), portrait.position.x, PORTRAIT_RECT.position.x, sec)
 		portrait_tween.tween_property(portrait, "modulate:a", 1.0, sec)

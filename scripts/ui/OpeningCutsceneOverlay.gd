@@ -31,16 +31,16 @@ const BLUR_SHADER_PATH: String = "res://shaders/gaussian_blur_darken.gdshader"
 
 const DEFAULT_ASSETS: Dictionary = {
 	"pov_window_bg": "res://assets/ui/opening_cutscene/pov/op_pov_window_courtyard_bg.png",
-	"pov_window_fg": "res://assets/ui/opening_cutscene/pov/op_pov_window_ironbars_fg.png",
+	"pov_window_fg": "res://assets/visual_polish/opening/op_pov_window_ironbars_fg_clean.png",
 	"pov_desk_bg": "res://assets/ui/opening_cutscene/pov/op_pov_desk_unwashed_cup_bg.png",
 	"pov_milk_cup": "res://assets/ui/opening_cutscene/pov/op_pov_unwashed_milk_cup_prop.png",
-	"pov_hand_sheet": "res://assets/ui/opening_cutscene/pov/op_pov_hand_reach_grab_sheet.png",
+	"pov_hand_sheet": "res://assets/visual_polish/opening/op_pov_hand_reach_grab_sheet_clean.png",
 	"fb_shop_window": "res://assets/ui/opening_cutscene/flashback/op_fb_shop_window_attract.png",
 	"fb_pricetag": "res://assets/ui/opening_cutscene/flashback/op_fb_cassette_pricetag_closeup.png",
 	"fb_empty_pocket": "res://assets/ui/opening_cutscene/flashback/op_fb_empty_pocket_sigh.png",
 	"fb_vignette_frame": "res://assets/ui/opening_cutscene/flashback/op_fb_memory_vignette_frame.png",
 	"chr_bed_wakeup": "res://assets/characters/player/zhiyong_bed_wakeup.png",
-	"chr_hold_cup_walk": "res://assets/characters/player/zhiyong_hold_cup_walk.png",
+	"chr_hold_cup_walk": "res://assets/visual_polish/sprites/zhiyong_hold_cup_walk_clean.png",
 	"bust_zhiyong_plead": "res://assets/characters/portraits/he_zhiyong_bust_plead.png",
 	"bust_heyigang_stern": "res://assets/characters/portraits/heyigang_bust_stern.png",
 	"bust_zhengxiuxiu_weary": "res://assets/characters/portraits/zhengxiuxiu_bust_weary.png",
@@ -187,7 +187,7 @@ var _blur_material: ShaderMaterial
 var _eyelid_overlay: ColorRect
 var _eyelid_material: ShaderMaterial
 
-var _subtitle_backdrop: ColorRect
+var _subtitle_backdrop: TextureRect
 var _subtitle_label: Label
 var _cup_handoff_card: Control
 var _cup_handoff_tween: Tween
@@ -370,7 +370,18 @@ func _build_layers() -> void:
 		_eyelid_overlay.material = _eyelid_material
 
 	# Narrative subtitles (Acts I–III)
-	_subtitle_backdrop = _make_color_rect(self, "SubtitleBackdrop", Rect2(260.0, 936.0, 1400.0, 68.0), Color(0.055, 0.043, 0.035, 0.62))
+	_subtitle_backdrop = TextureRect.new()
+	_subtitle_backdrop.name = "SubtitleBackdrop"
+	_subtitle_backdrop.position = Vector2(260,936)
+	_subtitle_backdrop.size = Vector2(1400,68)
+	_subtitle_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = Gradient.new()
+	ramp.gradient.offsets = PackedFloat32Array([0.0,0.22,0.78,1.0])
+	ramp.gradient.colors = PackedColorArray([Color("100c0900"),Color("100c09ad"),Color("100c09ad"),Color("100c0900")])
+	ramp.gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	_subtitle_backdrop.texture = ramp
+	add_child(_subtitle_backdrop)
 	_subtitle_backdrop.hide()
 	_subtitle_label = UIManager.make_label(self, "", Rect2(280.0, 938.0, 1360.0, 64.0), 27, Color("f4e4c1"))
 	_subtitle_label.name = "OpeningSubtitleLabel"
@@ -387,9 +398,10 @@ func _build_layers() -> void:
 
 	# Long-press skip hint & progress bar (bottom-right)
 	var hint_text: String = String(_settings.get("skip_hint", "长按 Space / Esc 跳过开场"))
-	_skip_hint_label = UIManager.make_label(self, hint_text, Rect2(1430.0, 1018.0, 446.0, 34.0), 19, Color(0.95, 0.89, 0.76, 0.72))
+	_skip_hint_label = UIManager.make_label(self, hint_text, Rect2(1430.0, 1018.0, 446.0, 34.0), 19, Color("f2e3c4"))
 	_skip_hint_label.name = "SkipHintLabel"
-	_skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	UIManager.dark_label(_skip_hint_label, 0.66)
+	_skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_skip_bar_bg = _make_color_rect(self, "SkipHoldBarBg", Rect2(1656.0, 1054.0, 220.0, 6.0), Color(0.18, 0.14, 0.11, 0.75))
 	_skip_bar_bg.hide()
 	_skip_bar_fill = _make_color_rect(_skip_bar_bg, "SkipHoldBarFill", Rect2(0.0, 0.0, 0.0, 6.0), Color("e6c27a"))
@@ -523,6 +535,7 @@ func _prepare_world_for_opening() -> void:
 		world.player.set_opening_carry_cup_mode(true)
 		world.player.set_opening_walk_state(false, true, 0.0)
 	_place_parent_npc(world, "heyigang", _father_cutscene_pos, "right")
+	_set_npc_cutscene_action(world, "heyigang", "idle", "right", 0.0)
 	_place_parent_npc(world, "zhengxiuxiu", _mother_cutscene_pos, "left")
 	_apply_world_camera(world, _cam_start_pos, _cam_start_zoom)
 
@@ -541,7 +554,7 @@ func _process(delta: float) -> void:
 
 
 func _update_skip_hold(delta: float) -> void:
-	var holding: bool = Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_ESCAPE) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ESCAPE)
+	var holding: bool = not UIManager.is_gm_open() and (Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_ESCAPE) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ESCAPE))
 	if holding:
 		_skip_hold_elapsed = minf(_skip_hold_target, _skip_hold_elapsed + delta)
 		_skip_bar_bg.show()
@@ -575,6 +588,8 @@ func set_timeline_time(t: float) -> void:
 	if _finished:
 		return
 	_elapsed_sec = clampf(t, 0.0, TOTAL_DURATION_SEC)
+	_skip_hint_label.visible = _elapsed_sec < ACT5_START_SEC
+	_skip_hint_label.modulate.a = 1.0 - smoothstep(ACT5_START_SEC - 0.25, ACT5_START_SEC, _elapsed_sec)
 	if _elapsed_sec < ACT3_END_SEC:
 		_act4_completed = false
 		dialogue_turn_index = -1
@@ -922,6 +937,7 @@ func _apply_act3(t: float) -> void:
 			return
 		world.closeup_active = true
 		_place_parent_npc(world, "heyigang", _father_cutscene_pos, "right")
+		_set_npc_cutscene_action(world, "heyigang", "idle", "right", 0.0)
 		_place_parent_npc(world, "zhengxiuxiu", _mother_cutscene_pos, "left")
 		if world.player != null:
 			world.player.set_opening_carry_cup_mode(true)
@@ -960,6 +976,7 @@ func _enter_act4_dialogue() -> void:
 	if world != null:
 		world.closeup_active = true
 		_place_parent_npc(world, "heyigang", _father_cutscene_pos, "right")
+		_set_npc_cutscene_action(world, "heyigang", "idle", "right", -1.0)
 		_place_parent_npc(world, "zhengxiuxiu", _mother_cutscene_pos, "left")
 		if world.player != null:
 			world.player.position = world.clamp_character_to_ground(_talk_stop_pos)
@@ -1075,7 +1092,12 @@ func _apply_act5(t: float) -> void:
 	var hud: Control = _get_main_hud()
 
 	var cam_u: float = smoothstep(0.0, 1.0, _frac(t, ACT5_START_SEC, ACT5_START_SEC + 0.85))
-	var dad_u: float = smoothstep(0.0, 1.0, _frac(t, ACT5_START_SEC, ACT5_START_SEC + 2.0))
+	var walk_start: float = float(_settings.get("father_walk_start_sec", ACT5_START_SEC))
+	var walk_duration: float = maxf(0.1, float(_settings.get("father_walk_duration_sec", 3.0)))
+	var dad_u: float = clampf((t - walk_start) / walk_duration, 0.0, 1.0)
+	var dad_walking: bool = t >= walk_start and dad_u < 1.0
+	var dad_anim: String = "walk" if dad_walking else "idle"
+	var dad_anim_time: float = maxf(0.0, t - walk_start) if dad_walking else maxf(0.0, t - (walk_start + walk_duration))
 	var mom_u: float = smoothstep(0.0, 1.0, _frac(t, ACT5_START_SEC, ACT5_START_SEC + 1.1))
 
 	if world != null:
@@ -1085,6 +1107,7 @@ func _apply_act5(t: float) -> void:
 			world.player.z_index = roundi(world.player.get_foot_y())
 			world.player.set_opening_carry_cup_mode(false)
 		_place_parent_npc(world, "heyigang", _father_cutscene_pos.lerp(_father_home_pos, dad_u), "left")
+		_set_npc_cutscene_action(world, "heyigang", dad_anim, "left", dad_anim_time)
 		_place_parent_npc(world, "zhengxiuxiu", _mother_cutscene_pos.lerp(_mother_home_pos, mom_u), "left")
 		var start_cam: Vector2 = Vector2(_cam_father_x, _cam_talk_pos.y)
 		var cur_zoom: float = lerpf(_cam_talk_zoom, _cam_gameplay_zoom, cam_u)
@@ -1138,6 +1161,8 @@ func finish_and_handoff() -> void:
 				world.player.sprite.flip_h = false
 		_place_parent_npc(world, "heyigang", _father_home_pos, "left")
 		_place_parent_npc(world, "zhengxiuxiu", _mother_home_pos, "left")
+		_clear_npc_cutscene_action(world, "heyigang")
+		_clear_npc_cutscene_action(world, "zhengxiuxiu")
 		world.closeup_active = false
 		if world.visual_rig != null and world.visual_rig.has_method("set_closeup"):
 			world.visual_rig.call("set_closeup", false)
@@ -1203,20 +1228,38 @@ func _ensure_world_pre_walk_state() -> void:
 			world.player.set_opening_carry_cup_mode(true)
 		world.player.set_opening_walk_state(false, true, 0.0)
 	_place_parent_npc(world, "heyigang", _father_cutscene_pos, "right")
+	_set_npc_cutscene_action(world, "heyigang", "idle", "right", 0.0)
 	_place_parent_npc(world, "zhengxiuxiu", _mother_cutscene_pos, "left")
 	_apply_world_camera(world, _cam_start_pos, _cam_start_zoom)
+
+
+func _find_npc_anchor(world: WorldSceneBase, target_npc_id: String) -> NpcAnchor:
+	if world == null or not world.has_node("NpcAnchors"):
+		return null
+	for child: Node in world.get_node("NpcAnchors").get_children():
+		var anc: NpcAnchor = child as NpcAnchor
+		if anc != null and anc.npc_id == target_npc_id:
+			return anc
+	return null
+
+
+func _set_npc_cutscene_action(world: WorldSceneBase, target_npc_id: String, anim_name: String, facing: String, anim_time: float = -1.0, lock_facing: bool = true) -> void:
+	var found: NpcAnchor = _find_npc_anchor(world, target_npc_id)
+	if found != null:
+		found.set_cutscene_action(anim_name, facing, anim_time, lock_facing)
+
+
+func _clear_npc_cutscene_action(world: WorldSceneBase, target_npc_id: String) -> void:
+	var found: NpcAnchor = _find_npc_anchor(world, target_npc_id)
+	if found != null:
+		found.clear_cutscene_action()
 
 
 func _place_parent_npc(world: WorldSceneBase, target_npc_id: String, pos: Vector2, facing: String) -> void:
 	if world == null or not world.has_node("NpcAnchors"):
 		return
 	var anchors_root: Node = world.get_node("NpcAnchors")
-	var found: NpcAnchor = null
-	for child: Node in anchors_root.get_children():
-		var anc: NpcAnchor = child as NpcAnchor
-		if anc != null and anc.npc_id == target_npc_id:
-			found = anc
-			break
+	var found: NpcAnchor = _find_npc_anchor(world, target_npc_id)
 	if found == null:
 		found = WorldSceneBase.NPC_SCENE.instantiate() as NpcAnchor
 		found.npc_id = target_npc_id
@@ -1229,6 +1272,8 @@ func _place_parent_npc(world: WorldSceneBase, target_npc_id: String, pos: Vector
 	found.z_index = roundi(found.get_foot_y())
 	if found.avatar != null:
 		found.avatar.flip_h = (facing != found.base_facing)
+	if found.uses_action_sheet:
+		found.animated_avatar.flip_h = (facing != found.action_base_facing)
 
 
 func _apply_world_camera(world: WorldSceneBase, desired_pos: Vector2, zoom_scalar: float, snap_immediately: bool = true) -> void:

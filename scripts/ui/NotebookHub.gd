@@ -8,7 +8,7 @@ var ghost_layer: Control
 
 func _ready() -> void:
 	UIManager.make_backdrop(self)
-	UIManager.make_texture(self, "res://assets/ui/boards/bg_diary_hub.png", Rect2(120, 68, 1680, 945), "BookBackground")
+	UIManager.make_texture(self, "res://assets/visual_polish/ui/bg_diary_hub_clean.png", Rect2(0, 0, 1920, 1080), "BookBackground")
 	ghost_layer = Control.new()
 	ghost_layer.name = "PageTurnGhostLayer"
 	ghost_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -19,17 +19,17 @@ func _ready() -> void:
 	page_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	page_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(page_container)
-	var tabs: Array[String] = ["task", "clue", "npc"]
-	var names: Array[String] = ["任务本", "线索本", "人物本"]
+	var tabs: Array[String] = ["task", "clue", "deduction", "npc"]
+	var names: Array[String] = ["任务本", "线索本", "推理台", "人物本"]
 	for index: int in range(tabs.size()):
 		var tab: String = tabs[index]
 		var button: Button = UIManager.make_button(self, "  "+names[index], Rect2(108, 318 + index * 122, 168, 96), select_tab.bind(tab), UIManager.skin_path("bookmark_idle","res://assets/ui/retro_pack/btn_metal_plate.png"))
 		button.name = "Bookmark_"+tab
 		bookmarks[tab] = button
-		var icon: String = "res://assets/ui/retro_pack/icon_book_%s.png" % tab
+		var icon: String = "res://assets/ui/retro_pack/icon_book_%s.png" % ("clue" if tab == "deduction" else tab)
 		if ResourceLoader.exists(icon):
-			UIManager.make_texture(button,icon,Rect2(8,34,28,28))
-	UIManager.make_button(self, "", Rect2(1700, 55, 150, 49), UIManager.close_top, "res://assets/ui/widgets/btn_close.png")
+			UIManager.make_texture(button,icon,Rect2(18,34,28,28))
+	UIManager.make_button(self, "", Rect2(1748, 42, 112, 48), UIManager.close_top, "res://assets/visual_polish/ui/btn_close_brass.png")
 
 
 func select_tab(tab: String) -> void:
@@ -59,7 +59,7 @@ func select_tab(tab: String) -> void:
 
 func _refresh_bookmarks(tab: String) -> void:
 	for key: String in bookmarks:
-		var active: bool = key == tab or (key == "clue" and tab == "deduction")
+		var active: bool = key == tab
 		var button: Button = bookmarks[key]
 		var skin_key: String = "bookmark_active" if active else "bookmark_idle"
 		if UIManager.has_skin_asset(skin_key):
@@ -69,7 +69,7 @@ func _refresh_bookmarks(tab: String) -> void:
 					style.texture = load(UIManager.skin_path(skin_key)) as Texture2D
 					button.add_theme_stylebox_override(state,style)
 			button.position.x = 94 if active else 108
-			button.modulate = Color.WHITE if active else Color(0.72,0.66,0.58)
+			button.modulate = Color.WHITE if active else Color(0.92,0.88,0.8)
 		else:
 			button.modulate = Color.WHITE if active else Color(0.55,0.55,0.55)
 

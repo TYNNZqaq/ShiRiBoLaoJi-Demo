@@ -1,5 +1,5 @@
 shader_type canvas_item;
-uniform float fade_start : hint_range(0.5, 1.0) = 0.86;
+uniform float fade_start : hint_range(0.5, 1.0) = 0.95;
 uniform vec4 env_tint : source_color = vec4(1.0);
 uniform float tint_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.78, 0.48, 1.0);

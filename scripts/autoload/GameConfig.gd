@@ -60,6 +60,14 @@ func get_demo_config() -> Dictionary:
 	return get_section("demo_mode")
 
 
+func get_gm_config() -> Dictionary:
+	return get_section("gm_tools")
+
+
+func is_gm_enabled() -> bool:
+	return bool(config_data.get("gm_tools", {}).get("enabled", false))
+
+
 func is_demo_dialogue_enabled() -> bool:
 	return is_demo_mode() and bool(config_data.get("demo_mode", {}).get("use_temp_dialogues", true)) and not demo_dialogues.is_empty()
 
@@ -92,6 +100,9 @@ func resolve_demo_dialogue_pages(speaker_id: String, payload: Dictionary, is_rep
 			raw_pages = demo_dialogues.get("actions", {}).get(meal_key, [])
 		"sleep", "monitor", "buy_tape", "hospital":
 			raw_pages = demo_dialogues.get("actions", {}).get(kind, [])
+		"shop_inspect":
+			var target: String = String(payload.get("target", "chat"))
+			raw_pages = demo_dialogues.get("actions", {}).get("shop_inspect_" + target, [])
 	if raw_pages.is_empty() and not speaker_id.is_empty():
 		raw_pages = demo_dialogues.get("visits", {}).get(speaker_id, [])
 	if raw_pages.is_empty():

@@ -20,10 +20,11 @@ func _ready() -> void:
 	swap_compare.name = "SwapCompareLabel"
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "TaskScroll"
-	scroll.position = Vector2(390, 300)
-	scroll.size = Vector2(1195, 555)
+	scroll.position = Vector2(340, 300)
+	scroll.size = Vector2(1270, 555)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
+	UIManager.apply_retro_scrollbar_theme(scroll)
 	cards = Control.new()
 	cards.name = "TaskTagGrid"
 	scroll.add_child(cards)
@@ -41,37 +42,45 @@ func _refresh() -> void:
 	for child: Node in cards.get_children():
 		cards.remove_child(child)
 		child.queue_free()
-	tabs[0].modulate = Color.WHITE if mode == "current" else Color(0.55, 0.55, 0.55)
-	tabs[1].modulate = Color.WHITE if mode == "replace" else Color(0.55, 0.55, 0.55)
+	for idx: int in range(2):
+		var active := (idx == 0) == (mode == "current")
+		for state: String in ["normal","hover","pressed","focus"]:
+			var box := tabs[idx].get_theme_stylebox(state).duplicate() as StyleBoxTexture
+			if box != null:
+				box.texture = load("res://assets/ui/retro_pack/tab_dual_right.png" if active else "res://assets/ui/retro_pack/tab_dual_left.png")
+				box.modulate_color = Color.WHITE if active else Color(0.72,0.58,0.46,0.96)
+				tabs[idx].add_theme_stylebox_override(state,box)
+		for state: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+			tabs[idx].add_theme_color_override(state,Color("2d241b") if active else Color("efe0c2"))
 	var ids: Array[String] = []
 	ids.assign(TaskManager.accepted_task_ids if mode == "current" else TaskManager.backup_task_ids)
 	if mode == "current":
 		ids.append_array(TaskManager.completed_today_ids)
-	cards.custom_minimum_size = Vector2(1160, ceili(ids.size() / 3.0) * 145)
+	cards.custom_minimum_size = Vector2(1240, ceili(ids.size() / 2.0) * 130)
 	for index: int in range(ids.size()):
 		var task_id: String = ids[index]
 		var task: Dictionary = TaskManager.tasks_c_by_id[task_id]
 		var done: bool = task_id in TaskManager.completed_today_ids
 		var chosen: bool = task_id == selected_old or task_id == selected_new
-		var button: Button = UIManager.make_button(cards, "", Rect2((index % 3) * 395, 10 + (index / 3) * 145, 365, 115), _select.bind(task_id), "res://assets/ui/widgets/task_tag_card.png")
+		var button: Button = UIManager.make_button(cards, "", Rect2((index % 2) * 680, 10 + (index / 2) * 130, 560, 112), _select.bind(task_id), "res://assets/ui/widgets/task_tag_card.png")
 		var paper: TextureRect = button.get_child(0) as TextureRect
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = load("res://shaders/ice_blue_glow.gdshader") as Shader
 		material.set_shader_parameter("glow_intensity", 1.35 if chosen else 0.0)
 		paper.material = material
-		UIManager.make_label(button, String(task["title"]) + (" ✓" if done else ""), Rect2(42, 12, 295, 44), 25)
+		UIManager.make_label(button, String(task["title"]), Rect2(52, 12, 430, 44), 25)
 		UIManager.make_label(button, "+%.2f 元 / 1 格" % float(task["reward_money"]), Rect2(45, 62, 170, 32) if done else Rect2(45, 62, 285, 32), 18 if done else 21)
-		button.modulate = Color(0.55, 0.55, 0.55) if done else Color.WHITE
+		button.modulate = Color(0.86, 0.82, 0.75) if done else Color.WHITE
 		if done:
 			var strike: Line2D = Line2D.new()
 			strike.name = "DoneStrike"
-			strike.points = PackedVector2Array([Vector2(30,58),Vector2(335,50)])
+			strike.points = PackedVector2Array([Vector2(95,34),Vector2(435,34)])
 			strike.width = 3
 			strike.default_color = Color(0.188,0.161,0.122,0.8)
 			button.add_child(strike)
-			var stamp: Control = UIManager.make_skin_layer(button,"stamp_done","",Rect2(230,46,112,56),"DoneStamp")
+			var stamp: Control = UIManager.make_skin_layer(button,"stamp_done","",Rect2(405,46,112,56),"DoneStamp")
 			if stamp == null:
-				stamp = UIManager.make_label(button,"已办妥",Rect2(230,46,112,56),26,Color("762c29"))
+				stamp = UIManager.make_label(button,"已办妥",Rect2(405,46,112,56),26,Color("762c29"))
 				stamp.name = "DoneStamp"
 				stamp.add_theme_font_override("font",UIManager.get_dialogue_font("important"))
 			stamp.pivot_offset = stamp.size*0.5

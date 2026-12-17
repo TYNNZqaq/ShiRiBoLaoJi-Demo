@@ -104,6 +104,11 @@ func _build_ui() -> void:
 	controls.name = "ControlsInfoButton"
 	var quit_button: Button = UIManager.make_button(container, String(labels["quit"]), Rect2(1455, 874, 375, 84), _quit_game, METAL_BUTTON)
 	quit_button.name = "QuitButton"
+	if GameConfig.is_gm_enabled() and bool(GameConfig.get_gm_config().get("show_startup_button", true)):
+		var gm_button: Button = UIManager.make_button(_menu, "GM 跳转", Rect2(1748, 24, 146, 48), UIManager.open_gm_panel, METAL_BUTTON)
+		gm_button.name = "GmJumpButton"
+		gm_button.add_theme_font_size_override("font_size", 20)
+		gm_button.tooltip_text = "打开 GM 场景调试台 (F1 / ~)"
 	_menu_buttons = [_continue_button, _new_game_button, settings_button, controls, quit_button]
 	for index: int in range(_menu_buttons.size()):
 		var button: Button = _menu_buttons[index]
@@ -375,6 +380,9 @@ func _enter_menu() -> void:
 
 func _refresh_save_menu() -> void:
 	var has_save: bool = LoopSaveManager.has_save_file()
+	_continue_button.add_theme_color_override("font_disabled_color", Color("a99a84"))
+	_continue_button.add_theme_color_override("font_outline_color", Color("1a1410"))
+	_continue_button.add_theme_constant_override("outline_size", 1)
 	_continue_button.disabled = not has_save or _modal_layer.visible
 	_save_summary.visible = has_save
 	if has_save:
@@ -387,6 +395,8 @@ func _on_loop_restarted(_count: int, _reason: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if UIManager.is_gm_open():
+		return
 	var key_pressed: bool = event is InputEventKey and event.pressed and not event.echo
 	if _transitioning:
 		return

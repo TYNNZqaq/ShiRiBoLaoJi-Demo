@@ -25,6 +25,7 @@ var _show_expected_income: bool = false
 var slot_strip: Control
 var diary_badge: Control
 var item_tray: Control
+var actions_button: Button
 var advance_button: Button
 var money_float_tween: Tween
 var slot_pulse_tween: Tween
@@ -80,10 +81,23 @@ func _ready() -> void:
 	if calendar_v3:
 		todo.position.y = float(calendar_settings["todo_y"])
 	todo_label = UIManager.make_label(todo, "", Rect2(24,22,304,155), 21, Color("322820") if UIManager.has_skin_asset("hud_todo") else Color("f4e4c1"))
-	UIManager.make_button(self, "日记本", Rect2(28, 834, 168, 218), func() -> void: UIManager.open_diary(), "res://assets/ui/atlas_slices/ui/diary_book_black.png")
-	advance_button = UIManager.make_button(self, "下一时段 →", Rect2(1560, 944, 300, 88), _advance)
-	UIManager.make_texture(advance_button, "res://assets/ui/retro_pack/ico_time_cycle.png", Rect2(12, 22, 40, 40))
-	UIManager.make_button(self, "本时段事项", Rect2(1560, 840, 300, 88), UIManager.show_current_location_menu)
+	var diary := UIManager.make_button(self, "日 记 本", Rect2(28, 834, 168, 218), func() -> void: UIManager.open_diary(), "res://assets/ui/atlas_slices/ui/diary_book_black.png")
+	diary.add_theme_color_override("font_color", Color("f4e4c1"))
+	diary.add_theme_color_override("font_outline_color",Color("21160e"))
+	diary.add_theme_constant_override("outline_size",2)
+	var inset := StyleBoxEmpty.new()
+	inset.content_margin_top = 34
+	inset.content_margin_right = 30
+	for state: String in ["normal","hover","pressed","focus"]:
+		diary.add_theme_stylebox_override(state,inset)
+	advance_button = UIManager.make_button(self, "   下一时段 →", Rect2(1560, 944, 300, 88), _advance)
+	UIManager.make_texture(advance_button, "res://assets/ui/retro_pack/ico_time_cycle.png", Rect2(26, 26, 30, 30))
+	actions_button = UIManager.make_button(self, "本时段事项", Rect2(1560, 840, 300, 88), UIManager.show_current_location_menu)
+	if GameConfig.is_gm_enabled() and bool(GameConfig.get_gm_config().get("show_hud_button", true)):
+		var gm_button: Button = UIManager.make_button(self, "GM 跳转", Rect2(1368, 22, 138, 48), UIManager.open_gm_panel)
+		gm_button.name = "GmJumpButton"
+		gm_button.add_theme_font_size_override("font_size", 20)
+		gm_button.tooltip_text = "打开 GM 场景调试台 (F1 / ~)"
 	# The visible bar spans local x=-65..495, whose midpoint is 215.
 	# Its origin at 745 aligns both page buttons and the tray with screen x=960.
 	item_tray = UIManager.make_skin_layer(self,"hud_item_tray","",Rect2(640,760,640,200),"ItemTray")
@@ -155,7 +169,8 @@ func _build_money_panel() -> void:
 	money_marker.name = "MoneyMarker"
 	money_marker.color = Color(String(_money_settings["marker_color"]))
 	money_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	money_marker.size = Vector2(3, float(ruler["top_y"]) - track_rect.position.y)
+	money_marker.size = Vector2(3, 26)
+	money_marker.position.y = track_rect.size.y - 6
 	_money_track.add_child(money_marker)
 	var marker_shadow: ColorRect = ColorRect.new()
 	marker_shadow.name = "MarkerShadow"
@@ -207,6 +222,15 @@ func _build_money_ruler(panel: Control, settings: Dictionary, source: String) ->
 	ruler.position = Vector2(_money_track.position.x, float(settings["top_y"]))
 	ruler.size = Vector2(_money_track.size.x, float(settings["height"]))
 	ruler.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var band := Panel.new()
+	band.position = ruler.position - Vector2(6,3)
+	band.size = ruler.size + Vector2(12,6)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wood := StyleBoxFlat.new()
+	wood.bg_color = Color(0.07,0.055,0.04,0.58)
+	wood.set_corner_radius_all(6)
+	band.add_theme_stylebox_override("panel",wood)
+	panel.add_child(band)
 	panel.add_child(ruler)
 	var divisions: int = maxi(1, int(settings["divisions"]))
 	var major_every: int = maxi(1, int(settings["major_every"]))
@@ -234,6 +258,17 @@ func _money_vec(data: Array) -> Vector2:
 
 
 func _process(_delta: float) -> void:
+	if visible and is_instance_valid(UIManager.main) and not UIManager.has_modal():
+		var world := UIManager.main.get("current_world") as Node2D
+		if is_instance_valid(world):
+			var occupied := false
+			for actor: Node2D in world.get_node("NpcAnchors").get_children():
+				var screen := actor.get_global_transform_with_canvas().origin
+				if screen.x > 1500 and screen.x < 1940 and screen.y > 830:
+					occupied = true
+					break
+			actions_button.position.y = 386 if occupied else 840
+			advance_button.position.y = 490 if occupied else 944
 	# 背包暂未提供变更信号，检测快照以覆盖赠礼等不消耗时段的更新。
 	if LoopSaveManager.get_inventory() != inventory_snapshot:
 		_refresh_items()
@@ -256,6 +291,11 @@ func toggle_inventory() -> void:
 
 
 func _on_modal_state_changed(active: bool) -> void:
+	if UIManager.is_gm_open():
+		visible = false
+		_sync_inventory_visibility()
+		return
+	visible = not active or (not UIManager.overlay_stack.is_empty() and UIManager.overlay_stack.back().name not in ["FlowerbedCloseup","DialogueOverlay","NotebookHub","ItemInspectOverlay","AccusationMenu"])
 	if not active:
 		_refresh_items()
 	_sync_inventory_visibility()
@@ -498,7 +538,7 @@ func _refresh_slot_strip() -> void:
 
 func _refresh_pending_event() -> void:
 	var pending: bool = TaskManager.has_pending_forced_event()
-	advance_button.text = "待处理事件 →" if pending else "下一时段 →"
+	advance_button.text = "待处理事件 →" if pending else "   下一时段 →"
 	if pending == pending_event:
 		return
 	pending_event = pending

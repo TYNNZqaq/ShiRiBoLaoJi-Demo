@@ -1,7 +1,10 @@
 shader_type canvas_item;
-render_mode blend_add;
+render_mode blend_mix;
 uniform vec4 glow_color : source_color = vec4(1.0, 0.72, 0.41, 1.0);
-uniform float intensity : hint_range(0.0, 1.0) = 0.45;
+uniform float wet_darken = 0.52;
+uniform float sky_reflect = 0.24;
+uniform vec4 sky_color : source_color = vec4(0.46,0.54,0.62,1.0);
+uniform float lamp_reflect_strength = 0.0;
 uniform float ripple_density = 9.0;
 uniform float ripple_speed = 1.6;
 uniform float ripple_strength = 0.018;
@@ -25,5 +28,8 @@ void fragment() {
 	float a = texture(TEXTURE, uv).a;
 	float f = smoothstep(0.0, edge_feather, UV.x) * smoothstep(0.0, edge_feather, 1.0 - UV.x)
 		* smoothstep(0.0, edge_feather, UV.y) * smoothstep(0.0, edge_feather, 1.0 - UV.y);
-	COLOR = vec4(glow_color.rgb, clamp((a * intensity + ring * 0.12) * f, 0.0, 1.0));
+	float shaft = 1.0-smoothstep(0.02,0.25,abs(uv.x-0.42+0.04*sin(uv.y*37.0+TIME)+ring*0.08));
+	vec3 water = mix(vec3(0.07,0.10,0.14),sky_color.rgb,sky_reflect);
+	water += glow_color.rgb * lamp_reflect_strength * shaft;
+	COLOR = vec4(water+ring*0.68, clamp(a*(wet_darken+ring)*f,0.0,1.0));
 }

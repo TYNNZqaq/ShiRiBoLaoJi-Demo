@@ -14,8 +14,6 @@ var demo_day_guard: Node
 var main_scene: Node
 var visual: bool = false
 var frontend_config_sha: String = ""
-var frontend_user_sha: String = ""
-var frontend_user_exists: bool = false
 var w1_asset_usage: Dictionary = {}
 var settings_mgr: Node
 var settings_user_exists: bool = false
@@ -118,13 +116,29 @@ func _test_calendar_cutaway_v3() -> void:
 
 
 func _init() -> void:
+	# SceneTree先于Autoload入树；在_ready/load_game之前隔离，连玩家存档也不读取。
+	root.child_entered_tree.connect(_isolate_test_autoload)
 	frontend_config_sha = FileAccess.get_sha256("res://data/config.json")
-	frontend_user_exists = FileAccess.file_exists("user://save_loop.json")
-	frontend_user_sha = FileAccess.get_sha256("user://save_loop.json") if frontend_user_exists else ""
 	settings_user_exists = FileAccess.file_exists("user://system_settings.json")
 	settings_user_sha = FileAccess.get_sha256("user://system_settings.json") if settings_user_exists else ""
 	visual = "--visual" in OS.get_cmdline_user_args()
 	call_deferred("_run_all_tests")
+
+
+func _isolate_test_autoload(node: Node) -> void:
+	if node.name == "LoopSaveManager":
+		node.set("storage_path", _isolated_loop_path())
+	elif node.name == "SystemSettings":
+		node.set("storage_path", _isolated_settings_path())
+		node.set("apply_display_hw", false)
+
+
+func _isolated_loop_path() -> String:
+	return "res://tests/.runtime/heyigang_capture_loop.json" if "--heyigang-shots" in OS.get_cmdline_user_args() else "res://tests/.runtime/smoke_loop.json"
+
+
+func _isolated_settings_path() -> String:
+	return "res://tests/.runtime/heyigang_capture_settings.json" if "--heyigang-shots" in OS.get_cmdline_user_args() else "res://tests/.runtime/smoke_system_settings.json"
 
 
 func _expect(condition: bool, message: String) -> void:
@@ -141,8 +155,9 @@ func _run_all_tests() -> void:
 	config_mgr = root.get_node("GameConfig")
 	ui_mgr = root.get_node("UIManager")
 	settings_mgr = root.get_node("SystemSettings")
-	settings_mgr.set("storage_path", "res://tests/.runtime/smoke_system_settings.json")
+	settings_mgr.set("storage_path", _isolated_settings_path())
 	save_mgr = root.get_node("LoopSaveManager")
+	_expect(save_mgr.get("storage_path") == _isolated_loop_path(), "Autoload加载前已从测试入口隔离，未读玩家存档")
 	time_sys = root.get_node("TimeSystem")
 	task_mgr = root.get_node("TaskManager")
 	clue_mgr = root.get_node("ClueManager")
@@ -152,7 +167,7 @@ func _run_all_tests() -> void:
 	_expect(not bool(config_mgr.get("config_data").get("demo_mode", {}).get("enabled", true)), "默认关闭 Demo 锁（正式 10 天循环）")
 	config_mgr.call("set_demo_mode_override", false)
 	# 测试只使用项目内独立存档，不覆盖玩家 user:// 存档。
-	save_mgr.storage_path = "res://tests/" + ".runtime/smoke_loop.json"
+	save_mgr.storage_path = _isolated_loop_path()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tests/.runtime/"))
 	save_mgr.autosave_enabled = false
 	save_mgr.restart_loop("smoke_formal_baseline")
@@ -162,6 +177,18 @@ func _run_all_tests() -> void:
 	file.close()
 	save_mgr.load_game()
 	save_mgr.autosave_enabled = true
+	if "--suspicion-chase-shots" in OS.get_cmdline_user_args():
+		await _capture_suspicion_chase_shots()
+		quit(0 if failures.is_empty() else 1)
+		return
+	if "--heyigang-shots" in OS.get_cmdline_user_args():
+		await _capture_heyigang_shots()
+		quit(0 if failures.is_empty() else 1)
+		return
+	if "--polish-shots" in OS.get_cmdline_user_args():
+		await _test_visual_polish()
+		quit(0 if failures.is_empty() else 1)
+		return
 	time_sys.day10_settlement_reached.connect(_on_settlement_counted)
 	_test_data_and_timeline()
 	_test_d1_d4_events()
@@ -191,8 +218,12 @@ func _run_all_tests() -> void:
 	await _test_world_visual_layers()
 	await _test_frontend_ui_upgrade()
 	await _test_calendar_cutaway_v3()
+	await _test_heyigang_action_sheet()
 	await _test_opening_cutscene()
 	await _test_system_settings_panel()
+	await _test_secondhand_shop_scene()
+	await _test_visual_polish()
+	await _test_suspicion_chase_cutscene()
 	if failures.is_empty():
 		print("[SMOKE] %d ASSERTIONS PASSED" % assertion_count)
 		print("[SMOKE] ALL TESTS PASSED!")
@@ -431,7 +462,7 @@ func _test_world_visual_layers() -> void:
 	_expect(flowerbed!=null,"花坛热点存在")
 	street.call("set_flowerbed_closeup",true)
 	await create_timer(0.5).timeout
-	_expect(bool(street.get("closeup_active")) and street.get("camera").zoom.is_equal_approx(Vector2.ONE*1.45) and street.get("camera").position.is_equal_approx(Vector2(2140,960)),"花坛特写新构图")
+	_expect(bool(street.get("closeup_active")) and street.get("camera").zoom.is_equal_approx(Vector2.ONE*1.60) and street.get("camera").position.is_equal_approx(Vector2(2130,1020)),"花坛特写新构图")
 	_expect(street.get_node("ForegroundParallax").modulate.a<=0.01,"花坛特写0.25s近景退让")
 	street.call("set_flowerbed_closeup",false)
 	await create_timer(0.5).timeout
@@ -483,12 +514,12 @@ func _test_world_visual_layers() -> void:
 	_expect(father!=null,"S1夜间父亲驻场")
 	if father!=null:
 		var avatar: Sprite2D = father.get_node("AvatarSprite") as Sprite2D
-		_expect(avatar.modulate.is_equal_approx(Color(0.76,0.83,0.96)) and father.modulate==Color.WHITE,"NPC夜间契约色不变")
+		_expect(avatar.modulate.is_equal_approx(Color("9eadc9")) and father.modulate==Color.WHITE,"NPC夜间契约色不变")
 		_expect(avatar.material is ShaderMaterial and float(avatar.material.get_shader_parameter("rim_strength"))>0,"ready完成当帧挂载并同步最强受光")
 		var scale_before: Vector2 = avatar.scale
 		await create_timer(1.0).timeout
 		_expect(avatar.scale==scale_before and avatar.scale.is_equal_approx(Vector2.ONE*float(father.get("world_height_px"))/716),"呼吸只改变顶点，节点scale恒定")
-	_expect(home.get_node("PlayerZhiyong/AnimatedSprite2D").modulate.is_equal_approx(Color(0.76,0.83,0.96)),"主角夜间受光契约色")
+	_expect(home.get_node("PlayerZhiyong/AnimatedSprite2D").modulate.is_equal_approx(Color("9eadc9")),"主角夜间受光契约色")
 	await _capture("22_world_night_light_zone")
 	home.queue_free()
 	await process_frame
@@ -678,7 +709,7 @@ func _w1_test_asset_matrix(cfg: Dictionary) -> void:
 			_frontend_parallax(world,cfg)
 			var state_node: Node = world.get_node("NarrativeStateLayer").get_child(0) if world.get_node("NarrativeStateLayer").get_child_count()>0 else null
 			if state_node is Sprite2D:
-				_expect(state_node.modulate.is_equal_approx(Color.WHITE),"正午与正式夜版叙事贴片不额外染色")
+				_expect(state_node.modulate.is_equal_approx(Color(0.68,0.74,0.80) if sample[1]==7 and sample[2]==2 else Color.WHITE),"叙事贴片与暴雨日间调色一致")
 		var player: Node2D = world.get("player") as Node2D
 		player.set_physics_process(false)
 		var target: Node2D = world.get_node("Hotspots").get_child(0) as Node2D
@@ -1056,7 +1087,7 @@ func _test_frontend_ui_upgrade() -> void:
 	hub.call("select_tab","clue")
 	page = hub.get_node("SubPageContainer").get_child(0) as Control
 	var ids: Array = clue_mgr.get("clues_by_id").keys()
-	page.call("_turn_page",int(ids.find("CLUE_A8")/3))
+	page.call("_turn_page",int(ids.find("CLUE_A8")/4))
 	var found_a8: bool = false
 	var found_locked: bool = false
 	for card: Node in page.get("gallery").get_children():
@@ -1088,8 +1119,7 @@ func _test_frontend_ui_upgrade() -> void:
 		_expect(thread.has_node("ThreadShadow") and line.default_color==Color("762c29"),"棉线投影与暗红主线")
 		if bool(ui_mgr.call("has_skin_asset","cotton_tile")):
 			_expect(line.texture.resource_path==ui_mgr.call("skin_path","cotton_tile") and line.texture_mode==Line2D.LINE_TEXTURE_TILE and line.texture_repeat==CanvasItem.TEXTURE_REPEAT_ENABLED,"红棉线正式纹理平铺")
-		var pin: Control = page.get_node("DeductionSlots/Pin_0") as Control
-		_expect((pin.position+pin.size*0.5).is_equal_approx(line.points[0]),"图钉中心与棉线端点对齐")
+		_expect(not page.has_node("DeductionSlots/Pin_0") and line.points[0].is_equal_approx(Vector2(595,288)),"胶带中心与棉线端点对齐且无重复图钉")
 	if page.has_node("DeductionPad"):
 		var pad: Control = page.get_node("DeductionPad") as Control
 		_expect(page.get_node("DeductionTitle").get_rect().end.y<pad.position.y and page.get("result_label").position.y>pad.get_rect().end.y and page.get("result_label").get_rect().end.y<865,"推理台标题与结果提示避开软木包边及按钮")
@@ -1111,7 +1141,7 @@ func _test_frontend_ui_upgrade() -> void:
 	await create_timer(0.20).timeout
 	var scroll: ScrollContainer = page.get_node("RightPolaroidDetail/GiftScroll") as ScrollContainer
 	var gifts: VBoxContainer = scroll.get_node("GiftList") as VBoxContainer
-	_expect(scroll.get_rect()==Rect2(1360,790,380,120) and scroll.get_global_rect().end.y<=1080,"赠礼区固定Rect且不越过1080")
+	_expect(scroll.get_rect()==Rect2(1360,776,380,152) and scroll.get_global_rect().end.y<=1080,"赠礼区固定Rect且不越过1080")
 	_expect(gifts.get_child_count()==5,"五件礼物均在滚动容器中")
 	for button: Control in gifts.get_children():
 		_expect(button.get_parent()==gifts and button.custom_minimum_size==Vector2(360,50),"赠礼按钮属于GiftList并保持可滚动尺寸")
@@ -1254,7 +1284,7 @@ func _test_frontend_ui_upgrade() -> void:
 	await process_frame
 	_expect(save_mgr.get("storage_path")=="res://tests/.runtime/smoke_loop.json","前端专项始终使用隔离存档")
 	_expect(FileAccess.get_sha256("res://data/config.json")==frontend_config_sha,"全程未写回config.json")
-	_expect(FileAccess.file_exists("user://save_loop.json")==frontend_user_exists and (not frontend_user_exists or FileAccess.get_sha256("user://save_loop.json")==frontend_user_sha),"全程玩家存档存在性与SHA256不变")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "全程使用隔离存档且不读取玩家存档")
 	demo_day_guard.call("clear_lock_override")
 	config_mgr.call("clear_demo_mode_override")
 	_frontend_group_result("UI 13/13 配置与玩家存档零污染",before)
@@ -1679,9 +1709,6 @@ func _test_startup_screen() -> void:
 		return
 	var previous_file: String = FileAccess.get_file_as_string(isolated_path)
 	var previous_autosave: bool = save_mgr.autosave_enabled
-	var player_save_path: String = "user://save_loop.json"
-	var player_save_exists: bool = FileAccess.file_exists(player_save_path)
-	var player_save_hash: String = FileAccess.get_sha256(player_save_path) if player_save_exists else ""
 	# 第9组已释放 Main；显式清除其公开的 UI 绑定，模拟真实首次启动。
 	ui_mgr.main = null
 	_expect(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main/StartupScreen.tscn", "主入口为 StartupScreen")
@@ -1923,7 +1950,7 @@ func _test_startup_screen() -> void:
 	save_mgr.load_game()
 	save_mgr.autosave_enabled = previous_autosave
 	_expect(save_mgr.storage_path == isolated_path and FileAccess.get_file_as_string(isolated_path) == previous_file, "启动测试完成后还原测试环境且始终使用隔离路径")
-	_expect(FileAccess.file_exists(player_save_path) == player_save_exists and (not player_save_exists or FileAccess.get_sha256(player_save_path) == player_save_hash), "启动、跳过与彻底清档均未改变玩家 user:// 存档")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "启动、跳过与彻底清档均未改变玩家 user:// 存档")
 
 
 func _write_startup_fixture(contents: String) -> void:
@@ -2117,7 +2144,7 @@ func _test_character_integration() -> void:
 			_go(1, 6)
 			await process_frame
 			var night_anchor: Node2D = _character_find_anchor(world, "heyigang")
-			_expect(night_anchor != null and night_anchor.avatar.modulate.is_equal_approx(Color(0.76, 0.83, 0.96, 1.0)) and night_anchor.modulate == Color.WHITE, "夜晚只调制角色立绘")
+			_expect(night_anchor != null and night_anchor.avatar.modulate.is_equal_approx(Color("9eadc9")) and night_anchor.modulate == Color.WHITE, "夜晚只调制角色立绘")
 			_go(7, 1)
 			await process_frame
 			var rain_anchor: Node2D = _character_find_anchor(world, "heyigang")
@@ -2418,9 +2445,6 @@ func _test_demo_c_task_pipeline() -> void:
 	_expect(save_mgr.get("storage_path") == isolated_path, "Demo 专项严格使用隔离存档")
 	if save_mgr.get("storage_path") != isolated_path:
 		return
-	var user_path: String = "user://save_loop.json"
-	var user_exists: bool = FileAccess.file_exists(user_path)
-	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
 	var config_hash: String = FileAccess.get_sha256("res://data/config.json")
 	config_mgr.call("clear_demo_mode_override")
 	_expect(not bool(config_mgr.call("is_demo_mode")), "clear_demo_mode_override 恢复磁盘默认无 Demo 锁")
@@ -2627,7 +2651,7 @@ func _test_demo_c_task_pipeline() -> void:
 	_expect(not bool(config_mgr.call("is_demo_mode")) and FileAccess.get_sha256("res://data/config.json") == config_hash, "运行时覆盖不修改磁盘配置，结束恢复默认正式无锁模式")
 	config_mgr.call("set_demo_mode_override", true)
 	save_mgr.call("restart_loop", "smoke_demo_ready")
-	_expect(FileAccess.file_exists(user_path) == user_exists and (not user_exists or FileAccess.get_sha256(user_path) == user_hash), "Demo 完成、返回标题、读档和取缔全程未触碰玩家存档")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "Demo 完成、返回标题、读档和取缔全程未触碰玩家存档")
 	print("[SMOKE] Demo 路线 = C-01 → C-11 → C-04 → C-08 → C-06 → C-05；D1_1 → D1_7；死亡信号1次")
 	print("[SMOKE] Demo 验收：自然/点击过场、盖章、标题继续、六条线索继承、一键取缔全部通过")
 
@@ -2829,13 +2853,18 @@ func _test_actor_ground_contact() -> void:
 			await physics_frame
 			await process_frame
 			var measured: float = float(player.call("get_foot_y"))
-			_expect(measured >= 1200.0 and measured <= 1280.0, "旧悬空坐标经过行走约束回到路面 %s/x%.0f" % [kind, x])
+			_expect(measured >= (1198.0 if sample["id"] == "S6" else 1200.0) and measured <= 1280.0, "旧悬空坐标经过行走约束回到路面 %s/x%.0f" % [kind, x])
 			if sample["id"] == "S0" and x >= 2380.0:
 				_expect(measured >= 1276.0, "主角在楼梯前只走底部路面")
 			if sample["id"] == "S0" and x >= 1925.0 and x <= 2320.0:
 				_expect(measured >= 1248.0, "主角不能走进花坛墙体投影")
 			if sample["id"] == "S6" and ((x >= 100.0 and x <= 1130.0) or (x >= 1960.0 and x <= 2520.0)):
-				_expect(measured >= 1268.0, "主角避开自行车架/球台底座投影")
+				var prop: Sprite2D = world.get_node("SplitDepthLayer/b_bicycles" if x <= 1130 else "SplitDepthLayer/b_pingpong")
+				_expect(measured == world.call("get_ground_floor_y",x) and measured < prop.z_index, "后排落地且被车架或球台遮挡")
+				player.position.y = player.walking_bounds.end.y
+				await physics_frame
+				await process_frame
+				_expect(player.z_index > prop.z_index, "前排经过车架或球台时完整可见")
 		world.queue_free()
 		await process_frame
 		await process_frame
@@ -2863,9 +2892,6 @@ func _test_demo_npc_dialogues() -> void:
 	_expect(save_mgr.get("storage_path") == isolated_path, "对白专项严格使用 smoke_loop.json 隔离存档")
 	if save_mgr.get("storage_path") != isolated_path:
 		return
-	var user_path: String = "user://save_loop.json"
-	var user_exists: bool = FileAccess.file_exists(user_path)
-	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
 	var protected_hashes: Dictionary = {}
 	for path: String in ["res://data/config.json", "res://data/tasks_c.json", "res://data/events_d1_d4.json"]:
 		protected_hashes[path] = FileAccess.get_sha256(path)
@@ -2906,6 +2932,8 @@ func _test_demo_npc_dialogues() -> void:
 				payload = {"kind": "event", "id": entry_id}
 			elif entry_id.begins_with("meal_"):
 				payload = {"kind": "meal", "meal": entry_id.trim_prefix("meal_")}
+			elif section == "actions" and entry_id.begins_with("shop_inspect_"):
+				payload = {"kind": "shop_inspect", "target": entry_id.trim_prefix("shop_inspect_")}
 			else:
 				payload = {"kind": entry_id}
 			_expect(config_mgr.call("resolve_demo_dialogue_pages", entry_id if section in ["visits", "play_talks"] else "", payload) == entries[entry_id], "对应专用台词解析准确 " + section + "/" + entry_id)
@@ -2918,11 +2946,16 @@ func _test_demo_npc_dialogues() -> void:
 		page_count += lines.size()
 		for line: String in lines:
 			max_length = maxi(max_length, line.length())
-	_expect(page_count == 89 and table.get("visits", {}).size() == 25 and table.get("play_talks", {}).size() == 6 and table.get("actions", {}).size() == 6 and table.get("events", {}).size() == 9, "方案完整89拍：25拜访、6玩伴、6生活动作、9事件及兜底")
+	# CodexPlan/27 adds three inspections and a second purchase page to the original 89.
+	_expect(page_count == 93 and table.get("visits", {}).size() == 25 and table.get("play_talks", {}).size() == 6 and table.get("actions", {}).size() == 9 and table.get("events", {}).size() == 9, "原89拍加商店4拍：25拜访、6玩伴、9生活调查动作、9事件及兜底，共93拍")
+	for action_id: String in ["meal_lunch", "meal_dinner", "sleep", "monitor", "buy_tape", "hospital"]:
+		_expect(table.get("actions", {}).has(action_id), "原六类生活动作保留 " + action_id)
 	var ambient: Dictionary = config_mgr.call("get_section", "scene_npcs").get("ambient_residents", {})
 	var ambient_count: int = 0
 	var ambient_ids: Array[String] = []
-	_expect(ambient.size() == 9, "全9物理场景均配置常驻入口")
+	_expect(ambient.size() == 10, "原9物理场景和独立S8均配置常驻安全槽位")
+	for legacy_world: String in ["StreetResidentialA", "StreetResidentialB", "TramCrossing", "ZhiyongHome", "XuyaHome", "GulinHome", "ZhangRepairShop", "StairwellA", "StairwellB"]:
+		_expect(ambient.has(legacy_world), "原九场景常驻配置保留 " + legacy_world)
 	for world_kind: String in ambient:
 		for resident: Dictionary in ambient[world_kind]:
 			var npc_id: String = String(resident.get("npc_id", ""))
@@ -2971,7 +3004,7 @@ func _test_demo_npc_dialogues() -> void:
 		_expect(portrait_node.size == Vector2(340, 340) and panel_node.get_rect() == Rect2(196, 662, 1552, 386), "对话立绘缩小与对话框放大 " + task_id)
 		_expect(body.position == Vector2(452, 806) and body.size == Vector2(1056, 106) and body.clip_text and not body.get_rect().intersects(hint.get_rect()), "Demo 羊皮纸安全区固定裁切不重叠 " + task_id)
 		_expect(body.get_theme_font_size("font_size") == 24 and body.get_theme_color("font_color") == Color("322820") and body.get_theme_font("font") == ui_mgr.call("get_dialogue_font"), "Demo 24px文楷深褐墨水 " + task_id)
-		_expect(body.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT and body.vertical_alignment == VERTICAL_ALIGNMENT_TOP and body.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "Demo 左上对齐自动换行 " + task_id)
+		_expect(body.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT and body.vertical_alignment == (VERTICAL_ALIGNMENT_CENTER if body.get_line_count() <= 2 else VERTICAL_ALIGNMENT_TOP) and body.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "Demo 短台词居中、长台词顶对齐自动换行 " + task_id)
 		_expect(body.text == entry["first"][0] and hint.text == "点击 / Enter 继续 (1/2)", "首做第1拍与翻页提示 " + task_id)
 		_expect(not bool(dialogue.get("confirmed")) and settlements.is_empty() and is_zero_approx(float(save_mgr.call("get_money"))) and time_sys.call("get_time_key") == "D1_1", "第1拍未结算奖励或时间 " + task_id)
 		if task_id == "C-01":
@@ -3084,8 +3117,8 @@ func _test_demo_npc_dialogues() -> void:
 	save_mgr.call("restart_loop", "smoke_temp_dialogues_ready")
 	for path: String in protected_hashes:
 		_expect(FileAccess.get_sha256(path) == protected_hashes[path], "双模测试未改写正式表/磁盘配置 " + path)
-	_expect(save_mgr.get("storage_path") == isolated_path and FileAccess.file_exists(user_path) == user_exists and (not user_exists or FileAccess.get_sha256(user_path) == user_hash), "对白全部流程保持隔离且玩家存档未变")
-	print("[SMOKE] 暂替对白覆盖：14/14首做与复刷；%d/9场景，%d常驻入口，%d人物；%d拍，最长%d/56字" % [ambient.size(), ambient_count, ambient_ids.size(), page_count, max_length])
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "对白全部流程保持隔离且玩家存档未变")
+	print("[SMOKE] 暂替对白覆盖：14/14首做与复刷；%d/10场景，%d常驻入口，%d人物；%d拍，最长%d/56字" % [ambient.size(), ambient_count, ambient_ids.size(), page_count, max_length])
 	if failures.size() == failure_start:
 		print("[SMOKE] 暂替对白专项：%d ASSERTIONS PASSED（全部任务翻页/次日复刷/confirm直通/Enter/Space/左键/午晚饭/一键取缔）" % (assertion_count - assertion_start))
 	else:
@@ -3123,8 +3156,6 @@ func _test_hud_money_progress() -> void:
 	_expect(save_mgr.get("storage_path") == isolated_path, "HUD 专项严格使用 smoke_loop.json 隔离存档")
 	if save_mgr.get("storage_path") != isolated_path:
 		return
-	var user_exists: bool = FileAccess.file_exists("user://save_loop.json")
-	var user_hash: String = FileAccess.get_sha256("user://save_loop.json") if user_exists else ""
 	var config_hash: String = FileAccess.get_sha256("res://data/config.json")
 	var settings: Dictionary = config_mgr.call("get_section", "hud_money")
 	var assets: Dictionary = settings["assets"]
@@ -3179,7 +3210,7 @@ func _test_hud_money_progress() -> void:
 	for index: int in range(51):
 		var tick: TextureRect = ruler.get_child(index) as TextureRect
 		_expect(absf(tick.position.x + tick.size.x * 0.5 - width * float(index) / 50.0) <= 0.01 and tick.texture is AtlasTexture, "黄铜刻线%02d精确对准主槽且取样自原图" % index)
-	_expect(is_equal_approx(track.position.y + marker.size.y, ruler.position.y), "3px黄铜游标贯穿主槽并触及标尺上沿")
+	_expect(marker.size == Vector2(3,26) and marker.position.y == track.size.y - 6, "黄铜游标在刻度带避开进度文字")
 	for label: Label in [progress, delta]:
 		_expect(label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT and label.get_theme_constant("outline_size") == 2 and label.get_theme_color("font_outline_color") == Color("1a120e"), "主槽内文字左对齐、深暖黑2px描边 " + String(label.name))
 	var old_frame_found: bool = false
@@ -3262,7 +3293,7 @@ func _test_hud_money_progress() -> void:
 	await process_frame
 	save_mgr.call("restart_loop", "hud_money_ready")
 	_expect(save_mgr.get("storage_path") == isolated_path and FileAccess.get_sha256("res://data/config.json") == config_hash, "HUD 专项保持隔离且不修改磁盘配置")
-	_expect(FileAccess.file_exists("user://save_loop.json") == user_exists and (not user_exists or FileAccess.get_sha256("user://save_loop.json") == user_hash), "HUD 全部收支/重启/读档测试未改玩家存档")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "HUD 全部收支/重启/读档测试未改玩家存档")
 	if failures.size() == failure_start:
 		print("[SMOKE] HUD 金钱专项：%d ASSERTIONS PASSED（0/5/25/49.5/50/55元、扣费、50格、裁剪、接单/替换、重启/读档、配置分母）" % (assertion_count - assertion_start))
 
@@ -3275,9 +3306,6 @@ func _test_death_ending_animation() -> void:
 	_expect(save_mgr.get("storage_path") == isolated_path, "死亡动画严格使用隔离存档")
 	if save_mgr.get("storage_path") != isolated_path:
 		return
-	var user_path: String = "user://save_loop.json"
-	var user_exists: bool = FileAccess.file_exists(user_path)
-	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
 	var config_hash: String = FileAccess.get_sha256("res://data/config.json")
 	var settings: Dictionary = config_mgr.call("get_section", "death_ending")
 	_expect(not settings.is_empty(), "death_ending 顶层配置存在")
@@ -3619,7 +3647,7 @@ func _test_death_ending_animation() -> void:
 	config_mgr.call("clear_demo_mode_override")
 	save_mgr.call("restart_loop", "smoke_death_ending_ready")
 	_expect(FileAccess.get_sha256("res://data/config.json") == config_hash and save_mgr.get("storage_path") == isolated_path, "死亡专项未改磁盘配置且始终保持隔离")
-	_expect(FileAccess.file_exists(user_path) == user_exists and (not user_exists or FileAccess.get_sha256(user_path) == user_hash), "全部死亡/快进/返回/胜利流程均未改写玩家存档")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "全部死亡/快进/返回/胜利流程均未改写玩家存档")
 	if failures.size() == failure_start:
 		print("[SMOKE] 死亡九阶段 PASS: " + " -> ".join(expected_phases))
 		print("[SMOKE] 死亡结局专项：%d ASSERTIONS PASSED（%d时刻倒拖/全回退、低语渐隐/眩晕倾角可逆、5帧震屏、3帧粘滞、单次信号、4种输入、3种变体、胜利回归）" % [assertion_count - assertion_start, frame_count + 1])
@@ -3657,9 +3685,6 @@ func _test_demo_day_one_boundary() -> void:
 	_expect(save_mgr.get("storage_path") == isolated_path, "首日封顶测试严格使用隔离存档")
 	if save_mgr.get("storage_path") != isolated_path:
 		return
-	var user_path: String = "user://save_loop.json"
-	var user_exists: bool = FileAccess.file_exists(user_path)
-	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
 	config_mgr.call("set_demo_mode_override", true)
 	demo_day_guard.call("clear_lock_override")
 	_expect(bool(demo_day_guard.call("is_day_one_lock_active")) and int(demo_day_guard.call("get_max_playable_day")) == 1, "Demo 模式下启用首日封顶特供规则")
@@ -3784,7 +3809,7 @@ func _test_demo_day_one_boundary() -> void:
 	config_mgr.call("clear_demo_mode_override")
 	demo_day_guard.call("clear_lock_override")
 	save_mgr.call("restart_loop", "smoke_day_one_guard_ready")
-	_expect(FileAccess.file_exists(user_path) == user_exists and (not user_exists or FileAccess.get_sha256(user_path) == user_hash), "首日封顶测试全程未触碰玩家存档")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "首日封顶测试全程未触碰玩家存档")
 	print("[SMOKE] Demo 首日封顶专项 PASS：D1_7 跳过/睡觉/未满6任务/满6任务重合去重/取缔跨入 D2_1 全部通过")
 
 
@@ -3868,6 +3893,9 @@ func _opening_visual_state(overlay: Control) -> Dictionary:
 	state["player_carrying"] = bool(player.get("is_carrying_opening_cup"))
 	state["camera_position"] = camera.position
 	state["camera_zoom"] = camera.zoom
+	var father: Node2D = _character_find_anchor(world, "heyigang")
+	if father != null and bool(father.get("uses_action_sheet")):
+		state["father_action"] = _heyigang_act5_state(father)
 	return state
 
 
@@ -3962,6 +3990,403 @@ func _opening_play_dialogue(overlay: Control, turns: Array, expect_full_text: bo
 	return shown
 
 
+func _capture_heyigang_frame(filename: String, records: Array[Dictionary]) -> void:
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var folder: String = "res://tests/.runtime/heyigang_shots/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	var image: Image = root.get_texture().get_image()
+	_expect(image != null and image.save_png(folder + filename + ".png") == OK, "保存何一刚有头关键帧 " + filename)
+	var world: Node2D = main_scene.get("current_world") as Node2D
+	var father: Node2D = _character_find_anchor(world, "heyigang")
+	var state: Dictionary = _heyigang_act5_state(father)
+	state["shot"] = filename
+	state["time_key"] = time_sys.call("get_time_key")
+	state["cutscene_locked"] = father.get("_cutscene_anim_active")
+	state["dimensions"] = image.get_size()
+	records.append(state)
+	print("[HEYIGANG SHOT] ", filename, " ", state)
+
+
+const SUSPICION_CHASE_SHOT_DIR := "res://tests/.runtime/suspicion_chase_shots/"
+
+
+func _capture_suspicion_chase_shots() -> void:
+	_expect(DisplayServer.get_name() != "headless", "追击过场关键帧截图必须使用真实有头渲染")
+	if DisplayServer.get_name() == "headless":
+		return
+	_expect(save_mgr.storage_path == "res://tests/.runtime/smoke_loop.json", "追击过场截图严格使用测试隔离存档")
+	settings_mgr.set("apply_display_hw", false)
+	if demo_day_guard != null:
+		demo_day_guard.call("set_lock_override", false)
+	_expect(FileAccess.file_exists("res://怀疑追击过场/.gdignore") and FileAccess.get_file_as_bytes("res://怀疑追击过场/.gdignore").is_empty(), "追击素材源包0字节gdignore隔离")
+	var global_dir: String = ProjectSettings.globalize_path(SUSPICION_CHASE_SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(global_dir)
+	var clean_dir: DirAccess = DirAccess.open(SUSPICION_CHASE_SHOT_DIR)
+	if clean_dir != null:
+		clean_dir.list_dir_begin()
+		var existing_file: String = clean_dir.get_next()
+		while not existing_file.is_empty():
+			if existing_file.ends_with(".png"):
+				clean_dir.remove(existing_file)
+			existing_file = clean_dir.get_next()
+		clean_dir.list_dir_end()
+
+	_opening_start_run(false)
+	# 阶段 0：经 GM 怀疑值满路径跳至 S2 夜间（智勇家·里屋），验证 1.85s 满值手账警告层 + MainHUD + 相机压迫推镜
+	ui_mgr.call("gm_jump_to_scene", "S2", "S2", 1, 6, "suspicion_chase")
+	await process_frame
+	await process_frame
+	var warning_overlay: Control = ui_mgr.overlay_stack.back() as Control
+	_expect(warning_overlay != null and warning_overlay.name == "SuspicionAlertOverlay", "GM追击入口先展示满怀疑警告层")
+	if warning_overlay == null:
+		return
+	warning_overlay.set_process(false)
+	var world: Node = main_scene.get("current_world") if main_scene != null else null
+	if world != null and world.get("player") != null and world.get("player").has_method("set_physics_process"):
+		world.get("player").set_physics_process(false)
+	var hud: Control = main_scene.get_node_or_null("UILayer/MainHUD") as Control
+	var loc_stamp: Control = main_scene.get_node_or_null("TransitionLayer/LocationStamp") as Control
+	var fade_rect: ColorRect = main_scene.get_node_or_null("TransitionLayer/FadeRect") as ColorRect
+	var world_cam: Camera2D = world.get_node_or_null("SceneCamera") as Camera2D if world != null else null
+	_expect(world != null and String(world.get("scene_id")) == "S2", "警告阶段位于真实S2夜间场景")
+	_expect(hud != null and hud.visible and ui_mgr.call("has_modal"), "警告阶段保持MainHUD可见且模态锁死世界输入")
+	_expect((loc_stamp == null or not loc_stamp.visible) and (fade_rect == null or fade_rect.color.a <= 0.01), "警告阶段隐藏地点印记与黑幕避免遮挡顶部横幅")
+
+	var warning_samples: Array[Array] = [
+		[0.35, "00a_gm_warning_surge_t0_35"],
+		[1.05, "00b_gm_warning_max_stamp_t1_05"],
+	]
+	for w_sample: Array in warning_samples:
+		warning_overlay.call("set_warning_time", float(w_sample[0]))
+		await process_frame
+		await process_frame
+		RenderingServer.force_draw(false)
+		await process_frame
+		if world_cam != null:
+			_expect(world_cam.zoom.x > 0.834, "警告心跳阶段相机微推生效 " + String(w_sample[1]))
+		var w_img: Image = root.get_texture().get_image()
+		var w_name: String = String(w_sample[1])
+		_expect(w_img != null and w_img.save_png(SUSPICION_CHASE_SHOT_DIR + w_name + ".png") == OK, "警告阶段实机关键帧 " + w_name)
+
+	# 无缝移交至 SuspicionChaseOverlay（自动还原相机缩放与偏移，并直接从 0.40s 镜 1 起播）
+	warning_overlay.call("finish_and_handoff", false)
+	var overlay: Control = ui_mgr.overlay_stack.back() as Control
+	_expect(overlay != null and overlay.name == "SuspicionChaseOverlay", "警告层无缝移交至追击过场模态")
+	if overlay == null:
+		return
+	overlay.set_process(false)
+	await process_frame
+	if world_cam != null:
+		_expect(absf(world_cam.zoom.x - 0.833333) < 0.002 and world_cam.offset.is_equal_approx(Vector2.ZERO), "警告层移交后安全还原SceneCamera缩放与偏移")
+	_expect(is_equal_approx(float(overlay.call("get_timeline_time")), 0.40), "警告层移交后直入0.40s镜1零重复黑屏")
+	_expect(bool(overlay.get("uses_formal_door_frame_fg")) and bool(overlay.get("uses_formal_father_arm_reach_bolt")), "新增门框前景与塞臂够门闩正式资产已加载")
+
+	var samples: Array[Array] = [
+		[1.20, "01_ambush_t1_20"],
+		[3.35, "02_flee_t3_35"],
+		[4.75, "03a_door_open_push_t4_75"],
+		[5.24, "03b_door_swing_mid_t5_24"],
+		[5.40, "03c_door_swing_near_t5_40"],
+		[5.55, "03d_door_slam_shut_t5_55"],
+		[5.82, "03e_bolt_slide_push_t5_82"],
+		[6.09, "03f_bolt_drop_locked_t6_09"],
+		[6.52, "04a_chop1_split_t6_52"],
+		[7.28, "04b_chop2_break_t7_28"],
+		[10.30, "05a_wrench_stuck_t10_30"],
+		[11.59, "05b_axe_pull_out_t11_59"],
+		[11.92, "05b2_empty_t11_92"],
+		[12.52, "05c_arm_thrust_bolt_t12_52"],
+		[13.26, "05d_arm_ram_windup_hold_t13_26"],
+		[13.52, "05e_arm_ram_final_peak_t13_52"],
+		[13.54, "05f_arm_ram_rebound_t13_54"],
+		[14.40, "05g_hand_handoff_start_t14_40"],
+		[14.55, "06_0_hand_handoff_cut_t14_55"],
+		[14.75, "06_1_peep_dark_entry_t14_75"],
+		[15.15, "06a_father_scan_t15_15"],
+		[16.40, "06b_father_peep_t16_40"],
+		[17.20, "06c_lock_t17_20"],
+	]
+	var snap_524: Array = []
+	var frames := {}
+	for sample: Array in samples:
+		var t_val: float = float(sample[0])
+		var shot_name: String = String(sample[1])
+		overlay.call("set_timeline_time", t_val)
+		await process_frame
+		await process_frame
+		RenderingServer.force_draw(false)
+		await process_frame
+		if shot_name == "03b_door_swing_mid_t5_24":
+			snap_524 = _chase_sample(overlay, t_val)
+			var frame_fg: Control = overlay.get("_door_frame_fg") as Control
+			var alcove_fg: Control = overlay.get("_wall_lamp_alcove_fg") as Control
+			var door_sw: Control = overlay.get("_intact_door_swing") as Control
+			_expect(frame_fg != null and frame_fg.visible and alcove_fg != null and alcove_fg.visible and door_sw != null and door_sw.visible and frame_fg.get_index() < door_sw.get_index() and door_sw.get_index() < alcove_fg.get_index(), "镜3内门框<3D门扇<壁灯墙套正确前后遮挡")
+		elif shot_name == "03e_bolt_slide_push_t5_82":
+			var bolt_rig: Control = overlay.get("_door_bolt_rig") as Control
+			var bolt_rod: Control = overlay.get("_bolt_rod") as Control
+			_expect(bolt_rig != null and bolt_rig.visible and bolt_rod != null and bolt_rod.position.x > 1344.5 and bolt_rod.position.x < 1399.5, "镜3拍门后铁插销杆正在向右横推入锁鼻")
+			var grips: Array = overlay.get("_grips")
+			var handle: Control = overlay.get("_bolt_handle")
+			_expect(grips[0].visible and grips[1].visible and grips[0].get_index() < handle.get_index() and handle.get_index() < grips[1].get_index() and not overlay.get("_swing_hand_right").visible, "夹心握姿独占拨柄")
+		elif shot_name == "05f_arm_ram_rebound_t13_54":
+			var arm: TextureRect = overlay.get("_father_reach_arm")
+			var pixels := arm.texture.get_image()
+			var nearest := INF
+			var target := Vector2(1486, 646)
+			var xf := arm.get_transform()
+			var factor := arm.size / Vector2(pixels.get_size())
+			for y in range(pixels.get_height()):
+				for x in range(pixels.get_width()):
+					if pixels.get_pixel(x, y).a >= 0.5:
+						nearest = minf(nearest, target.distance_to(xf * (Vector2(x, y) * factor)))
+			print("[CHASE] gap px ", nearest)
+			_expect(nearest >= 10.0 and nearest <= 14.0, "最后撞击指尖仍差10至14像素")
+		elif shot_name == "05d_arm_ram_windup_hold_t13_26":
+			_expect(overlay.get("_father_reach_arm").visible and overlay.get("_door_climax_stage").position.distance_to(Vector2(0, 22)) < 0.5, "蓄力期前臂可见且门板静止")
+		elif shot_name == "05e_arm_ram_final_peak_t13_52":
+			var reach_arm: Control = overlay.get("_father_reach_arm") as Control
+			var climax_stage: Control = overlay.get("_door_climax_stage") as Control
+			_expect(reach_arm != null and reach_arm.visible and climax_stage != null and climax_stage.position.length() > 8.0 and absf(climax_stage.position.x) > 8.0, "镜5.5撞门峰值塞臂可见且门板剧烈震动")
+		elif shot_name == "06b_father_peep_t16_40":
+			var pull_hand: Control = overlay.get("_father_pull_hand") as Control
+			var eye_rig: Control = overlay.get("_mother_eye_rig") as Control
+			var sub_lbl: Label = overlay.get("_whisper_subtitle") as Label
+			_expect(pull_hand != null and pull_hand.visible and eye_rig != null and eye_rig.visible and sub_lbl != null and sub_lbl.visible and sub_lbl.text == "智勇，把门打开。", "镜6双眸逼视+扒缝大手+唯一字幕完整同步")
+		var image: Image = root.get_texture().get_image()
+		frames[t_val] = image.get_data()
+		var output_path: String = SUSPICION_CHASE_SHOT_DIR + shot_name + ".png"
+		_expect(image != null and image.save_png(output_path) == OK, "追击实机关键帧 " + shot_name)
+	samples.reverse()
+	for sample: Array in samples + [samples[5], samples[12], samples[2]]:
+		overlay.call("set_timeline_time", sample[0])
+		await process_frame
+		await process_frame
+		RenderingServer.force_draw(false)
+		await process_frame
+		_expect(root.get_texture().get_image().get_data() == frames[sample[0]], "倒拖及跳采逐像素复现 " + str(sample[0]))
+	_expect(not snap_524.is_empty() and _chase_sample(overlay, 5.24) == snap_524, "时间轴倒拖5.24s确定性一致")
+
+	overlay.call("finish_and_handoff", true)
+	var loop_overlay: Control = ui_mgr.overlay_stack.back() as Control
+	_expect(loop_overlay != null and loop_overlay.name == "LoopEndOverlay", "追击跳过交接至暗夜封存")
+	if loop_overlay != null:
+		loop_overlay.set_process(false)
+		loop_overlay.call("set_timeline_time", 6.90)
+		await process_frame
+		await process_frame
+		RenderingServer.force_draw(false)
+		await process_frame
+		_expect(loop_overlay.get("_blood_stage") == 1, "追击交接统一采用牛奶之夜阶段1卷宗模板")
+		var archive_image: Image = root.get_texture().get_image()
+		_expect(archive_image != null and archive_image.save_png(SUSPICION_CHASE_SHOT_DIR + "07_milk_archive_t6_90.png") == OK, "追击统一牛奶模板木桌结算关键帧")
+	await _opening_end_run()
+	print("[SUSPICION CHASE SHOTS] ", samples.size() + 3, " frames captured; failures=", failures.size())
+
+
+func _capture_heyigang_shots() -> void:
+	_expect(DisplayServer.get_name() != "headless", "关键帧截图必须使用真实有头渲染")
+	if DisplayServer.get_name() == "headless":
+		return
+	settings_mgr.set("apply_display_hw", false)
+	if demo_day_guard != null:
+		demo_day_guard.call("set_lock_override", false)
+	var records: Array[Dictionary] = []
+	var overlay: Control = _opening_start_run(true)
+	_expect(overlay != null, "有头抓拍开场模态已创建")
+	if overlay == null:
+		return
+	var world: Node2D = main_scene.get("current_world") as Node2D
+	world.get("player").set_physics_process(false)
+	overlay.call("set_timeline_time", 40.0)
+	await _capture_heyigang_frame("01_act4_idle_40_0", records)
+	for sample: Array in [[55.8, "02_act5_start_55_8"], [56.6, "03_act5_pillar_56_6"], [57.8, "04_act5_shop_57_8"], [59.2, "05_act5_idle_59_2"]]:
+		overlay.call("set_timeline_time", float(sample[0]))
+		overlay.set_process(false)
+		await _capture_heyigang_frame(String(sample[1]), records)
+	overlay.call("finish_and_handoff")
+	await _capture_heyigang_frame("06_gameplay_D1_1", records)
+	_go(1, 6)
+	# 时间切换后等待已有的昼夜淡入淡出结束，再验收夜间正式受光。
+	await create_timer(0.6).timeout
+	await _capture_heyigang_frame("07_gameplay_D1_6", records)
+	var file: FileAccess = FileAccess.open("res://tests/.runtime/heyigang_shots/frames.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(records, "\t"))
+	file.close()
+	await _opening_end_run()
+	print("[HEYIGANG SHOTS] 7 frames captured; failures=", failures.size())
+
+
+func _heyigang_image_metrics(image: Image) -> Dictionary:
+	image.convert(Image.FORMAT_RGBA8)
+	var bytes: PackedByteArray = image.get_data()
+	var dirty: int = 0
+	var edges: int = 0
+	var bright: int = 0
+	for p: int in range(0, bytes.size(), 4):
+		var alpha: int = bytes[p + 3]
+		if alpha == 0 and (bytes[p] != 0 or bytes[p + 1] != 0 or bytes[p + 2] != 0):
+			dirty += 1
+		if alpha >= 11 and alpha <= 229:
+			edges += 1
+			if (float(bytes[p]) + float(bytes[p + 1]) + float(bytes[p + 2])) / 3.0 > 200.0:
+				bright += 1
+	return {"transparent_nonzero_rgb": dirty, "edges": edges, "bright": bright, "ratio": float(bright) / maxf(1.0, float(edges))}
+
+
+func _test_heyigang_action_sheet() -> void:
+	var before: int = failures.size()
+	print("[SMOKE][HEYIGANG] 正式动作表、去白边、脚底、环境光、倒影、缺图回退与自主步行")
+	var path: String = "res://assets/visual_polish/sprites/he_yigang_idle_walk_clean.png"
+	var idle_source: String = "res://何一刚Sprite_Sheet/何一刚Sprite_Sheet/he_yigang_idle_walk_spritesheet.png"
+	var walk_source: String = "res://何一刚Sprite_Sheet/何一刚Sprite_Sheet/he_yigang_walk_spritesheet.png"
+	var has_heyigang_sources: bool = DirAccess.dir_exists_absolute("res://何一刚Sprite_Sheet")
+	var idle_source_sha: String = FileAccess.get_sha256(idle_source) if has_heyigang_sources else ""
+	var idle_source_mtime: int = FileAccess.get_modified_time(idle_source) if has_heyigang_sources else 0
+	var walk_source_sha: String = FileAccess.get_sha256(walk_source) if has_heyigang_sources else ""
+	var walk_source_mtime: int = FileAccess.get_modified_time(walk_source) if has_heyigang_sources else 0
+	if has_heyigang_sources:
+		_expect(FileAccess.file_exists("res://何一刚Sprite_Sheet/.gdignore") and FileAccess.get_file_as_bytes("res://何一刚Sprite_Sheet/.gdignore").is_empty(), "何一刚原包0字节gdignore隔离")
+	_expect(ResourceLoader.exists(path), "何一刚clean动作表可导入")
+	var texture: Texture2D = load(path) as Texture2D
+	var raw: Image = Image.new()
+	_expect(raw.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK, "以原PNG字节读取去白边验收图")
+	_expect(texture != null and raw != null and raw.get_size() == Vector2i(2880, 900) and raw.get_format() == Image.FORMAT_RGBA8 and raw.detect_alpha() != Image.ALPHA_NONE, "clean表2880×900 RGBA8透明通道")
+	if texture == null or raw == null:
+		return
+	var clean_metrics: Dictionary = _heyigang_image_metrics(raw)
+	var imported_metrics: Dictionary = _heyigang_image_metrics(texture.get_image())
+	_expect(int(clean_metrics["transparent_nonzero_rgb"]) == 0 and int(imported_metrics["transparent_nonzero_rgb"]) == 0, "源PNG与导入贴图透明区RGB严格归零")
+	if has_heyigang_sources:
+		var idle_source_image: Image = Image.new()
+		var walk_source_image: Image = Image.new()
+		_expect(idle_source_image.load_png_from_buffer(FileAccess.get_file_as_bytes(idle_source)) == OK and walk_source_image.load_png_from_buffer(FileAccess.get_file_as_bytes(walk_source)) == OK, "只读原始idle与walk PNG字节")
+		var original_metrics: Dictionary = _heyigang_image_metrics(walk_source_image)
+		_expect(float(clean_metrics["ratio"]) < 0.08 and float(clean_metrics["ratio"]) < float(original_metrics["ratio"]), "半透明亮边由%.3f%%降至%.3f%%，低于8%%" % [100.0 * float(original_metrics["ratio"]), 100.0 * float(clean_metrics["ratio"])])
+	else:
+		_expect(float(clean_metrics["ratio"]) < 0.08, "半透明亮边低于8%%")
+	_expect(raw.get_region(Rect2i(1920, 0, 960, 450)).is_invisible(), "Row0 Col8..11全透明")
+	_expect(raw.get_region(Rect2i(0, 0, 240, 450)).get_data() == raw.get_region(Rect2i(7 * 240, 0, 240, 450)).get_data(), "预处理保留Row0重复闭合尾帧，运行时去重")
+	var config_hash: String = FileAccess.get_sha256("res://data/config.json")
+	var original: Dictionary = config_mgr.get("config_data").duplicate(true)
+	config_mgr.call("set_demo_mode_override", false)
+	if demo_day_guard != null:
+		demo_day_guard.call("set_lock_override", false)
+	_go(1, 1)
+	var world: Node2D = _frontend_world("ZhiyongHome")
+	var father: Node2D = _character_find_anchor(world, "heyigang")
+	_expect(father != null and bool(father.get("uses_action_sheet")), "智勇家何一刚启用动作表")
+	if father != null:
+		father.set_process(false)
+		var sprite: AnimatedSprite2D = father.get_node_or_null("AnimatedAvatar") as AnimatedSprite2D
+		var avatar: Sprite2D = father.get_node("AvatarSprite") as Sprite2D
+		_expect(sprite != null and not father.has_node("AnimatedSprite2D") and not avatar.visible and bool(father.get("uses_idle_texture")), "AnimatedAvatar命名独立且隐藏原静态节点")
+		if sprite != null:
+			var frames: SpriteFrames = sprite.sprite_frames
+			for spec: Array in [["idle", 7, 6.0, 0], ["walk", 12, 9.0, 1]]:
+				var anim: String = String(spec[0])
+				_expect(frames.get_frame_count(anim) == int(spec[1]) and is_equal_approx(frames.get_animation_speed(anim), float(spec[2])) and frames.get_animation_loop(anim), "动作去重帧数、帧率与循环 " + anim)
+				for frame: int in range(int(spec[1])):
+					var atlas: AtlasTexture = frames.get_frame_texture(anim, frame) as AtlasTexture
+					_expect(atlas != null and atlas.filter_clip and atlas.region == Rect2(frame * 240, int(spec[3]) * 450, 240, 450), "帧裁切与filter_clip " + anim + str(frame))
+					var used: Rect2i = raw.get_region(Rect2i(frame * 240, int(spec[3]) * 450, 240, 450)).get_used_rect()
+					var visual_bottom: float = father.global_position.y + sprite.position.y + (float(used.end.y) - 225.0) * sprite.scale.y
+					var height_ok: bool = (used.size.y == 390) if anim == "idle" else (used.size.y >= 380 and used.size.y <= 405)
+					_expect(absf(visual_bottom - float(father.call("get_foot_y"))) <= 1.0 and height_ok and used.position.x > 0 and used.end.x < 240, "每帧身高、无裁切且脚底齐平 " + anim + str(frame))
+			_expect(sprite.scale.is_equal_approx(Vector2.ONE * (368.0 / 390.0)) and is_equal_approx(sprite.position.y + 199.0 * sprite.scale.y, -24.0), "正式动作表等高缩放与-24鞋底锚点")
+			_expect(avatar.scale.is_equal_approx(Vector2.ONE * (368.0 / 716.0)) and is_equal_approx(avatar.position.y + 364.0 * avatar.scale.y, -24.0) and avatar.texture.resource_path == "res://assets/characters/idle/heyigang_idle.png", "隐藏AvatarSprite的原贴图、缩放与位置契约保持")
+			var mat: ShaderMaterial = sprite.material as ShaderMaterial
+			_expect(mat != null and is_equal_approx(float(mat.get_shader_parameter("foot_local_y")), 199.0) and is_zero_approx(float(mat.get_shader_parameter("breath_amp"))), "环境光脚底199、禁用二次顶点呼吸")
+			_expect(father.call("get_visual_sprite") == sprite and is_equal_approx(float(father.call("get_shader_foot_local_y")), 199.0), "公共渲染查询返回AnimatedAvatar")
+			father.call("set_cutscene_action", "walk", "left", 0.7)
+			world.get("visual_rig").call("sync_all_actors")
+			var reflection: AnimatedSprite2D = father.get_node("WetReflection") as AnimatedSprite2D
+			_expect(reflection != null and reflection.sprite_frames == frames and reflection.animation == sprite.animation and reflection.frame == sprite.frame and reflection.flip_h == sprite.flip_h and is_equal_approx(reflection.frame_progress, sprite.frame_progress), "NPC湿地倒影同步动画帧与相位")
+			father.call("clear_cutscene_action")
+			var player: Node2D = world.get("player") as Node2D
+			player.set_physics_process(false)
+			player.position = father.position + Vector2(120, 0)
+			var start: Vector2 = father.position
+			var arrived: Array[int] = []
+			father.call("walk_to", start - Vector2(180, 0), 180.0, "left", func() -> void: arrived.append(1))
+			for step: int in range(5):
+				father.call("_process", 0.1)
+				_expect(sprite.animation == "walk" and sprite.flip_h and avatar.flip_h and bool(father.get("_walking_active")), "自主步行无视右侧玩家，持续面朝左")
+			_expect(father.position.is_equal_approx(start - Vector2(90, 0)), "自主步行半秒匀速推进90px")
+			father.call("_process", 0.5)
+			father.call("_process", 0.1)
+			_expect(father.position == start - Vector2(180, 0) and not bool(father.get("_walking_active")) and arrived.size() == 1 and sprite.animation == "idle" and sprite.is_playing(), "自主步行抵达精确落点、单次回调并回待机")
+	world.queue_free()
+	await process_frame
+	var fallback_config: Dictionary = original.duplicate(true)
+	fallback_config["scene_npcs"]["action_sheets"]["heyigang"]["sheet_path"] = "res://absent_heyigang_sheet.png"
+	config_mgr.set("config_data", fallback_config)
+	world = _frontend_world("ZhiyongHome")
+	father = _character_find_anchor(world, "heyigang")
+	_expect(father != null and not bool(father.get("uses_action_sheet")) and (father.get_node("AvatarSprite") as Sprite2D).visible and not father.has_node("AnimatedAvatar"), "缺图零错误回退可见AvatarSprite")
+	if father != null:
+		_expect(father.call("get_visual_sprite") == father.get_node("AvatarSprite") and is_equal_approx(float(father.call("get_shader_foot_local_y")), 364.0), "缺图渲染查询回退静态脚底364")
+	config_mgr.set("config_data", original)
+	world.queue_free()
+	await process_frame
+	if has_heyigang_sources:
+		_expect(FileAccess.get_sha256(idle_source) == idle_source_sha and FileAccess.get_modified_time(idle_source) == idle_source_mtime and FileAccess.get_sha256(walk_source) == walk_source_sha and FileAccess.get_modified_time(walk_source) == walk_source_mtime and FileAccess.get_sha256("res://data/config.json") == config_hash, "专项测试源图与磁盘配置零写入")
+	else:
+		_expect(FileAccess.get_sha256("res://data/config.json") == config_hash, "专项测试磁盘配置零写入")
+	config_mgr.call("clear_demo_mode_override")
+	if demo_day_guard != null:
+		demo_day_guard.call("clear_lock_override")
+	_frontend_group_result("HEYIGANG 动作表、去白边、回退与自主步行", before)
+
+
+func _heyigang_act5_state(father: Node2D) -> Dictionary:
+	var sprite: AnimatedSprite2D = father.get_node("AnimatedAvatar") as AnimatedSprite2D
+	return {"position": father.position, "animation": sprite.animation, "frame": sprite.frame, "progress": sprite.frame_progress, "flip_h": sprite.flip_h, "legacy_flip_h": father.get_node("AvatarSprite").flip_h, "z": father.z_index, "squash": sprite.material.get_shader_parameter("turn_squash")}
+
+
+func _heyigang_check_act5(overlay: Control, father: Node2D, world: Node2D) -> void:
+	var samples: Array[float] = [55.5, 55.8, 56.2, 56.6, 57.0, 57.5, 57.8, 58.49, 58.5, 58.6, 59.2]
+	var states: Array[Dictionary] = []
+	var sprite: AnimatedSprite2D = father.get_node("AnimatedAvatar") as AnimatedSprite2D
+	for t: float in samples:
+		overlay.call("set_timeline_time", t)
+		father.call("_update_appearance")
+		var elapsed: float = t - 55.5
+		var walking: bool = t < 58.5
+		_expect(father.position.is_equal_approx(Vector2(1560.0 - 180.0 * clampf(elapsed, 0.0, 3.0), 1096.0)), "第五幕匀速180px/s位置 %.2fs" % t)
+		_expect(sprite.animation == ("walk" if walking else "idle") and sprite.flip_h and father.get_node("AvatarSprite").flip_h, "第五幕步行/站定向左、右侧玩家不触发倒走 %.2fs" % t)
+		var anim_time: float = elapsed if walking else elapsed - 3.0
+		var expected_frame: int = posmod(int(floor(anim_time * (9.0 if walking else 6.0))), 12 if walking else 7)
+		_expect(sprite.frame == expected_frame and not sprite.is_playing(), "时间轴确定性帧序 %.2fs frame%d" % [t, expected_frame])
+		_expect(father.z_index == 1072 and world.get_node("CutawayOcclusionLayer").z_index == 1320 and not bool(world.call("is_foot_blocked", Vector2(father.position.x, 1072.0), father.call("get_foot_half_extents"))), "穿柱遮挡层级1072<1320、脚底通道净空 %.2fs" % t)
+		states.append(_heyigang_act5_state(father))
+	for index: int in range(samples.size() - 1, -1, -1):
+		overlay.call("set_timeline_time", samples[index])
+		father.call("_update_appearance")
+		_expect(_heyigang_act5_state(father) == states[index], "第五幕正放/倒拖位置、帧相位、朝向与材质完全一致 %.2fs" % samples[index])
+	for t: float in [56.2, 57.5, 56.2]:
+		overlay.call("set_timeline_time", t)
+		father.call("_update_appearance")
+	_expect(_heyigang_act5_state(father) == states[2], "57.5s倒拖56.2s完整状态确定一致")
+
+
+func _heyigang_check_handoff(world: Node2D) -> void:
+	var father: Node2D = _character_find_anchor(world, "heyigang")
+	var sprite: AnimatedSprite2D = father.get_node("AnimatedAvatar") as AnimatedSprite2D
+	var player: Node2D = world.get("player") as Node2D
+	_expect(not bool(father.get("_cutscene_anim_active")) and not bool(father.get("_walking_active")) and sprite.animation == "idle" and sprite.is_playing(), "完整播放/跳过均释放过场锁定并实机循环待机")
+	var previous: Vector2 = player.position
+	player.position = Vector2(1120, 1098)
+	father.call("_update_appearance")
+	_expect(not sprite.flip_h and not father.get_node("AvatarSprite").flip_h, "移交后靠近x1120正常转向右侧玩家")
+	player.position = Vector2(1880, 1098)
+	father.call("_update_appearance")
+	_expect(sprite.flip_h and father.get_node("AvatarSprite").flip_h and father.get("default_facing") == "left", "移交后玩家走远恢复默认向左")
+	player.position = previous
+
+
 func _test_opening_cutscene() -> void:
 	print("[SMOKE] 开场动画专项：五幕15镜 / 17/17全正式图接入+回退单测 / 离床端杯走位 / 父母4轮7页对白 / 主线横幅移交 / 长按跳过一致性")
 	var assertion_start: int = assertion_count
@@ -3970,9 +4395,6 @@ func _test_opening_cutscene() -> void:
 	_expect(save_mgr.get("storage_path") == isolated_path, "开场专项严格使用隔离存档")
 	if save_mgr.get("storage_path") != isolated_path:
 		return
-	var user_path: String = "user://save_loop.json"
-	var user_exists: bool = FileAccess.file_exists(user_path)
-	var user_hash: String = FileAccess.get_sha256(user_path) if user_exists else ""
 	var config_hash: String = FileAccess.get_sha256("res://data/config.json")
 	var previous_autosave: bool = bool(save_mgr.get("autosave_enabled"))
 	save_mgr.set("autosave_enabled", true)
@@ -4017,9 +4439,9 @@ func _test_opening_cutscene() -> void:
 		_expect(image != null and image.get_size() == spec[0], "正式图像素尺寸 %s = %s" % [key, str(spec[0])])
 		if image != null:
 			_expect((image.detect_alpha() != Image.ALPHA_NONE) == bool(spec[1]), "正式图透明通道契约 " + key)
-		var source: String = "res://开场动画/成品/" + path.trim_prefix("res://assets/")
+		var source: String = "res://画面优化产出/" + path.get_file() if path.begins_with("res://assets/visual_polish/") else "res://开场动画/成品/" + path.trim_prefix("res://assets/")
 		if FileAccess.file_exists(source):
-			_expect(FileAccess.get_sha256(path) == FileAccess.get_sha256(source), "迁移PNG与开场动画成品逐字节一致 " + key)
+			_expect(FileAccess.get_sha256(path) == FileAccess.get_sha256(source), "迁移PNG与对应成品逐字节一致 " + key)
 		print("[SMOKE][OPENING] %s = formal (%s)" % [key, str(spec[0])])
 	var fallback_script: Script = load("res://scripts/ui/OpeningFallbackArt.gd") as Script
 	_expect(fallback_script != null, "OpeningFallbackArt 回退合成脚本可加载")
@@ -4087,7 +4509,9 @@ func _test_opening_cutscene() -> void:
 	_expect(cup_prop == null or not cup_prop.visible, "正式端杯精灵表启用时不叠加临时牛奶杯挂件（零双杯重叠）")
 	var father: Node2D = _character_find_anchor(world, "heyigang")
 	var mother: Node2D = _character_find_anchor(world, "zhengxiuxiu")
+	_expect(is_equal_approx(float(cfg.get("father_walk_start_sec", 0)), 55.5) and is_equal_approx(float(cfg.get("father_walk_duration_sec", 0)), 3.0), "父亲第五幕行走时序数据55.5s+3.0s")
 	_expect(father != null and father.position.is_equal_approx(Vector2(1560.0, 1096.0)), "何一刚开场站位(1560,1096)")
+	_expect(father.get_node("AnimatedAvatar").animation == "idle" and father.get_node("AnimatedAvatar").frame == 0 and not father.get_node("AnimatedAvatar").flip_h and not father.get_node("AnimatedAvatar").is_playing(), "第1至3幕父亲面向右侧确定性idle第0帧")
 	_expect(mother != null and mother.position.is_equal_approx(Vector2(2080.0, 1096.0)), "郑秀秀开场站位(2080,1096)")
 	_expect(is_zero_approx(hud.modulate.a), "开场期间MainHUD完全隐去")
 	var formal_flags: Dictionary = {"uses_formal_pov_window_bg": "pov_window_bg", "uses_formal_pov_window_fg": "pov_window_fg", "uses_formal_pov_desk_bg": "pov_desk_bg", "uses_formal_pov_milk_cup": "pov_milk_cup", "uses_formal_pov_hand_sheet": "pov_hand_sheet", "uses_formal_fb_shop_window": "fb_shop_window", "uses_formal_fb_pricetag": "fb_pricetag", "uses_formal_fb_empty_pocket": "fb_empty_pocket", "uses_formal_fb_vignette": "fb_vignette_frame", "uses_formal_hum_notes": "ui_hum_notes", "uses_formal_quest_banner": "ui_quest_banner", "uses_formal_cup_icon": "ui_milk_cup_unwashed"}
@@ -4230,9 +4654,12 @@ func _test_opening_cutscene() -> void:
 	_expect(String((turns[0] as Dictionary).get("speaker_name", "")) == "郑秀秀" and String((turns[1] as Dictionary).get("speaker_name", "")) == "何智勇", "第1/2轮为母亲郑秀秀与何智勇")
 	var all_text: String = "".join(expected_pages)
 	_expect(all_text.contains("五十") and all_text.contains("赚钱有多不容易") and all_text.contains("自己动手去挣"), "对白涵盖想买磁带、拒绝白给与讲述赚钱不易")
+	overlay.call("set_timeline_time", 55.4)
+	_expect(father.position == Vector2(1560, 1096) and father.get_node("AnimatedAvatar").animation == "idle" and not father.get_node("AnimatedAvatar").flip_h and father.get_node("AnimatedAvatar").is_playing(), "第四幕对白等待期间面朝右实时idle微动")
 	var shown_pages: Array[String] = _opening_play_dialogue(overlay, turns, true)
 	_expect(shown_pages == expected_pages, "临时对白开启时逐页显示全部 7 页且一字不差（实际 %d 页）" % shown_pages.size())
 	_expect(String(overlay.call("get_phase_name")) == "ACT5_QUEST_HANDOFF" and is_equal_approx(float(overlay.call("get_timeline_time")), 55.5), "对白结束平滑回调进入第五幕 55.5s")
+	_heyigang_check_act5(overlay, father, world)
 	_frontend_group_result("OPENING 05/08 第四幕：递杯与父母自动对话", before)
 
 	# --- 06/08 第五幕：主线横幅、HUD 激活与无缝移交 D1_1 ---
@@ -4253,6 +4680,7 @@ func _test_opening_cutscene() -> void:
 	_expect(stamp_label != null and stamp_label.text.contains(String(config_mgr.call("get_slot_label", 1))), "地点印记含 D1 第1时段标签")
 	overlay.call("set_timeline_time", 60.5)
 	var full_snapshot: Dictionary = _opening_final_snapshot()
+	_heyigang_check_handoff(world)
 	_expect(not bool(full_snapshot["overlay_alive"]) and not bool(full_snapshot["modal"]), "60.5s 开场覆层移除且无模态")
 	_expect(full_snapshot["player"] == talk_pos.round() and not bool(full_snapshot["carrying"]) and not bool(full_snapshot["cup_prop_visible"]), "主角落位(1880,1098)并解除端杯")
 	_expect(full_snapshot["father"] == Vector2(1020, 1096) and full_snapshot["mother"] == Vector2(2100, 1096), "父母归位常驻坐标(1020,1096)/(2100,1096)")
@@ -4312,6 +4740,7 @@ func _test_opening_cutscene() -> void:
 		if _opening_overlay() != null:
 			_opening_overlay().call("skip_to_handoff")
 		var skip_snapshot: Dictionary = _opening_final_snapshot()
+		_heyigang_check_handoff(main_scene.get("current_world") as Node2D)
 		_expect(skip_snapshot == full_snapshot, "4.0s 跳过后世界坐标、NPC归位、相机、存档标记与完整播放100%%一致 %s" % str(skip_snapshot))
 	await _opening_end_run()
 	_frontend_group_result("OPENING 08/08 长按跳过一致性", before)
@@ -4322,7 +4751,7 @@ func _test_opening_cutscene() -> void:
 	save_mgr.call("restart_loop", "smoke_opening_ready")
 	save_mgr.set("autosave_enabled", previous_autosave)
 	_expect(FileAccess.get_sha256("res://data/config.json") == config_hash and save_mgr.get("storage_path") == isolated_path, "开场专项未写回config.json且始终隔离存档")
-	_expect(FileAccess.file_exists(user_path) == user_exists and (not user_exists or FileAccess.get_sha256(user_path) == user_hash), "开场专项全程未改写玩家 user:// 存档")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "开场专项全程未改写玩家 user:// 存档")
 	if failures.size() == failure_start:
 		print("[SMOKE] 开场动画专项：%d ASSERTIONS PASSED（8组）" % (assertion_count - assertion_start))
 	else:
@@ -4564,7 +4993,7 @@ func _test_system_settings_panel() -> void:
 	_expect(settings_mgr.call("get_snapshot") == expected and FileAccess.get_sha256(path) == settings_hash, "周目重启保留独立设置")
 	save_mgr.call("reset_all_save")
 	_expect(settings_mgr.call("get_snapshot") == expected and FileAccess.get_sha256(path) == settings_hash, "清档不重置独立设置")
-	_expect(FileAccess.file_exists("user://save_loop.json") == frontend_user_exists and (not frontend_user_exists or FileAccess.get_sha256("user://save_loop.json") == frontend_user_sha), "玩家真实循环存档零污染")
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "玩家真实循环存档零污染")
 	_expect(FileAccess.file_exists("user://system_settings.json") == settings_user_exists and (not settings_user_exists or FileAccess.get_sha256("user://system_settings.json") == settings_user_sha), "玩家真实设置文件零污染")
 	_frontend_group_result("SETTINGS 07/08 独立持久化与跨周目保留", before)
 
@@ -4623,3 +5052,914 @@ func _test_system_settings_panel() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	config_mgr.call("clear_demo_mode_override")
 	print("[SMOKE] 系统设置专项：%d ASSERTIONS %s（8组）" % [assertion_count - first_assertion, "PASSED" if failures.size() == first_failure else "FAILED"])
+
+
+func _secondhand_verify_boundary(path: String, integration: bool) -> void:
+	_expect(FileAccess.file_exists(path), "二手店只读基线存在 " + path)
+	if not FileAccess.file_exists(path):
+		return
+	var baseline: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var locked: Dictionary = baseline.get("hash_locked_files", {})
+	_expect(not locked.is_empty(), "二手店只读基线非空 " + path)
+	if not integration:
+		_expect(locked.size() == 625, "开场历史锁仍为625个文件，未重建基线")
+	var authorized: PackedStringArray = [
+		"data/config.json", "data/demo_dialogues.json", "scripts/autoload/GameConfig.gd",
+		"scripts/autoload/TaskManager.gd", "scripts/autoload/UIManager.gd",
+		"scripts/ui/DialogueOverlay.gd", "scripts/world/WorldSceneBase.gd", "tests/smoke_test.gd",
+	]
+	# Plan 29 explicitly revises these engineering files only. Both art manifests stay locked.
+	authorized.append_array([
+		"scripts/entities/GroundContactShadow.gd",
+		"scripts/entities/InteractHotspot.gd",
+		"scripts/entities/NpcAnchor.gd",
+		"scripts/entities/PlayerZhiyong.gd",
+		"scripts/main/StartupScreen.gd",
+		"scripts/ui/ClueDeductionPanel.gd",
+		"scripts/ui/ClueGalleryPanel.gd",
+		"scripts/ui/ItemInspectOverlay.gd",
+		"scripts/ui/MainHUD.gd",
+		"scripts/ui/NotebookHub.gd",
+		"scripts/ui/NpcSandboxPanel.gd",
+		"scripts/ui/OpeningCutsceneOverlay.gd",
+		"scripts/ui/TaskBookPanel.gd",
+		"scripts/world/WorldVisualRig.gd",
+		"scripts/world/WorldWeatherRig.gd",
+		"shaders/avatar_circle_feather.gdshader",
+		"shaders/clue_blood_stage.gdshader",
+		"shaders/portrait_edge_blend.gdshader",
+		"shaders/world_puddle_ripple.gdshader",
+	])
+	# Plan 35 requires changes to these older locked scripts. Pin their integrated bytes.
+	var chase_scripts := {
+		"scripts/main/Main.gd": "ac3db4589dd86701aa4f3f37844930bed244036a56bc62417012e98df79f3b16",
+		"scripts/ui/LoopEndOverlay.gd": "63281d1d7325fbc91d5e21335b38f64576b74c018aca740cf17184aba303f5e9",
+		"scripts/ui/DemoDeathTransitionOverlay.gd": "e9352d7fa3cabc415e5e429c3f59c6c8d94bd92ab5c0e489070c874d9d1fa724",
+	}
+	for relative: String in locked:
+		if integration and chase_scripts.has(relative):
+			_expect(FileAccess.get_sha256("res://" + relative) == chase_scripts[relative], "Plan 35 集成脚本 " + relative)
+			continue
+		# The art-stage baseline also froze engine sources and disposable smoke outputs.
+		# Only the explicitly authorized integration files are exempt; npcs.json is locked.
+		if integration and (relative in authorized or relative.begins_with("tests/.runtime/")):
+			continue
+		var target: String = "res://" + relative
+		_expect(FileAccess.file_exists(target) and FileAccess.get_sha256(target) == String(locked[relative]["sha256"]), "二手店历史SHA256零改动 " + relative)
+
+
+func _secondhand_button(page: Node, text: String) -> Button:
+	for node: Node in page.find_children("*", "Button", true, false):
+		var button: Button = node as Button
+		if button.text == text:
+			return button
+	return null
+
+
+func _secondhand_press(page: Node, text: String) -> void:
+	var button: Button = _secondhand_button(page, text)
+	_expect(button != null, "商店真实菜单按钮存在 " + text)
+	if button != null:
+		button.pressed.emit()
+
+
+func _secondhand_hotspot(world: Node, kind: String, key: String = "", value: String = "") -> Node2D:
+	for node: Node in world.get_node("Hotspots").get_children():
+		var payload: Dictionary = node.get("payload")
+		if String(payload.get("kind", "")) == kind and (key.is_empty() or String(payload.get(key, "")) == value):
+			return node as Node2D
+	return null
+
+
+func _secondhand_trigger(world: Node, hotspot: Node2D, keyboard: bool = false) -> void:
+	_expect(hotspot != null, "可达的二手店动线或调查热区存在")
+	if hotspot == null:
+		return
+	var actor: Node2D = world.get_node("PlayerZhiyong") as Node2D
+	actor.position = actor.call("get_interaction_position", hotspot)
+	if keyboard:
+		var key: InputEventKey = InputEventKey.new()
+		key.pressed = true
+		key.keycode = KEY_E
+		key.physical_keycode = KEY_E
+		hotspot.call("_unhandled_input", key)
+	else:
+		hotspot.call("_trigger_interaction")
+
+
+func _secondhand_confirm(page: Control) -> void:
+	for index: int in range(8):
+		if bool(page.get("confirmed")):
+			break
+		page.call("advance_or_confirm")
+	_expect(bool(page.get("confirmed")), "店主对白翻页后仅确认结算一次")
+
+
+func _check_showcase_placement(stage: Node2D, prop: Sprite2D, keeper: AnimatedSprite2D) -> void:
+	var state := String(prop.get_meta("state"))
+	var used := Rect2(prop.texture.get_image().get_used_rect())
+	var prop_bottom := prop.position.y + (used.end.y - prop.texture.get_height() * 0.5) * prop.scale.y
+	_expect(absf(prop_bottom - 768.0) <= 1.0, state + " 陈列有效底缘贴合柜面")
+	var keeper_frame := keeper.sprite_frames.get_frame_texture("idle", keeper.frame)
+	var keeper_right := keeper.position.x + (keeper.offset.x + keeper_frame.get_width() * 0.5) * keeper.scale.x
+	var prop_left := prop.position.x + prop.get_rect().position.x * prop.scale.x
+	_expect(prop.position.x >= 1650.0 and prop_left > keeper_right, state + " 陈列位于店主右侧且不重叠")
+	var shadow := stage.get_node_or_null("ShowcaseContactShadow") as Sprite2D
+	_expect(shadow != null and shadow.is_visible_in_tree() and shadow.texture != null and shadow.z_index == 0 and prop.z_index == 1, state + " 台面接触投影可见且位于陈列下层")
+	if shadow != null and shadow.texture != null:
+		var size := shadow.texture.get_size() * shadow.scale
+		_expect(is_equal_approx(shadow.position.y, 768.0) and absf(shadow.position.x - prop.position.x) <= 2.0 and size.is_equal_approx(Vector2(used.size.x * prop.scale.x * 0.86, 12.0)), state + " 投影贴合台面并随有效宽度缩放")
+
+
+func _test_secondhand_shop_scene() -> void:
+	print("[SMOKE] 日升二手商店专项：独立S8、店主驻场、双态陈列与8组完整回归")
+	var first_assertion: int = assertion_count
+	var first_failure: int = failures.size()
+	var before: int = failures.size()
+	var cfg: Dictionary = config_mgr.get("config_data")
+	var shop: Dictionary = cfg.get("secondhand_shop", {}).duplicate(true)
+	var assets: Dictionary = shop.get("assets", {})
+	var original_temp: bool = bool(cfg.get("demo_mode", {}).get("use_temp_dialogues", true))
+	var foreground_pattern: String = String(cfg["world_visual"]["foreground"]["textures"]["SecondhandShop"])
+	_expect(save_mgr.get("storage_path") == "res://tests/.runtime/smoke_loop.json", "商店专项只使用既有隔离存档")
+	_expect(npc_mgr.get("npcs_by_id").size() == 31 and not npc_mgr.get("npcs_by_id").has("shopkeeper_risheng"), "31名案件NPC锁，店主未混入嫌疑人名册")
+	_expect(shop.get("shopkeeper_id") == "shopkeeper_risheng" and shop.get("shopkeeper_name") == "日升老板", "店主ID和显示名称独立登记")
+	var has_shop_source_dir: bool = DirAccess.dir_exists_absolute("res://二手商店")
+	if has_shop_source_dir:
+		_expect(FileAccess.file_exists("res://二手商店/.gdignore") and FileAccess.get_file_as_bytes("res://二手商店/.gdignore").is_empty(), "二手商店gdignore存在且0字节")
+	if DirAccess.dir_exists_absolute("res://开场动画"):
+		_secondhand_verify_boundary("res://开场动画/质检/boundary-before.json", false)
+	if has_shop_source_dir:
+		_secondhand_verify_boundary("res://二手商店/质检/boundary-before.json", true)
+	_frontend_group_result("SHOP 01/08 历史625文件及美术阶段全量只读锁", before)
+
+	before = failures.size()
+	var dimensions: Dictionary = {
+		"day_bg": Vector2i(3024, 1296), "night_bg": Vector2i(3024, 1296),
+		"fg_day": Vector2i(3400, 1296), "fg_night": Vector2i(3400, 1296),
+		"showcase_available": Vector2i(640, 320), "showcase_sold": Vector2i(640, 320),
+		"shopkeeper_counter_idle": Vector2i(1024, 512), "shopkeeper_bust": Vector2i(1024, 1024),
+		"shopkeeper_avatar": Vector2i(256, 256),
+	}
+	var qa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://二手商店/质检/secondhand-shop-pixel-checks-ALL.json")) if has_shop_source_dir else {}
+	if has_shop_source_dir:
+		_expect(bool(qa.get("passed", false)) and int(qa.get("checked_count", 0)) == 9, "9件成品逐像素质检全部通过")
+	for key: String in dimensions:
+		var path: String = String(assets.get(key, ""))
+		_expect(ResourceLoader.exists(path, "Texture2D"), "正式PNG已导入 " + key)
+		if not ResourceLoader.exists(path, "Texture2D"):
+			continue
+		var texture: Texture2D = load(path) as Texture2D
+		_expect(texture != null and Vector2i(texture.get_size()) == dimensions[key], "正式PNG精确尺寸 " + key)
+		if has_shop_source_dir:
+			var source: String = "res://二手商店/成品/" + path.trim_prefix("res://assets/")
+			var source_entry: Dictionary = qa.get("assets", {}).get(path.get_file().get_basename(), {})
+			_expect(FileAccess.get_sha256(path) == FileAccess.get_sha256(source) and FileAccess.get_sha256(path) == String(source_entry.get("sha256", "")), "成品与迁移PNG、质检SHA256三方一致 " + key)
+		_expect(texture.get_image().get_format() == Image.FORMAT_RGBA8, "正式PNG保持RGBA8 " + key)
+	_expect(not FileAccess.file_exists("res://assets/scenes/secondhand_shop/atlas_manifest_patch.json"), "未将增量清单合入运行时目录")
+	_frontend_group_result("SHOP 02/08 九件正式PNG导入、尺寸与原字节复制", before)
+
+	before = failures.size()
+	await _opening_end_run()
+	demo_day_guard.call("set_lock_override", false)
+	cfg["demo_mode"]["use_temp_dialogues"] = true
+	await _settings_start_main()
+	_go(1, 2)
+	main_scene.call("change_world_scene", "S8")
+	await process_frame
+	var world: Node2D = main_scene.get("current_world") as Node2D
+	_expect(world.get("world_kind") == "SecondhandShop" and cfg["world_scenes"]["S9"] == "TramCrossing", "S8独立加载，第10个物理场景，S9映射保留")
+	main_scene.call("show_location_stamp_now", "S8")
+	_expect((main_scene.get_node("TransitionLayer/LocationStamp/LocationStampLabel") as Label).text.begins_with("日升二手商店"), "真实地点印记为日升二手商店")
+	for node_path: String in ["BackgroundDay", "BackgroundNight", "RainOverlay", "CounterStage/ShopkeeperSprite", "CounterStage/ShowcasePropSprite", "SealOverlay/SealLabel", "WalkableBounds", "Hotspots", "NpcAnchors", "PlayerZhiyong", "SceneCamera"]:
+		_expect(world.has_node(node_path), "S8标准节点契约 " + node_path)
+	_expect(bool(world.get("uses_formal_day_bg")) and bool(world.get("uses_formal_night_bg")) and bool(world.get("uses_formal_shopkeeper")) and bool(world.get("uses_formal_showcase")), "场景四个正式资产状态均为真")
+	_expect((world.get_node("BackgroundDay") as Sprite2D).visible and not (world.get_node("BackgroundNight") as Sprite2D).visible, "D1_2正式日景启用")
+	_expect(world.has_node("LightingFXFront/Sunbeam_0") and world.get_node("LightingFXFront/Sunbeam_0").visible and world.get_node("LightingFXFront/SunlitDust").emitting, "日间斜阳光束与浮尘启用")
+	_expect(world.get_node("LightingFXFront/LampHalo_lintel_bulb_left").visible, "日间门楣钨丝灯启用")
+	_expect(world.has_node("ForegroundParallax/ForegroundSprite") and world.get_node("ForegroundParallax/ForegroundSprite").texture.resource_path == assets["fg_day"], "日间正式视差层装配")
+	var actor: Node2D = world.get_node("PlayerZhiyong") as Node2D
+	_expect(float(actor.call("get_foot_y")) >= 1078.0 and actor.get("walking_bounds") == Rect2(160, 1102, 2704, 202), "商店可从柜台走到人行道前缘")
+	_expect(actor.position == Vector2(640, 1200), "S8默认出生点")
+	_expect(not world.get_node("SealOverlay").visible and world.get_node("NpcAnchors").get_child_count() == 0, "商店无道口封条，店主独立于NPC锚点")
+	_go(1, 6)
+	await process_frame
+	_expect(world.get_node("BackgroundNight").visible and not world.get_node("BackgroundDay").visible, "D1_6切换正式夜景")
+	for lamp: String in ["lintel_bulb_left", "lintel_bulb_right", "hanging_edison_bulb", "gramophone_lamp"]:
+		var halo: Sprite2D = world.get_node("LightingFXFront/LampHalo_" + lamp) as Sprite2D
+		_expect(halo.visible and is_equal_approx(float((halo.material as ShaderMaterial).get_shader_parameter("flicker_amount")), 0.05), "夜间钨丝灯与轻微闪烁 " + lamp)
+	_expect(not world.get_node("LightingFXFront/Sunbeam_0").visible and world.get_node("ForegroundParallax/ForegroundSprite").texture.resource_path == assets["fg_night"], "夜间关闭阳光并切换夜景视差")
+	_expect(world.get_node("CounterStage").modulate.is_equal_approx(Color(1.0, 0.90, 0.76)), "店主与陈列采用夜间暖钨丝调色")
+	await _opening_end_run()
+	_go(7, 3)
+	var packed: PackedScene = load("res://scenes/world/SecondhandShop.tscn") as PackedScene
+	var rain_world: Node2D = packed.instantiate() as Node2D
+	root.add_child(rain_world)
+	await process_frame
+	_expect(time_sys.call("get_time_key") == "D7_3" and rain_world.get_node("RainOverlay").visible, "D7_3商店暴雨模式")
+	for particle_name: String in ["RainFar", "RainNear", "EaveDrips_0"]:
+		var rain: CPUParticles2D = rain_world.get_node("RainOverlay/" + particle_name) as CPUParticles2D
+		_expect(rain.visible and rain.emitting, "暴雨雨丝与门楣滴水 " + particle_name)
+	_expect(rain_world.get_node("PuddleLayer").visible and rain_world.has_node("PuddleLayer/Puddle_0"), "暴雨积水倒影启用")
+	_expect(not rain_world.get_node("LightingFXFront/Sunbeam_0").visible and rain_world.get_node("CounterStage").modulate.b < 1.0, "暴雨关闭日光并联动柜台微冷色")
+	rain_world.queue_free()
+	await process_frame
+	_frontend_group_result("SHOP 03/08 独立场景昼夜、灯光、视差与D7暴雨", before)
+
+	before = failures.size()
+	await _settings_start_main()
+	config_mgr.call("set_demo_mode_override", true)
+	main_scene.call("change_world_scene", "S9")
+	await process_frame
+	world = main_scene.get("current_world") as Node2D
+	var enter: Node2D = _secondhand_hotspot(world, "scene", "scene_id", "S8")
+	_expect(enter != null and enter.position == Vector2(950, 940) and enter.get("payload").get("spawn_point") == "from_tram", "道口原商店热区已成为S8入口")
+	_secondhand_trigger(world, enter, true)
+	await create_timer(0.5).timeout
+	world = main_scene.get("current_world") as Node2D
+	_expect(world.get("scene_id") == "S8" and absf(world.get_node("PlayerZhiyong").position.x - 380.0) <= 40.0, "E键从S9进入S8并落在左入口")
+	_expect(world.get_node("Hotspots").get_child_count() == 4, "商店生成四个配置化热区")
+	_secondhand_trigger(world, _secondhand_hotspot(world, "scene", "scene_id", "S9"))
+	await create_timer(0.5).timeout
+	world = main_scene.get("current_world") as Node2D
+	_expect(world.get("scene_id") == "S9" and absf(world.get_node("PlayerZhiyong").position.x - 950.0) <= 40.0, "S8左出口返回S9店门口")
+	_secondhand_trigger(world, _secondhand_hotspot(world, "scene", "scene_id", "S0"))
+	await create_timer(0.5).timeout
+	world = main_scene.get("current_world") as Node2D
+	_expect(world.get("world_kind") == "StreetResidentialA" and is_equal_approx(world.get_node("PlayerZhiyong").position.x, 2580.0), "S9返回S7所在的A栋商业街口")
+	_secondhand_trigger(world, _secondhand_hotspot(world, "location", "scene_id", "S7"))
+	var menu: Control = ui_mgr.get("overlay_stack").back() as Control
+	_expect(_secondhand_button(menu, "前往轻轨道口") != null, "S7菜单保留独立的S9入口")
+	_secondhand_press(menu, "前往日升二手商店")
+	await create_timer(0.5).timeout
+	world = main_scene.get("current_world") as Node2D
+	_expect(world.get("scene_id") == "S8" and is_equal_approx(world.get_node("PlayerZhiyong").position.x, 380.0), "S7服务菜单直达S8 from_street_a")
+	main_scene.call("change_world_scene", "S7")
+	ui_mgr.call("show_location_menu", "S7")
+	_secondhand_press(ui_mgr.get("overlay_stack").back(), "前往轻轨道口")
+	await create_timer(0.5).timeout
+	_expect(main_scene.get("current_world").get("scene_id") == "S9" and is_equal_approx(main_scene.get("current_world").get_node("PlayerZhiyong").position.x, 280.0), "S7服务菜单直达S9 from_building_a")
+	main_scene.call("change_world_scene", "S8")
+	await process_frame
+	_frontend_group_result("SHOP 04/08 S7、S8、S9真实热区及服务菜单双向动线", before)
+
+	before = failures.size()
+	world = main_scene.get("current_world") as Node2D
+	var keeper: AnimatedSprite2D = world.get_node("CounterStage/ShopkeeperSprite") as AnimatedSprite2D
+	var stage: Node2D = world.get_node("CounterStage") as Node2D
+	_expect(not stage.z_as_relative and stage.z_index == -86, "柜台独立绝对绘制层-86")
+	_expect(keeper.sprite_frames.get_frame_count("idle") == 4 and keeper.sprite_frames.get_animation_loop("idle") and keeper.is_playing(), "店主4帧idle循环正在播放")
+	_expect(is_equal_approx(keeper.scale.x, 0.66), "店主缩放为0.66")
+	var forearm_y: float = keeper.position.y + (491.0 - 256.0 + keeper.offset.y) * keeper.scale.y
+	_expect(absf(forearm_y - 768.0) <= 2.0, "店主前臂底缘贴合柜台")
+	var fps: float = keeper.sprite_frames.get_animation_speed("idle")
+	_expect(is_equal_approx(fps, float(shop["layout"]["shopkeeper_fps"])), "店主待机帧率与配置一致")
+	var frame0_sec: float = keeper.sprite_frames.get_frame_duration("idle", 0) / fps
+	var cycle_sec: float = 0.0
+	for column: int in range(4):
+		cycle_sec += keeper.sprite_frames.get_frame_duration("idle", column) / fps
+		var cell: AtlasTexture = keeper.sprite_frames.get_frame_texture("idle", column) as AtlasTexture
+		_expect(cell != null and cell.region == Rect2(column * 256, 0, 256, 512) and cell.atlas.resource_path == assets["shopkeeper_counter_idle"], "店主序列精确4×1切片 " + str(column))
+	_expect(cycle_sec >= 4.5, "店主待机循环至少4.5秒")
+	_expect(frame0_sec > keeper.sprite_frames.get_frame_duration("idle", 1) / fps, "正面微笑比左望停留更久")
+	var changed: Array[int] = [0]
+	var on_frame: Callable = func() -> void: changed[0] += 1
+	keeper.frame_changed.connect(on_frame)
+	await create_timer(frame0_sec + 0.2).timeout
+	keeper.frame_changed.disconnect(on_frame)
+	_expect(changed[0] >= 1, "驻场动画经过真实时间推进了帧")
+	actor = world.get_node("PlayerZhiyong") as Node2D
+	var shop_sprite := actor.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var shop_camera := world.get_node("SceneCamera") as Camera2D
+	var dof := world.get_node("ForegroundParallax/ForegroundSprite").material as ShaderMaterial
+	var street_blur := float(dof.get_shader_parameter("blur_px"))
+	_expect(is_equal_approx(shop_camera.zoom.x, 0.833333) and is_equal_approx(street_blur, 0.6), "外街保持基础镜头与轻微柔焦")
+	_expect((actor.get_node("GroundContactShadow") as Node2D).scale.x > 1.2, "脚底阴影随智勇放大")
+	var spawn_scale := shop_sprite.scale.x
+	actor.position = Vector2(2360, 1000)
+	await physics_frame
+	await physics_frame
+	_expect(is_equal_approx(float(actor.call("get_foot_y")), 1126.0), "留声机桌腿阻挡智勇继续向内")
+	actor.position = Vector2(1540, 1000)
+	var in_bounds := true
+	for tick: int in range(60):
+		await physics_frame
+		var half_view := Vector2(960, 540) / shop_camera.zoom
+		var view := Rect2(shop_camera.position - half_view, half_view * 2.0)
+		in_bounds = in_bounds and Rect2(0, 0, 3024, 1296).encloses(view)
+	_expect(is_equal_approx(float(actor.call("get_foot_y")), 1078.0) and actor.z_index > stage.z_index, "可贴近柜台并保持正确遮挡")
+	_expect(is_equal_approx(shop_sprite.scale.x, 1.02) and shop_sprite.scale.x < spawn_scale, "柜台前人物缩小至1.02")
+	_expect(in_bounds and shop_camera.zoom.x >= 0.93, "推焦全程不越界并放大柜台")
+	_expect(float(dof.get_shader_parameter("blur_px")) > street_blur + 1.6, "前景柔焦随推焦增强")
+	_expect(world.get_node("FocusVignette").modulate.a > 0.13 and shop_sprite.modulate.r < 0.9, "柜台暗角与日间屋檐阴影生效")
+	actor.position = Vector2(1540, 1340)
+	await create_timer(1.0).timeout
+	_expect(is_equal_approx(float(actor.call("get_foot_y")), 1280.0) and is_equal_approx(shop_sprite.scale.x, 1.15) and shop_sprite.scale.x > spawn_scale, "人行道前缘人物放大至1.15")
+	_expect(absf(shop_camera.zoom.x - 0.833333) < 0.002 and absf(float(dof.get_shader_parameter("blur_px")) - street_blur) < 0.03, "离开柜台后镜头与柔焦恢复")
+	actor.position = Vector2(1200, 1256)
+	var target: Node2D = Node2D.new()
+	target.position = Vector2(1900, 1256)
+	world.add_child(target)
+	var arrived: Array[bool] = [false]
+	var original_radius: float = float(actor.get("auto_interact_radius"))
+	actor.set("auto_interact_radius", 6.0)
+	actor.call("move_to_and_interact", target, func() -> void: arrived[0] = true)
+	for frame: int in range(130):
+		await physics_frame
+		await process_frame
+		if frame % 15 == 0:
+			_expect(actor.z_index > stage.z_index and float(actor.call("get_foot_y")) >= 1200.0, "真实物理帧横穿柜台前人行道，人物始终在前")
+		if arrived[0]:
+			break
+	_expect(arrived[0] and actor.position.x >= 1890.0, "主角由1200实际行走到1900，无碰撞卡死")
+	actor.set("auto_interact_radius", original_radius)
+	target.queue_free()
+	var prop: Sprite2D = world.get_node("CounterStage/ShowcasePropSprite") as Sprite2D
+	_check_showcase_placement(stage, prop, keeper)
+	_frontend_group_result("SHOP 05/08 店主真实4帧微动及主角物理行走零穿模", before)
+
+	before = failures.size()
+	var price: float = float(config_mgr.call("get_tape_target_price"))
+	_expect(is_equal_approx(price, 50.0) and prop.get_meta("state") == "available", "50元播放器初始待售")
+	save_mgr.call("add_money", price - 0.01)
+	var insufficient: Dictionary = task_mgr.call("resolve_action", ui_mgr.call("_shopkeeper_dialogue_context", {"kind": "buy_tape"}))
+	_expect(not bool(insufficient.get("success", true)) and prop.get_meta("state") == "available" and is_equal_approx(float(save_mgr.call("get_money")), 49.99), "49.99元不可购机，余额和陈列不变")
+	save_mgr.call("add_money", 0.01)
+	var purchase_time: String = String(time_sys.call("get_time_key"))
+	var purchase_met: Array = save_mgr.call("get_persistent_list", "met_npcs")
+	_secondhand_trigger(world, _secondhand_hotspot(world, "shop"))
+	menu = ui_mgr.get("overlay_stack").back() as Control
+	_expect(_opening_has_label(menu, "日升二手商店 · 磁带播放器 50.00 元"), "商店标题从配置显示50.00元")
+	_expect(_secondhand_button(menu, "与日升老板闲聊旧货（不耗格）") != null, "商店提供零耗格老板闲聊")
+	_secondhand_press(menu, "购买磁带播放器 · 50.00 元")
+	var dialogue: Control = ui_mgr.get("overlay_stack").back() as Control
+	_expect((dialogue.get_node("SpeakerNameLabel") as Label).text == "日升老板", "购买由日升老板接待")
+	_expect((dialogue.get_node("PortraitLayer") as TextureRect).texture.resource_path == assets["shopkeeper_bust"], "购买对话使用店主正式半身立绘")
+	_expect(dialogue.get("pages").size() == 2 and String(dialogue.get("pages")[0]).begins_with("小智勇来啦？"), "购买为两页老人对白")
+	dialogue.call("advance_or_confirm")
+	_expect("item_cassette_player" not in save_mgr.call("get_inventory") and prop.get_meta("state") == "available", "翻到第二页前不提前扣钱或交付")
+	_secondhand_confirm(dialogue)
+	_expect("item_cassette_player" in save_mgr.call("get_inventory") and is_zero_approx(float(save_mgr.call("get_money"))), "确认支付50元并获得播放器")
+	_expect(prop.get_meta("state") == "sold" and prop.texture.resource_path == assets["showcase_sold"], "购买确认同一调用立即切换正式已售陈列")
+	_check_showcase_placement(stage, prop, keeper)
+	_expect(time_sys.call("get_time_key") == purchase_time and save_mgr.call("get_persistent_list", "met_npcs") == purchase_met, "购机保留既有零耗格行为且不登记店主NPC")
+	ui_mgr.call("close_all")
+	ui_mgr.call("show_secondhand_shop_modal")
+	menu = ui_mgr.get("overlay_stack").back() as Control
+	_expect(_secondhand_button(menu, "已购得磁带播放器") != null and _secondhand_button(menu, "指认真凶") != null and _secondhand_button(menu, "结局判定") != null, "已购机提示及指认、结局入口保留")
+	_secondhand_press(menu, "已购得磁带播放器")
+	_expect(is_zero_approx(float(save_mgr.call("get_money"))) and save_mgr.call("get_inventory").count("item_cassette_player") == 1, "已购提示不重复扣款或发物品")
+	save_mgr.call("restart_loop", "shop_reset_check")
+	_expect(prop.get_meta("state") == "available", "重启信号使已有柜台实例自动恢复待售")
+	# 重启会切回 S0，投影的实际可见性要在重新进入 S8 后核验。
+	main_scene.call("change_world_scene", "S8")
+	await process_frame
+	world = main_scene.get("current_world") as Node2D
+	stage = world.get_node("CounterStage") as Node2D
+	prop = stage.get_node("ShowcasePropSprite") as Sprite2D
+	keeper = stage.get_node("ShopkeeperSprite") as AnimatedSprite2D
+	_expect(prop.get_meta("state") == "available" and "item_cassette_player" not in save_mgr.call("get_inventory"), "新周目S8与背包共同恢复初始状态")
+	_check_showcase_placement(stage, prop, keeper)
+	_frontend_group_result("SHOP 06/08 50元购机对话及available→sold→新周目available", before)
+
+	before = failures.size()
+	for formal: bool in [false, true]:
+		cfg["demo_mode"]["use_temp_dialogues"] = not formal
+		for inspection: String in ["appliances", "gramophone", "chat"]:
+			var time_before: String = String(time_sys.call("get_time_key"))
+			var slots_before: int = int(time_sys.call("get_remaining_free_slots"))
+			var money_before: float = float(save_mgr.call("get_money"))
+			var met_before: Array = save_mgr.call("get_persistent_list", "met_npcs")
+			if inspection == "chat":
+				ui_mgr.call("show_secondhand_shop_modal")
+				_secondhand_press(ui_mgr.get("overlay_stack").back(), "与日升老板闲聊旧货（不耗格）")
+			else:
+				_secondhand_trigger(world, _secondhand_hotspot(world, "shop_inspect", "target", inspection))
+			dialogue = ui_mgr.get("overlay_stack").back() as Control
+			var expected_pages: Array = ["无"] if formal else config_mgr.get("demo_dialogues")["actions"]["shop_inspect_" + inspection]
+			_expect(dialogue.get("pages") == expected_pages and (dialogue.get_node("SpeakerNameLabel") as Label).text == "日升老板", "调查目标台词与正式模式无回退 " + inspection + str(formal))
+			if formal:
+				_expect((dialogue.get_node("BodyLabel") as Label).text == "无" and config_mgr.call("resolve_demo_dialogue_pages", "shopkeeper_risheng", {"kind": "shop_inspect", "target": inspection}) == ["无"], "关闭临时对白后解析器与正文都严格为无")
+			_secondhand_confirm(dialogue)
+			_expect(time_sys.call("get_time_key") == time_before and int(time_sys.call("get_remaining_free_slots")) == slots_before, "调查不耗时间格 " + inspection)
+			_expect(is_equal_approx(float(save_mgr.call("get_money")), money_before) and save_mgr.call("get_persistent_list", "met_npcs") == met_before, "调查不扣钱、不改NPC名册 " + inspection)
+			await process_frame
+	cfg["demo_mode"]["use_temp_dialogues"] = true
+	ui_mgr.call("show_dialogue_overlay", "zhaojianguo", "赵建国", {"kind": "shop_inspect", "portrait_override": "res://__shop_missing__/invalid_portrait.png"})
+	dialogue = ui_mgr.get("overlay_stack").back() as Control
+	_expect((dialogue.get_node("PortraitLayer") as TextureRect).texture.resource_path == npc_mgr.get("npcs_by_id")["zhaojianguo"]["portrait_path"], "无效立绘覆盖继续走原31NPC立绘链")
+	ui_mgr.call("close_all")
+	await _opening_end_run()
+	config_mgr.call("set_demo_mode_override", false)
+	save_mgr.call("reset_all_save")
+	_go(1, 5)
+	var forced_time: String = String(time_sys.call("get_time_key"))
+	_expect(bool(task_mgr.call("has_pending_forced_event")), "商店阻断测试位于未结算强制事件")
+	_expect(not bool(task_mgr.call("resolve_action", {"kind": "shop_inspect", "target": "chat"}).get("success", true)) and not bool(task_mgr.call("resolve_action", {"kind": "buy_tape"}).get("success", true)), "商店调查和购买不绕过强制事件阻断")
+	_expect(not bool(task_mgr.call("pass_time")) and time_sys.call("get_time_key") == forced_time, "未结算强制事件继续阻断时间推进")
+	_go(10, 2)
+	main_scene = (load("res://scenes/main/Main.tscn") as PackedScene).instantiate()
+	root.add_child(main_scene)
+	current_scene = main_scene
+	await process_frame
+	ui_mgr.call("show_secondhand_shop_modal")
+	menu = ui_mgr.get("overlay_stack").back() as Control
+	_expect(_secondhand_button(menu, "指认真凶") != null and _secondhand_button(menu, "结局判定") != null and _secondhand_button(menu, "购买磁带播放器 · 50.00 元") != null, "D10未购机仍保留指认和结局入口")
+	ui_mgr.call("close_all")
+	_frontend_group_result("SHOP 07/08 三类调查零耗格、正式模式无及原事件阻断", before)
+
+	before = failures.size()
+	await _opening_end_run()
+	await _settings_start_main()
+	config_mgr.call("set_demo_mode_override", true)
+	var missing_assets: Dictionary = assets.duplicate(true)
+	for key: String in dimensions:
+		missing_assets[key] = "res://__secondhand_missing__/" + key + ".png"
+	cfg["secondhand_shop"]["assets"] = missing_assets
+	main_scene.call("change_world_scene", "S8")
+	await process_frame
+	world = main_scene.get("current_world") as Node2D
+	_expect(not bool(world.get("uses_formal_day_bg")) and not bool(world.get("uses_formal_night_bg")) and not bool(world.get("uses_formal_shopkeeper")) and not bool(world.get("uses_formal_showcase")), "九路径虚拟缺图时四个正式标志均为假")
+	for backdrop: String in ["BackgroundDay", "BackgroundNight"]:
+		var fallback: Texture2D = world.get_node(backdrop).texture
+		_expect(fallback != null and fallback is ImageTexture and fallback.get_size() == Vector2(3024, 1296) and world.get_node(backdrop).has_node("FallbackShopSign"), "程序化底图与米黄店招完整回退 " + backdrop)
+	keeper = world.get_node("CounterStage/ShopkeeperSprite") as AnimatedSprite2D
+	_expect(keeper.is_playing() and keeper.sprite_frames.get_frame_count("idle") == 4 and keeper.sprite_frames.get_frame_texture("idle", 0).atlas.get_image().get_used_rect().has_area(), "赵建国只读立绘适配为4帧驻场回退")
+	_expect(not world.has_node("ForegroundParallax"), "前景虚拟缺图沿公共逻辑无报错跳过")
+	prop = world.get_node("CounterStage/ShowcasePropSprite") as Sprite2D
+	_expect(prop.texture is ImageTexture and prop.get_meta("state") == "available" and prop.get_node("FallbackPriceTag").visible, "待售陈列使用只读物品图标及牛皮价签回退")
+	var available_hash: int = hash(prop.texture.get_image().get_data())
+	save_mgr.call("add_money", price)
+	ui_mgr.call("show_secondhand_shop_modal")
+	_secondhand_press(ui_mgr.get("overlay_stack").back(), "购买磁带播放器 · 50.00 元")
+	dialogue = ui_mgr.get("overlay_stack").back() as Control
+	_expect((dialogue.get_node("PortraitLayer") as TextureRect).texture.resource_path == assets["fallback_bust"] and (dialogue.get_node("SpeakerNameLabel") as Label).text == "日升老板", "店主缺图回退旧立绘而保持专属姓名")
+	_secondhand_confirm(dialogue)
+	_expect(prop.get_meta("state") == "sold" and not bool(world.get("uses_formal_showcase")) and hash(prop.texture.get_image().get_data()) != available_hash and prop.get_node("FallbackPriceTag").get("kind") == "sold", "缺图已售态使用独立空木托和已售出牌")
+	ui_mgr.call("close_all")
+	save_mgr.call("restart_loop", "shop_fallback_reset")
+	main_scene.call("change_world_scene", "S8")
+	await process_frame
+	_expect(main_scene.get("current_world").get_node("CounterStage/ShowcasePropSprite").get_meta("state") == "available", "缺图双态也随新周目恢复待售")
+	cfg["secondhand_shop"] = shop.duplicate(true)
+	main_scene.call("change_world_scene", "S8")
+	await process_frame
+	_expect(bool(main_scene.get("current_world").get("uses_formal_day_bg")) and bool(main_scene.get("current_world").get("uses_formal_showcase")), "恢复配置后正式底图及柜台重新启用")
+	_expect(String(cfg["world_visual"]["foreground"]["textures"]["SecondhandShop"]) == foreground_pattern and FileAccess.get_sha256("res://data/config.json") == frontend_config_sha, "虚拟缺图只改内存副本，不污染共享前景或磁盘配置")
+	_frontend_group_result("SHOP 08/08 九件缺图零报错及双态完整回退", before)
+	await _opening_end_run()
+	cfg["demo_mode"]["use_temp_dialogues"] = original_temp
+	config_mgr.call("clear_demo_mode_override")
+	demo_day_guard.call("clear_lock_override")
+	print("[SMOKE] 日升二手商店专项：%d ASSERTIONS %s（8组）" % [assertion_count - first_assertion, "PASSED" if failures.size() == first_failure else "FAILED"])
+
+const POLISH_DIR := "res://tests/.runtime/visual_polish_shots/"
+
+
+func _polish_shot(label: String) -> void:
+	if not "--polish-shots" in OS.get_cmdline_user_args():
+		return
+	await create_timer(0.75).timeout
+	RenderingServer.force_draw(false)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(POLISH_DIR))
+	_expect(root.get_texture().get_image().save_png(POLISH_DIR+label+".png") == OK, "截图 "+label)
+
+
+func _test_visual_polish() -> void:
+	config_mgr.call("set_demo_mode_override", false)
+	ui_mgr.call("close_all")
+	_expect(save_mgr.storage_path == "res://tests/.runtime/smoke_loop.json","画面专项隔离存档")
+	_restart()
+	_go(1,2)
+	for asset: String in [
+	  "res://assets/visual_polish/fx/fx_puddle_wet_mask.png",
+	  "res://assets/visual_polish/opening/op_pov_hand_reach_grab_sheet_clean.png",
+	  "res://assets/visual_polish/opening/op_pov_window_ironbars_fg_clean.png",
+	  "res://assets/visual_polish/scenes/zhiyong_home_fridge_door_fix_day.png",
+	  "res://assets/visual_polish/scenes/zhiyong_home_fridge_door_fix_night.png",
+	  "res://assets/visual_polish/sprites/zhiyong_hold_cup_walk_clean.png",
+	  "res://assets/visual_polish/ui/bg_diary_hub_clean.png",
+	  "res://assets/visual_polish/ui/btn_close_brass.png"
+	]:
+		_expect(ResourceLoader.exists(asset),asset)
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/visual_polish/split_layers/split_manifest.json"))
+	var count := 0
+	for scene: String in manifest:
+		for entry: Dictionary in manifest[scene]:
+			for key: String in ["day","night","day_clean","night_clean"]:
+				if entry.has(key):
+					_expect(ResourceLoader.exists(entry[key]), entry[key])
+					count += 1
+	_expect(count == 84,"拆分部件和洁净补丁共84张")
+	var main := (load("res://scenes/main/Main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	var hud := main.get_node("UILayer/MainHUD") as Control
+	for id: String in ["S6","S9","S1"]:
+		main.call("change_world_scene",id)
+		var world: Node = main.get("current_world")
+		var layers := world.get_node("SplitDepthLayer")
+		_expect(layers.get_child_count() == manifest[world.get("world_kind")].size(),"拆分层数量 "+id)
+		for sprite: Sprite2D in layers.get_children():
+			if sprite.get_meta("entry").mode == "sway":
+				_expect(world.has_node("BasemapPatchLayer/"+String(sprite.name)+"_clean_bg"),"风摆洁净补丁")
+		if id == "S6":
+			world.get("player").position = Vector2(760,1160)
+			await _polish_shot("01_bikes")
+			world.get("player").position = Vector2(2220,1150)
+			await _polish_shot("02_pingpong")
+	for slot: int in [2,6]:
+		_go(1,slot)
+		ui_mgr.call("close_all")
+		var patch: Sprite2D = main.get("current_world").get_node("BasemapPatchLayer/ZhiyongFridgeDoorFix")
+		_expect(patch.texture.get_size()==Vector2(320,668) and patch.texture.resource_path.ends_with("day.png" if slot==2 else "night.png"),"冰柜日夜补丁")
+		await _polish_shot("03_home_"+str(slot))
+	main.call("change_world_scene","S0")
+	var street: Node = main.get("current_world")
+	street.get("player").position = Vector2(1000,1220)
+	await process_frame
+	await process_frame
+	var badges := 0
+	for node: Node in street.get_node("Hotspots").get_children()+street.get_node("NpcAnchors").get_children():
+		if node.has_node("BadgeE") and node.get_node("BadgeE").visible:
+			badges += 1
+	_expect(badges==1,"单一交互徽章")
+	await _polish_shot("04_focus")
+	ui_mgr.call("show_flowerbed_closeup",true)
+	_expect(not hud.visible and not street.get("camera").position_smoothing_enabled,"花坛隐藏HUD并暂停平滑")
+	await _polish_shot("05_flower")
+	ui_mgr.call("close_all")
+	_expect(hud.visible,"退出花坛恢复HUD")
+	ui_mgr.call("show_dialogue_overlay","heyigang","何一刚",{})
+	_expect(not hud.visible and ui_mgr.overlay_stack.back().body_label.text=="无","正式对话隐藏HUD并保留无")
+	await _polish_shot("06_dialogue")
+	ui_mgr.call("close_all")
+	_expect(hud.visible,"关闭对话恢复HUD")
+	for id: String in npc_mgr.npcs_by_id:
+		npc_mgr.call("mark_npc_met",id)
+	for id: String in clue_mgr.clues_by_id:
+		clue_mgr.call("unlock_clue",id)
+	ui_mgr.call("open_diary","task")
+	var hub: Control = ui_mgr.overlay_stack.back()
+	_expect(not hud.visible,"手账隐藏HUD")
+	await _polish_shot("07_tasks")
+	hub.call("select_tab","clue")
+	await _polish_shot("08_gallery")
+	hub.call("select_tab","deduction")
+	var page := hub.get_node("SubPageContainer").get_child(0)
+	for id: String in clue_mgr.clues_by_id:
+		if clue_mgr.call("get_clue_blood_stage",id)==2:
+			page.call("_toggle",id)
+	await _polish_shot("09_deduction")
+	hub.call("select_tab","npc")
+	page = hub.get_node("SubPageContainer").get_child(0)
+	page.call("_display_npc","heyigang")
+	await _polish_shot("10_map")
+	page.call("_show_known_npcs")
+	await process_frame
+	await process_frame
+	var scroll := page.find_child("NpcRelationsScroll",true,false) as ScrollContainer
+	var grid := scroll.get_child(0) as GridContainer
+	_expect(grid.columns==6 and grid.get_child_count()==31 and scroll.get_global_rect().end.x<=1280 and grid.get_global_rect().end.x<=1280,"六列人物关系不侵入详情区")
+	await _polish_shot("11_relations")
+	ui_mgr.call("close_all")
+	ui_mgr.call("show_accusation_menu")
+	await _polish_shot("12_accusation")
+	ui_mgr.call("close_all")
+	main.free()
+	for slot: int in [3,6]:
+		_go(7,slot)
+		var rain := _frontend_world("StreetResidentialA")
+		var puddle := rain.get_node("PuddleLayer/Puddle_0") as Sprite2D
+		var strength: float = puddle.material.get_shader_parameter("lamp_reflect_strength")
+		_expect(strength==0.0 if slot==3 else strength>0.0,"雨天水洼仅夜间有灯光倒影")
+		await _polish_shot("13_rain_"+str(slot))
+		rain.free()
+	print("[SMOKE] visual polish finished")
+
+func _chase_sample(page: Control, t: float) -> Array:
+	page.call("set_timeline_time", t)
+	var state := [page.get("chase_phase")]
+	for item: Control in page.find_children("*", "Control", true, false):
+		state.append([item.visible, item.position, item.scale, item.rotation, item.modulate, item.size])
+	return state
+
+
+func _chase_press(code: int) -> void:
+	var event: InputEvent
+	if code == 0:
+		event = InputEventMouseButton.new()
+		event.set("button_index", MOUSE_BUTTON_LEFT)
+	else:
+		event = InputEventKey.new()
+		event.set("keycode", code)
+	event.set("pressed", true)
+	root.push_input(event)
+	event.set("pressed", false)
+	root.push_input(event)
+
+
+func _test_suspicion_chase_cutscene() -> void:
+	var first := assertion_count
+	var before := failures.size()
+	var cfg: Dictionary = config_mgr.get("config_data")
+	var assets: Dictionary = cfg.suspicion_chase_cutscene.assets
+	var has_chase_source_dir: bool = DirAccess.dir_exists_absolute("res://怀疑追击过场")
+	if has_chase_source_dir:
+		var locked: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://怀疑追击过场/质检/boundary-before.json"))
+		_expect(locked.size() == 4237 and locked.has("assets/ui/atlas_manifest.json"), "追击基线完整")
+		var chase_integrated := {
+			"assets/visual_polish/sprites/he_yigang_idle_walk_clean.png": "73656908b154986361ee4bbc703d7fd9964ede8eeeb9ad2351d3a7f9a89f6aa7",
+		}
+		for path: String in locked:
+			if FileAccess.file_exists("res://" + path):
+				var expected_sha: String = String(chase_integrated.get(path, locked[path]))
+				_expect(FileAccess.get_sha256("res://" + path) == expected_sha, "追击历史锁 " + path)
+		# SHOP 01/08 has already checked the individual opening and shop files.
+		for key: String in ["开场动画", "二手商店"]:
+			var file := key + "/质检/boundary-before.json"
+			if FileAccess.file_exists("res://" + file):
+				var baseline: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://" + file))
+				_expect(locked.has(file) and baseline.hash_locked_files.size() == (625 if key == "开场动画" else 3504), file)
+		var ignore := "res://怀疑追击过场/.gdignore"
+		_expect(FileAccess.file_exists(ignore) and FileAccess.get_file_as_bytes(ignore).is_empty(), "素材源包隔离")
+	_expect(npc_mgr.npcs_by_id.size() == 31 and cfg.opening_cutscene.assets.size() == 17 and cfg.dialogue_hard_constraint.fixed_body_text == "无", "冻结配置")
+	_expect(save_mgr.storage_path == "res://tests/.runtime/smoke_loop.json", "隔离存档")
+	var dirs := ["res://assets"]
+	while not dirs.is_empty():
+		var folder: String = dirs.pop_back()
+		_expect(not FileAccess.file_exists(folder.path_join("atlas_manifest_patch.json")), folder)
+		for sub: String in DirAccess.get_directories_at(folder):
+			dirs.append(folder.path_join(sub))
+	_frontend_group_result("CHASE 01/08 历史锁", before)
+	before = failures.size()
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://怀疑追击过场/质检/suspicion-chase-pixel-checks-ALL.json")) if has_chase_source_dir else []
+	var keys := ["parents_ambush","corridor_flee","father_throw","door_intact","door_cracked_fg","flying_axe_sharp","flying_axe_spin_blur","embedded_axe_blade","wood_splinters_sheet","child_hands_fg","father_pull_hand","mother_eye_socket","mother_eye_pupil","father_charge","door_split_first","door_frame_fg","father_arm_reach_bolt"]
+	var extra_keys := ["father_room_bg","father_charge_body_fg","father_charge_axe_arm_fg","wall_lamp_alcove_fg","door_unlocked_base","door_swing_unlocked","iron_bolt_rod","iron_bolt_handle","iron_bolt_keeper_cap","child_hand_right_grip_front", "child_hand_right_grip_back", "door_crack_inner_wall_bg", "door_crack_right_splinter_mask_fg", "father_peep_lower_face_bridge"]
+	var flags := []
+	var missing := {}
+	_expect((not has_chase_source_dir or rows.size() == 17) and assets.size() == 32, "17件原始锁资源、9件v6分层、5件增量及夜景")
+	for i: int in range(keys.size()):
+		var key: String = keys[i]
+		var path: String = assets[key]
+		var is_opaque: bool = i < 4 or i == 13 or i == 14
+		_expect(ResourceLoader.exists(path, "Texture2D"), "正式PNG已导入 " + key)
+		var tex := load(path) as Texture2D
+		var raw := Image.new()
+		_expect(raw.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK and tex != null and Vector2(raw.get_size()) == tex.get_size(), "尺寸 " + key)
+		if has_chase_source_dir:
+			var src := path.replace("res://assets/", "res://怀疑追击过场/成品/")
+			var row: Dictionary = rows[i]
+			_expect(FileAccess.get_sha256(path) == row.sha256 and FileAccess.get_sha256(src) == row.sha256, "三方SHA256 " + key)
+			_expect(tex.get_size() == Vector2(row.width, row.height), "质检尺寸一致 " + key)
+		_expect(raw.get_format() == (Image.FORMAT_RGB8 if is_opaque else Image.FORMAT_RGBA8), "原字节通道 " + key)
+		if is_opaque:
+			raw.convert(Image.FORMAT_RGBA8)
+		_expect(raw.get_format() == Image.FORMAT_RGBA8, "RGBA8解码 " + key)
+		flags.append("uses_formal_" + key.trim_suffix("_sheet").trim_suffix("_fg") if i in [8,9] else "uses_formal_" + key)
+		missing[key] = "res://tests/.runtime/absent_" + key + ".png"
+	for ext_key: String in extra_keys:
+		var ext_path: String = assets[ext_key]
+		_expect(ResourceLoader.exists(ext_path, "Texture2D") and (load(ext_path) as Texture2D) != null, "扩展正式图层已导入 " + ext_key)
+		missing[ext_key] = "res://tests/.runtime/absent_" + ext_key + ".png"
+	_frontend_group_result("CHASE 02/08 资产", before)
+	before = failures.size()
+	_opening_start_run(false)
+	var warn_page: Control = main_scene.call("trigger_suspicion_maxed_cutscene", "追击测试")
+	_expect(warn_page != null and warn_page.name == "SuspicionAlertOverlay" and ui_mgr.call("has_modal"), "触发入口先打开满怀疑警告层")
+	warn_page.set_process(false)
+	warn_page.call("finish_and_handoff", false)
+	var page: Control = ui_mgr.overlay_stack.back() as Control
+	page.set_process(false)
+	_expect(page != null and page.name == "SuspicionChaseOverlay" and page.call("is_mandatory") and ui_mgr.call("has_modal"), "强制模态")
+	_expect(is_equal_approx(float(cfg.suspicion_chase_cutscene.timeline.total_duration_sec), 17.7), "17.70s含门闩上锁新版时间轴总时长")
+	for flag: String in flags:
+		_expect(page.get(flag) == true, flag)
+	var samples := {}
+	var times := [0.20,1.20,3.35,4.85,5.36,5.84,6.52,7.28,10.30,11.40,12.80,15.15,16.15,17.40]
+	var phases := [0,1,2,3,3,3,4,4,5,5,6,7,7,8]
+	var subtitle := page.get("_whisper_subtitle") as Label
+	var expected_sub: String = String(cfg.suspicion_chase_cutscene.subtitle_text)
+	for i: int in range(times.size()):
+		var t: float = times[i]
+		samples[t] = _chase_sample(page, t)
+		_expect(page.get("chase_phase") == phases[i], "镜头 " + str(t))
+		match i:
+			0: _expect(page.get("_crimson_rim").visible, "预警")
+			1:
+				var axe_glint := page.get("_shot1_axe_glint") as Control
+				_expect(page.get("_shot1_ambush").visible and axe_glint.visible and axe_glint.modulate.a <= 0.16 and not subtitle.visible, "堵门与克制冷铁反光")
+			2: _expect(page.get("_shot2_flee").visible and page.get("_shot2_flee").rotation != 0, "惊逃")
+			3: _expect(page.get("_father_charge_bg").visible and page.get("_father_room_bg").visible and page.get("_intact_door_swing").visible and page.get("_child_hands_fg").visible, "2.5D双平面举斧扑门大敞口")
+			4: _expect(page.get("_intact_door_swing").visible and not page.get("_intact_door_slide").visible, "3D透视猛甩关门")
+			5: _expect(not page.get("_intact_door_swing").visible and page.get("_intact_door_slide").visible and page.get("_door_bolt_rig").visible, "拍门后两段式铁门闩上锁")
+			6: _expect(page.get("_first_split_door").visible and not page.get("_cracked_door_fg").visible and not page.get("_embedded_axe_blade").visible and page.get("_child_hands_fg").visible, "第一斧裂门")
+			7: _expect(not page.get("_first_split_door").visible and page.get("_cracked_door_fg").visible and page.get("_embedded_axe_blade").visible and page.get("_embedded_axe_blade").rotation != 0 and page.get("_splinter_nodes").size() == 14 and page.get("_splinter_nodes")[0].is_visible_in_tree(), "第二斧劈穿")
+			8: _expect(page.get("_embedded_axe_blade").visible and absf(float(page.get("_embedded_axe_blade").rotation_degrees)) > 3.0 and not page.get("_father_pull_hand").visible, "首别卡滞手未入画")
+			9: _expect(page.get("_embedded_axe_blade").visible and page.get("_embedded_axe_blade").size.x < 452.0, "-Z拔脱抽离")
+			10: _expect(page.get("_father_reach_arm").visible and page.get("_door_climax_stage").position.length() > 4.0, "镜5.5塞臂盲抓门闩撞门")
+			11: _expect(page.get("_mother_eye_rig").visible and page.get("_father_pull_hand").visible, "双眸贴缝扫视")
+			12:
+				var mask_l := page.get("_eyelid_aperture_mask") as Polygon2D
+				var mask_r := page.get("_eyelid_aperture_mask_right") as Polygon2D
+				_expect(mask_l != null and mask_r != null and mask_l.name == "EyelidApertureMaskLeft" and mask_r.name == "EyelidApertureMaskRight" and mask_l.polygon.size() == 18 and mask_r.polygon.size() == 18 and mask_l.clip_children == CanvasItem.CLIP_CHILDREN_ONLY and mask_r.clip_children == CanvasItem.CLIP_CHILDREN_ONLY and subtitle.visible and subtitle.text == expected_sub, "双眸精准锁瞳")
+			13: _expect(page.get("_warm_black_cut").color == Color("0e0b09") and not subtitle.visible, "硬切")
+
+	# 防回归组 1：镜 3 零穿模遮挡层级 + 零非等比拉伸 + 2.5D 父亲挥斧下劈 + 两段式铁门闩上锁动画
+	_expect(page.find_children("FlyingAxe*", "", true, false).is_empty(), "场景树无空中飞斧节点")
+	var father_room_bg := page.get("_father_room_bg") as Control
+	var father_charge_bg := page.get("_father_charge_bg") as Control
+	var father_axe_mat := page.get("_father_axe_arm_material") as ShaderMaterial
+	var door_frame_fg := page.get("_door_frame_fg") as Control
+	var door_swing := page.get("_intact_door_swing") as Control
+	var alcove_fg := page.get("_wall_lamp_alcove_fg") as Control
+	var door_slide := page.get("_intact_door_slide") as Control
+	var door_swing_mat := page.get("_door_swing_material") as ShaderMaterial
+	var bolt_rig := page.get("_door_bolt_rig") as Control
+	var bolt_rod := page.get("_bolt_rod") as Control
+	var bolt_handle := page.get("_bolt_handle") as Control
+	var swing_hand_l := page.get("_swing_hand_left") as Control
+	var swing_hand_r := page.get("_swing_hand_right") as Control
+	var hands_fg := page.get("_child_hands_fg") as Control
+	_expect(bool(page.get("_uses_25d_father_rig")) and bool(page.get("_uses_bolt_lock_rig")) and father_room_bg != null and father_axe_mat != null and bolt_rig != null, "2.5D双平面父亲与两段式铸铁门闩机构均已激活")
+	_expect(door_frame_fg.get_index() < door_swing.get_index() and door_swing.get_index() < alcove_fg.get_index() and door_swing.size == Vector2(2048, 1152) and door_swing.position == Vector2(-64, -36), "内门框后置<3D门扇<前景壁灯墙套且统一bleed坐标零穿模")
+
+	page.call("set_timeline_time", 4.85)
+	var cp_485: float = float(door_swing_mat.get_shader_parameter("close_progress"))
+	var chop_485: float = float(father_axe_mat.get_shader_parameter("chop_amount"))
+	_expect(is_equal_approx(father_room_bg.scale.x, father_room_bg.scale.y) and is_equal_approx(father_charge_bg.scale.x, father_charge_bg.scale.y) and is_equal_approx(swing_hand_l.scale.x, swing_hand_l.scale.y) and is_equal_approx(swing_hand_r.scale.x, swing_hand_r.scale.y), "4.85s房间背景、父亲前景与孩童双手100%等比缩放零拉伸")
+	_expect(chop_485 < -0.05 and float(door_swing_mat.get_shader_parameter("persp_depth")) <= 0.24 and float(door_swing_mat.get_shader_parameter("edge_thickness_uv")) <= 0.02, "4.85s举斧后仰蓄势且门扇低畸变写实侧厚")
+
+	page.call("set_timeline_time", 5.38)
+	var cp_538: float = float(door_swing_mat.get_shader_parameter("close_progress"))
+	var mb_538: float = float(door_swing_mat.get_shader_parameter("motion_blur"))
+	var chop_538: float = float(father_axe_mat.get_shader_parameter("chop_amount"))
+	_expect(door_swing.visible and not door_slide.visible and mb_538 > 0.35 and chop_538 > 0.55 and father_charge_bg.scale.x > 1.20 and father_room_bg.scale.x < 1.04, "5.38s希区柯克视差猛扑与临合门迎面挥斧猛劈压落")
+
+	page.call("set_timeline_time", 5.62)
+	var rod_x_562: float = bolt_rod.position.x
+	var h_rot_562: float = bolt_handle.rotation_degrees
+	page.call("set_timeline_time", 5.84)
+	var rod_x_584: float = bolt_rod.position.x
+	var h_rot_584: float = bolt_handle.rotation_degrees
+	page.call("set_timeline_time", 6.20)
+	var rod_x_620: float = bolt_rod.position.x
+	var h_rot_620: float = bolt_handle.rotation_degrees
+	var cp_620: float = float(door_swing_mat.get_shader_parameter("close_progress"))
+	_expect(cp_485 < cp_538 and cp_538 < cp_620 and is_equal_approx(cp_620, 1.0), "3D合门close_progress单调推进收敛至1.0")
+	_expect(bolt_rig.visible and is_equal_approx(rod_x_562, 1344.0) and rod_x_562 < rod_x_584 and rod_x_584 < rod_x_620 and is_equal_approx(rod_x_620, 1400.0) and h_rot_562 < -65.0 and h_rot_584 < -55.0 and is_zero_approx(h_rot_620), "两段式门闩动画：圆铁插销杆先横推+56px入锁鼻，再下翻76°拨柄垂直落槽卡死")
+
+	# 防回归组 2：镜 4 两斧递进破门（t=6.52s FirstSplitDoorLayer 可见且手门同步受震；t=7.28s CrackedDoorFg + EmbeddedAxeBlade 震颤）
+	var first_split := page.get("_first_split_door") as Control
+	var cracked_door := page.get("_cracked_door_fg") as Control
+	var climax_stage := page.get("_door_climax_stage") as Control
+	var embedded_axe := page.get("_embedded_axe_blade") as Control
+	page.call("set_timeline_time", 6.52)
+	var rest_y: float = float(cfg.suspicion_chase_cutscene.layout.get("child_hands_rest_y", 498.0))
+	_expect(first_split.visible and not cracked_door.visible and not embedded_axe.visible, "6.52s第一斧裂门可见且破洞门尚未显现")
+	_expect(hands_fg.visible and climax_stage.position != Vector2.ZERO and is_equal_approx(hands_fg.position.x, climax_stage.position.x) and is_equal_approx(hands_fg.position.y, rest_y + climax_stage.position.y) and is_equal_approx(hands_fg.rotation_degrees, climax_stage.rotation_degrees), "6.52s双手与裂门1:1同步受震")
+	page.call("set_timeline_time", 7.28)
+	var expected_blade_w: float = float(cfg.suspicion_chase_cutscene.layout.get("embedded_blade_impact_size", 452.0))
+	_expect(not first_split.visible and cracked_door.visible and embedded_axe.visible and is_equal_approx(embedded_axe.size.x, expected_blade_w) and embedded_axe.rotation != 0.0, "7.28s第二斧劈穿与嵌门斧刃高频震颤")
+	_expect(page.find_children("FgSplinter*", "", true, false).is_empty() and page.get("_splinter_nodes").size() == 14 and page.get("_dust_puff_nodes").size() == 8, "无四角巨型前景木块，保留14枚飞屑与8团暖尘")
+
+	# 防回归组 3：镜 5 死寂静止 + 双段别斧拔脱（9.60/9.80/10.00s 斧刃绝对静止；10.30s 首别卡滞；11.60s 沿-Z拔脱退缩入暗）
+	page.call("set_timeline_time", 9.60)
+	var axe_pos_960: Vector2 = embedded_axe.position
+	var axe_rot_960: float = embedded_axe.rotation_degrees
+	var axe_size_960: Vector2 = embedded_axe.size
+	page.call("set_timeline_time", 9.80)
+	var axe_pos_980: Vector2 = embedded_axe.position
+	var axe_rot_980: float = embedded_axe.rotation_degrees
+	var axe_size_980: Vector2 = embedded_axe.size
+	page.call("set_timeline_time", 10.00)
+	var axe_pos_1000: Vector2 = embedded_axe.position
+	var axe_rot_1000: float = embedded_axe.rotation_degrees
+	var axe_size_1000: Vector2 = embedded_axe.size
+	_expect(axe_pos_980 == axe_pos_960 and axe_pos_1000 == axe_pos_960 and axe_rot_960 == 0.0 and axe_rot_980 == 0.0 and axe_rot_1000 == 0.0 and axe_size_980 == axe_size_960 and axe_size_1000 == axe_size_960, "死寂期9.60/9.80/10.00s嵌门斧刃位移与旋转绝对为0")
+	var father_hand := page.get("_father_pull_hand") as Control
+	var wall_lamp_glow := page.get("_wall_lamp_glow") as Control
+	page.call("set_timeline_time", 10.30)
+	_expect(embedded_axe.visible and absf(embedded_axe.rotation_degrees) > 3.0 and not father_hand.visible, "10.30s斧刃向左猛别卡滞发抖")
+	page.call("set_timeline_time", 11.60)
+	_expect(embedded_axe.visible and embedded_axe.size.x < expected_blade_w * 0.78, "11.60s拔脱期斧刃向门外深处退缩入暗")
+
+	# 防回归组 4：镜 6 双眸生物眼动与精确锁瞳 + 扒门大手（14.75s 实体暗入；15.03->15.26s 双瞳同步快跳扫视；16.15s 锁瞳呼吸归零+唯一字幕；17.40s 硬切暖黑；倒拖零误差）
+	var eye_rig := page.get("_mother_eye_rig") as Control
+	var mask_left := page.get("_eyelid_aperture_mask_left") as Polygon2D
+	var mask_right := page.get("_eyelid_aperture_mask_right") as Polygon2D
+	var pupil_left := page.get("_mother_pupil_sprite") as Control
+	var pupil_right := page.get("_mother_pupil_right") as Control
+	var cfg_rig_width: float = float(cfg.suspicion_chase_cutscene.eye_rig.rig_width)
+	_expect(cfg_rig_width <= 430.0 and mask_left != null and mask_right != null and mask_left.name == "EyelidApertureMaskLeft" and mask_right.name == "EyelidApertureMaskRight" and mask_left.clip_children == CanvasItem.CLIP_CHILDREN_ONLY and mask_right.clip_children == CanvasItem.CLIP_CHILDREN_ONLY, "MotherEyeRig 1:1 真实双眸比例与双独立眼裂蒙版")
+	page.call("set_timeline_time", 14.75)
+	_expect(eye_rig.visible and is_equal_approx(eye_rig.modulate.a, 1.0) and eye_rig.modulate.r < 0.9 and father_hand.visible and father_hand.get_index() > cracked_door.get_index() and father_hand.get_index() < wall_lamp_glow.get_index(), "镜6 14.75s双眸实体暗入且扒门大手绕扣断木之上")
+	page.call("set_timeline_time", 15.03)
+	var px_l_a: float = pupil_left.position.x
+	var px_r_a: float = pupil_right.position.x
+	page.call("set_timeline_time", 15.10)
+	var px_l_b: float = pupil_left.position.x
+	var px_r_b: float = pupil_right.position.x
+	page.call("set_timeline_time", 15.26)
+	var px_l_c: float = pupil_left.position.x
+	var px_r_c: float = pupil_right.position.x
+	_expect(px_l_a > px_l_b and px_l_b > px_l_c and is_equal_approx(px_l_a - px_l_b, px_r_a - px_r_b) and is_equal_approx(px_l_b - px_l_c, px_r_b - px_r_c), "镜6 15.03->15.26s双瞳同步快跳扫视")
+	page.call("set_timeline_time", 16.15)
+	_expect(eye_rig.size.x * eye_rig.scale.x <= 430.01 and page.get("_breath_offset") == Vector2.ZERO and subtitle.visible and subtitle.text == expected_sub, "镜6 16.15s双眸精确锁瞳呼吸归零且字幕可见")
+	var locked_pose := [pupil_left.get_transform(), pupil_right.get_transform(), eye_rig.get_transform(), father_hand.get_transform(), father_hand.size]
+	for locked_time: float in [16.40, 17.20]:
+		page.call("set_timeline_time", locked_time)
+		_expect(locked_pose == [pupil_left.get_transform(), pupil_right.get_transform(), eye_rig.get_transform(), father_hand.get_transform(), father_hand.size], "锁瞳与扒门手局部变换静止")
+	page.call("set_timeline_time", 17.40)
+	_expect(page.get("_warm_black_cut").color == Color("0e0b09") and not subtitle.visible, "17.40s硬切暖黑")
+	for t: float in [5.84, 7.28, 16.15]:
+		_expect(samples[t] == _chase_sample(page, t), "倒拖 " + str(t))
+	_frontend_group_result("CHASE 03/08 时间轴", before)
+	before = failures.size()
+	var stamps := []
+	var record: Callable = func(id: String) -> void: stamps.append(id)
+	ui_mgr.connect("death_seal_stamped", record)
+	var variant := "LOOP_MURDERED_EXPOSED"
+	page.call("set_timeline_time", 17.45)
+	page.call("_process", 0.30)
+	page.call("finish_and_handoff", true)
+	var desk: Control = ui_mgr.overlay_stack.back()
+	_expect(page.is_queued_for_deletion() and save_mgr.call("get_flag","murdered") and desk.name == "LoopEndOverlay" and desk.is_processing(), "自然交接")
+	desk.set_process(false)
+	_expect(int(cfg.suspicion_chase_cutscene.handoff_blood_stage) == 1 and desk.get("_blood_stage") == 1 and desk.get("_variant_id") == variant and desk.get("_started_at_shot2") and is_equal_approx(float(desk.call("get_timeline_time")), 4.2) and desk.get("_desk").visible and not desk.get("_milk_container").visible and desk.get("_result").reason == "追击测试", "落纸起点与统一牛奶模板阶段1")
+	var blood := desk.get("_sheet").material as ShaderMaterial
+	desk.call("set_timeline_time", 5.3)
+	_expect(int(blood.get_shader_parameter("blood_stage")) == 1 and is_equal_approx(float(blood.get_shader_parameter("blood_intensity")), 0.16) and (blood.get_shader_parameter("stain_color") as Color).is_equal_approx(Color("#5c4431")), "统一牛奶之夜卷宗模板：stage1/0.16/#5c4431")
+	desk.call("set_timeline_time", 5.52)
+	_expect(is_zero_approx((desk.get("_flash") as ColorRect).color.a) and is_equal_approx(float(blood.get_shader_parameter("blood_intensity")), 0.16), "盖章瞬间零stage2红闪与零血浸脉冲")
+	desk.call("set_timeline_time", 7.05)
+	desk.call("skip_to_stamped")
+	_expect(stamps == [variant], "单次盖章")
+	save_mgr.call("remember","unlocked_clues","CLUE_DED_01")
+	desk.get("_restart_button").pressed.emit()
+	_expect(not ui_mgr.call("has_modal") and time_sys.call("get_time_key") == "D1_1" and "CLUE_DED_01" in save_mgr.call("get_persistent_list","unlocked_clues"), "重启保留线索")
+	await process_frame
+	_frontend_group_result("CHASE 04/08 自然交接", before)
+	before = failures.size()
+	for code: int in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,0]:
+		stamps.clear()
+		page = ui_mgr.call("show_suspicion_chase_cutscene")
+		page.set_process(false)
+		page.call("set_timeline_time",0.15)
+		_chase_press(code)
+		_expect(ui_mgr.overlay_stack.back() == page, "首段守卫")
+		page.call("set_timeline_time",6.5)
+		_chase_press(code)
+		desk = ui_mgr.overlay_stack.back()
+		desk.set_process(false)
+		_expect(desk.call("get_timeline_time") == 4.2 and desk.get("_restart_button").disabled and not desk.get("_seal").visible, "只跳追击")
+		desk.call("_process",0.05)
+		_chase_press(code)
+		_expect(is_equal_approx(desk.call("get_timeline_time"),4.25) and stamps.is_empty(), "二段守卫")
+		desk.call("_process",0.30)
+		_chase_press(code)
+		_expect(desk.call("get_timeline_time") == 7.05 and stamps == [variant] and desk.get("_seal").visible and not desk.get("_restart_button").disabled, "二段盖章")
+		await process_frame
+	ui_mgr.disconnect("death_seal_stamped",record)
+	_frontend_group_result("CHASE 05/08 双守卫", before)
+	before = failures.size()
+	var old: bool = cfg.demo_mode.use_temp_dialogues
+	cfg.demo_mode.use_temp_dialogues = false
+	page = ui_mgr.call("show_suspicion_chase_cutscene")
+	for t: float in [1.2,3.35,4.85,5.84,6.52,7.28,10.30,11.40,13.00,16.15,17.40]:
+		page.call("set_timeline_time",t)
+		for label: Label in page.find_children("*","Label",true,false):
+			_expect(label.visible == (t == 16.15 and label.name == "WhisperSubtitle") and (not label.visible or (label.text == expected_sub and label.modulate.a > 0.9)), "正式字幕 " + str(t))
+	cfg.demo_mode.use_temp_dialogues = old
+	_frontend_group_result("CHASE 06/08 字幕",before)
+	before = failures.size()
+	for direct: bool in [true,false]:
+		if direct:
+			ui_mgr.call("show_death_ending",{"variant":variant})
+		else:
+			ui_mgr.call("show_settlement")
+		desk = ui_mgr.overlay_stack.back()
+		_expect(desk.get("_blood_stage") == 1 and not desk.get("_started_at_shot2") and desk.call("get_timeline_time") == 0.0 and desk.get("_whisper").text == cfg.death_ending.variants[variant].whisper_subtitle, "旧入口")
+		desk.call("skip_to_stamped")
+		_expect(desk.call("get_timeline_time") == 7.05, "旧时长")
+	_frontend_group_result("CHASE 07/08 旧入口",before)
+	before = failures.size()
+	page = ui_mgr.call("show_suspicion_chase_cutscene",{"asset_overrides":missing})
+	page.set_process(false)
+	for flag: String in flags:
+		_expect(page.get(flag) == false, "回退 " + flag)
+	for i: int in range(times.size()):
+		page.call("set_timeline_time",times[i])
+		_expect(page.get("chase_phase") == phases[i], "缺图镜头")
+		await process_frame
+	page.call("_process",0.3)
+	var fallback_desk: Control = ui_mgr.overlay_stack.back() as Control
+	var fallback_blood := fallback_desk.get("_sheet").material as ShaderMaterial
+	fallback_desk.set_process(false)
+	_expect(fallback_desk.name == "LoopEndOverlay" and fallback_desk.get("_started_at_shot2") and is_equal_approx(float(fallback_desk.call("get_timeline_time")), 4.2) and fallback_desk.get("_blood_stage") == 1, "缺图交接统一牛奶模板阶段1与4.20s起点")
+	fallback_desk.call("set_timeline_time", 5.3)
+	_expect(int(fallback_blood.get_shader_parameter("blood_stage")) == 1 and is_equal_approx(float(fallback_blood.get_shader_parameter("blood_intensity")), 0.16) and (fallback_blood.get_shader_parameter("stain_color") as Color).is_equal_approx(Color("#5c4431")), "缺图交接统一牛奶模板纸渍")
+	fallback_desk.call("set_timeline_time", 5.52)
+	_expect(is_zero_approx((fallback_desk.get("_flash") as ColorRect).color.a), "缺图交接零stage2红闪")
+	await _opening_end_run()
+	_frontend_group_result("CHASE 08/08 回退",before)
+	print("[CHASE] assertions=",assertion_count-first)

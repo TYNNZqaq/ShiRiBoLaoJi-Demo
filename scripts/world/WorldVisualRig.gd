@@ -32,6 +32,7 @@ func build(target: Node2D) -> void:
 	for pair: Array in [["BasemapPatchLayer", -98], ["LightingFXBack", -90], ["NarrativeStateLayer", -85], ["PuddleLayer", -50], ["GroundFeedbackLayer", -40], ["LightingFXFront", 1350]]:
 		_layer(String(pair[0]), int(pair[1]))
 	_build_basemap_patches()
+	_build_split_layers()
 	_build_cutaway()
 	narrative = preload("res://scripts/world/WorldNarrativeStates.gd").new()
 	add_child(narrative)
@@ -83,23 +84,59 @@ func _resolve_ref(section: String) -> Array:
 	return value if value is Array else []
 
 
+func _array_to_rect(raw: Variant) -> Rect2:
+	if raw is Array and (raw as Array).size() == 4:
+		var arr: Array = raw as Array
+		var w: float = float(arr[2])
+		var h: float = float(arr[3])
+		if w > 0.0 and h > 0.0:
+			return Rect2(float(arr[0]), float(arr[1]), w, h)
+	return Rect2()
+
+
+func _resolve_cutaway_entry(entry: Variant, night: bool, default_z: int) -> Dictionary:
+	if entry is Array:
+		return {"rect": _array_to_rect(entry), "z_index": default_z}
+	if entry is Dictionary:
+		var dict: Dictionary = entry as Dictionary
+		var period_key: String = "night" if night else "day"
+		var raw_rect: Variant = dict.get(period_key) if dict.has(period_key) else dict.get("rect", [])
+		var z_val: int = int(dict.get(period_key + "_z", dict.get("z_index", default_z)))
+		return {"rect": _array_to_rect(raw_rect), "z_index": z_val}
+	if entry is Rect2:
+		return {"rect": entry as Rect2, "z_index": default_z}
+	return {"rect": Rect2(), "z_index": default_z}
+
+
 func _build_cutaway() -> void:
 	var rules: Dictionary = GameConfig.get_section("cutaway_occlusion")
 	var regions: Array = rules.get("scenes", {}).get(String(world.get("world_kind")), [])
 	if not bool(rules.get("enabled", false)) or regions.is_empty():
 		return
-	var layer: Node2D = _layer("CutawayOcclusionLayer", int(rules.get("z_index", 1320)))
-	for entry: Array in regions:
-		var rect: Rect2 = Rect2(float(entry[0]),float(entry[1]),float(entry[2]),float(entry[3]))
+	var default_z: int = int(rules.get("z_index", 1320))
+	var feather: float = float(rules.get("feather_px", 2))
+	var layer: Node2D = _layer("CutawayOcclusionLayer", default_z)
+	for index: int in range(regions.size()):
+		var entry: Variant = regions[index]
+		if not (entry is Array or entry is Dictionary):
+			continue
+		var resolved: Dictionary = _resolve_cutaway_entry(entry, false, default_z)
+		var rect: Rect2 = resolved["rect"]
 		var sprite: Sprite2D = Sprite2D.new()
 		sprite.name = "Occluder_%d" % layer.get_child_count()
 		sprite.centered = false
+		sprite.z_as_relative = false
+		sprite.z_index = int(resolved["z_index"])
 		sprite.position = rect.position
+		sprite.visible = rect.has_area()
+		sprite.set_meta("cutaway_index", index)
+		sprite.set_meta("cutaway_entry", entry)
+		sprite.set_meta("default_z", default_z)
 		sprite.set_meta("source_rect", rect)
 		var mat: ShaderMaterial = ShaderMaterial.new()
 		mat.shader = preload("res://shaders/cutaway_occluder.gdshader")
-		mat.set_shader_parameter("feather_px", float(rules.get("feather_px", 2)))
-		mat.set_shader_parameter("uv_rect", Vector4(rect.position.x/3024.0, rect.position.y/1296.0, rect.end.x/3024.0, rect.end.y/1296.0))
+		mat.set_shader_parameter("feather_px", feather)
+		mat.set_shader_parameter("uv_rect", Vector4(rect.position.x / 3024.0, rect.position.y / 1296.0, rect.end.x / 3024.0, rect.end.y / 1296.0))
 		sprite.material = mat
 		layer.add_child(sprite)
 
@@ -116,18 +153,43 @@ func _update_cutaway(night: bool, transition: bool) -> void:
 			old.queue_free()
 		var snapshot: Node2D = layer.duplicate() as Node2D
 		snapshot.name = "CutawayCrossfadeSnapshot"
+		snapshot.z_as_relative = false
 		snapshot.z_index = layer.z_index + 1
+		for child: Node in snapshot.get_children():
+			var snap_sp := child as Sprite2D
+			if snap_sp != null:
+				snap_sp.z_as_relative = false
+				snap_sp.z_index += 1
+				if snap_sp.material != null:
+					snap_sp.material = snap_sp.material.duplicate()
 		world.add_child(snapshot)
 		var fade: Tween = create_tween().bind_node(snapshot)
-		fade.tween_property(snapshot,"modulate:a",0.0,float(config.get("time_crossfade_sec",0.45)))
+		fade.tween_property(snapshot, "modulate:a", 0.0, float(config.get("time_crossfade_sec", 0.45)))
 		fade.tween_callback(snapshot.queue_free)
+	var rules: Dictionary = GameConfig.get_section("cutaway_occlusion")
+	var regions: Array = rules.get("scenes", {}).get(String(world.get("world_kind")), [])
+	var default_z: int = int(rules.get("z_index", layer.z_index))
 	var source: Sprite2D = world.get_node("BackgroundNight" if night else "BackgroundDay") as Sprite2D
 	for sprite: Sprite2D in layer.get_children():
+		var idx: int = int(sprite.get_meta("cutaway_index", -1))
+		var entry: Variant = regions[idx] if (idx >= 0 and idx < regions.size()) else sprite.get_meta("cutaway_entry", sprite.get_meta("source_rect", Rect2()))
+		var resolved: Dictionary = _resolve_cutaway_entry(entry, night, int(sprite.get_meta("default_z", default_z)))
+		var rect: Rect2 = resolved["rect"]
+		var active: bool = rect.has_area()
+		sprite.visible = active
+		sprite.position = rect.position
+		sprite.z_as_relative = false
+		sprite.z_index = int(resolved["z_index"])
+		sprite.set_meta("cutaway_entry", entry)
+		sprite.set_meta("source_rect", rect)
 		var atlas: AtlasTexture = AtlasTexture.new()
 		atlas.atlas = source.texture
-		atlas.region = sprite.get_meta("source_rect")
+		atlas.region = rect if active else Rect2(rect.position, Vector2.ZERO)
 		atlas.filter_clip = true
 		sprite.texture = atlas
+		var mat := sprite.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("uv_rect", Vector4(rect.position.x / 3024.0, rect.position.y / 1296.0, rect.end.x / 3024.0, rect.end.y / 1296.0))
 		sprite.modulate = Color.WHITE if night else grade_color()
 		# Match the basemap snapshot's incoming/outgoing grading during crossfade.
 	if transition:
@@ -306,6 +368,7 @@ func on_time_changed(_day: int, slot: int, night: bool, first: bool) -> void:
 	overlay.color = grade
 	overlay.visible = not night and not grade.is_equal_approx(Color.WHITE)
 	_update_basemap_patches(night, crossfade_snapshot)
+	_update_split_layers(night, crossfade_snapshot != null)
 	_update_foreground()
 	narrative.refresh(grade)
 	weather.apply(world, TimeSystem.is_rain_day(), not weather.outdoor)
@@ -334,7 +397,8 @@ func _includes(values: Array, value: int) -> bool:
 
 func grade_color() -> Color:
 	var rgb: Array = config.get("slot_grade",{}).get(str(TimeSystem.current_slot),[1,1,1])
-	return Color(float(rgb[0]),float(rgb[1]),float(rgb[2]))
+	var tint := Color(float(rgb[0]),float(rgb[1]),float(rgb[2]))
+	return tint * Color(0.68,0.74,0.80) if weather.outdoor and TimeSystem.is_rain_day() and not TimeSystem.is_night_slot() else tint
 
 
 func on_actor_added(node: Node) -> void:
@@ -347,28 +411,44 @@ func on_actor_added(node: Node) -> void:
 		_bind_actor(node)
 
 
+func _actor_visual_sprite(actor: Node) -> Node2D:
+	if actor.has_method("get_visual_sprite"):
+		return actor.call("get_visual_sprite") as Node2D
+	return actor.get_node_or_null("AnimatedSprite2D" if actor is PlayerZhiyong else "AvatarSprite") as Node2D
+
+
 func _bind_actor(node: Node) -> void:
+	node.set_meta("outdoor", weather.outdoor)
 	if not is_instance_valid(node) or node.has_meta("_visual_rig_bound"):
 		return
 	node.set_meta("_visual_rig_bound",true)
-	var is_player: bool = node.has_node("AnimatedSprite2D")
-	var sprite: Node2D = node.get_node("AnimatedSprite2D" if is_player else "AvatarSprite") as Node2D
-	if is_player or bool(node.get("uses_idle_texture")):
+	var is_player: bool = node is PlayerZhiyong
+	var sprite: Node2D = _actor_visual_sprite(node)
+	if sprite == null:
+		return
+	var uses_action_sheet: bool = not is_player and bool(node.get("uses_action_sheet"))
+	if is_player or bool(node.get("uses_idle_texture")) or uses_action_sheet:
 		var mat: ShaderMaterial = ShaderMaterial.new()
 		mat.shader = ACTOR_SHADER
 		var settings: Dictionary = config.get("character_shader",{})
-		mat.set_shader_parameter("foot_local_y",float(settings.get("player_foot_local_y" if is_player else "npc_foot_local_y",190 if is_player else 364)))
+		var foot_local_y: float = float(settings.get("player_foot_local_y" if is_player else "npc_foot_local_y",190 if is_player else 364))
+		if not is_player and node.has_method("get_shader_foot_local_y"):
+			foot_local_y = float(node.call("get_shader_foot_local_y"))
+		mat.set_shader_parameter("foot_local_y", foot_local_y)
 		mat.set_shader_parameter("rim_width_px",float(settings.get("rim_width_px",6)))
 		if not is_player:
 			var random: RandomNumberGenerator = RandomNumberGenerator.new()
 			random.seed = String(node.get("npc_id")).hash()
 			var periods: Array = settings.get("breath_period_range",[2.8,3.6])
-			mat.set_shader_parameter("breath_amp",float(settings.get("breath_amp",0.008)))
+			mat.set_shader_parameter("breath_amp",0.0 if uses_action_sheet else float(settings.get("breath_amp",0.008)))
 			mat.set_shader_parameter("breath_speed",TAU/random.randf_range(float(periods[0]),float(periods[1])))
 			mat.set_shader_parameter("breath_phase",random.randf()*TAU)
 		sprite.material = mat
+		if uses_action_sheet:
+			# 隐藏静态节点保留旧材质检测契约，实际受光由 AnimatedAvatar 驱动。
+			node.get_node("AvatarSprite").material = mat
 	var reflection: Node2D
-	if is_player:
+	if sprite is AnimatedSprite2D:
 		var animated: AnimatedSprite2D = AnimatedSprite2D.new()
 		animated.sprite_frames = sprite.get("sprite_frames")
 		reflection = animated
@@ -401,7 +481,9 @@ func sync_all_actors() -> void:
 
 
 func _sync_actor(actor: Node2D) -> void:
-	var sprite: Node2D = actor.get_node("AnimatedSprite2D" if actor.has_node("AnimatedSprite2D") else "AvatarSprite") as Node2D
+	var sprite: Node2D = _actor_visual_sprite(actor)
+	if sprite == null:
+		return
 	var mat: ShaderMaterial = sprite.material as ShaderMaterial
 	if mat != null:
 		var strongest: float = 0.0
@@ -433,7 +515,7 @@ func _sync_actor(actor: Node2D) -> void:
 	reflection.set("flip_h",sprite.get("flip_h"))
 	if sprite is AnimatedSprite2D:
 		reflection.set("animation",sprite.animation)
-		reflection.set("frame",sprite.frame)
+		(reflection as AnimatedSprite2D).set_frame_and_progress(sprite.frame, sprite.frame_progress)
 
 
 func update_frame(camera: Camera2D) -> void:
@@ -531,3 +613,127 @@ func _on_approach(target: Vector2) -> void:
 	tween.tween_property(ring,"scale",ring.scale*(0.85/1.25),duration)
 	tween.tween_property(ring,"modulate:a",0.0,duration)
 	tween.chain().tween_callback(ring.queue_free)
+
+var _focus_title := ""
+
+
+func _build_split_layers() -> void:
+	var layer := _layer("SplitDepthLayer", 0)
+	for entry: Dictionary in _resolve_ref("split_depth_layers"):
+		var sprite := Sprite2D.new()
+		sprite.centered = false
+		sprite.name = entry.id
+		sprite.z_as_relative = false
+		sprite.set_meta("entry", entry)
+		layer.add_child(sprite)
+		var mat := ShaderMaterial.new()
+		sprite.material = mat
+		match entry.mode:
+			"sway":
+				mat.shader = preload("res://shaders/world_wind_sway.gdshader")
+				mat.set_shader_parameter("anchor_mode", float(entry.anchor))
+				mat.set_shader_parameter("sway_phase", float(sprite.get_index()) * 1.7)
+				var patch := Sprite2D.new()
+				patch.name = entry.id + "_clean_bg"
+				patch.centered = false
+				for key: String in ["day", "night"]:
+					patch.set_meta(key + "_path", entry[key + "_clean"])
+				world.get_node("BasemapPatchLayer").add_child(patch)
+				sprite.set_meta("patch", patch)
+			"crt_glow":
+				mat.shader = preload("res://shaders/world_crt_flicker.gdshader")
+			_:
+				mat.shader = preload("res://shaders/world_prop_highlight.gdshader")
+				mat.set_shader_parameter("highlight_strength", 0.0)
+
+
+func _update_split_layers(night: bool, transition: bool) -> void:
+	var split_layer: Node2D = world.get_node_or_null("SplitDepthLayer") as Node2D
+	if split_layer == null:
+		return
+	var fade_sec: float = float(config.get("time_crossfade_sec", 0.45))
+	if transition:
+		var old_snap: Node = world.get_node_or_null("SplitDepthCrossfadeSnapshot")
+		if old_snap != null:
+			world.remove_child(old_snap)
+			old_snap.queue_free()
+		var snapshot := Node2D.new()
+		snapshot.name = "SplitDepthCrossfadeSnapshot"
+		snapshot.z_as_relative = false
+		snapshot.z_index = 0
+		for sprite: Sprite2D in split_layer.get_children():
+			if not sprite.visible or sprite.texture == null:
+				continue
+			var snap_sp := Sprite2D.new()
+			snap_sp.name = sprite.name + "_Snapshot"
+			snap_sp.centered = sprite.centered
+			snap_sp.texture = sprite.texture
+			snap_sp.position = sprite.position
+			snap_sp.scale = sprite.scale
+			snap_sp.z_as_relative = false
+			snap_sp.z_index = sprite.z_index
+			snap_sp.self_modulate = sprite.self_modulate
+			snap_sp.modulate = sprite.modulate
+			if sprite.material != null:
+				snap_sp.material = sprite.material.duplicate()
+			snapshot.add_child(snap_sp)
+		if snapshot.get_child_count() > 0:
+			world.add_child(snapshot)
+			var fade: Tween = create_tween().bind_node(snapshot)
+			fade.tween_property(snapshot, "modulate:a", 0.0, fade_sec)
+			fade.tween_callback(snapshot.queue_free)
+		else:
+			snapshot.free()
+	var key := "night" if night else "day"
+	var storm: bool = TimeSystem.is_rain_day()
+	for sprite: Sprite2D in split_layer.get_children():
+		if sprite.has_meta("alpha_tween"):
+			var prev_tw := sprite.get_meta("alpha_tween") as Tween
+			if prev_tw != null:
+				prev_tw.kill()
+		var e: Dictionary = sprite.get_meta("entry")
+		var rect: Array = e[key + "_rect"]
+		sprite.texture = load(e[key])
+		sprite.position = Vector2(rect[0], rect[1])
+		sprite.z_index = int(e[key + "_z"])
+		sprite.self_modulate = Color.WHITE if night else grade_color()
+		var mat := sprite.material as ShaderMaterial
+		if e.mode == "sway":
+			var clean: Array = e[key + "_clean_rect"]
+			var patch: Sprite2D = sprite.get_meta("patch")
+			patch.position = Vector2(clean[0], clean[1])
+			mat.set_shader_parameter("sway_amp_px", e.amp * (2.2 if storm else 1.0))
+			mat.set_shader_parameter("sway_freq", e.freq * (1.6 if storm else 1.0))
+			sprite.visible = true
+			sprite.modulate.a = 1.0
+		elif e.mode == "crt_glow":
+			mat.set_shader_parameter("screen_active", float(night))
+			sprite.visible = night
+			if transition and night:
+				sprite.modulate.a = 0.0
+				var tw := sprite.create_tween()
+				sprite.set_meta("alpha_tween", tw)
+				tw.tween_property(sprite, "modulate:a", 1.0, fade_sec)
+			else:
+				sprite.modulate.a = 1.0
+		else:
+			sprite.visible = true
+			sprite.modulate.a = 1.0
+
+
+func set_focused_hotspot_title(title: String) -> void:
+	if title == _focus_title:
+		return
+	_focus_title = title
+	for sprite: Sprite2D in world.get_node("SplitDepthLayer").get_children():
+		var e: Dictionary = sprite.get_meta("entry")
+		if not e.has("hotspot_match"):
+			continue
+		if sprite.has_meta("highlight_tween"):
+			(sprite.get_meta("highlight_tween") as Tween).kill()
+		var tween := sprite.create_tween()
+		sprite.set_meta("highlight_tween", tween)
+		var mat := sprite.material as ShaderMaterial
+		var start: float = mat.get_shader_parameter("highlight_strength")
+		tween.tween_method(func(value: float) -> void: mat.set_shader_parameter("highlight_strength", value),
+			start, 0.22 if title.contains(e.hotspot_match) else 0.0, 0.18)

@@ -163,6 +163,8 @@ func try_replace_task_at(slot_index: int) -> bool:
 
 
 func has_pending_forced_event() -> bool:
+	if UIManager.gm_suppress_forced_events:
+		return false
 	if GameConfig.is_demo_mode() and bool(GameConfig.get_demo_config().get("suppress_forced_events", true)):
 		return false
 	for event: Dictionary in get_available_events():
@@ -353,6 +355,11 @@ func resolve_action(context: Dictionary) -> Dictionary:
 			if not LoopSaveManager.buy_tape():
 				return {"success": false, "message": "余额不足，或本轮已购买"}
 			return {"success": true, "message": "已购买磁带播放器", "settlement": true}
+		"shop_inspect":
+			spend_slot = false
+			# Shop-only speaker IDs must never enter the 31-person case roster.
+			npc_id = ""
+			message = "打量了一番店里的九十年代旧物件"
 		"sleep":
 			if TimeSystem.current_slot != 7:
 				return {"success": false, "message": "19:00 后才能睡觉；可先完成其他事项"}

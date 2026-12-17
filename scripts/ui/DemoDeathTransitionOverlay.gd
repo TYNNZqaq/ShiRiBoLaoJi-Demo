@@ -45,7 +45,7 @@ func is_mandatory() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if UIManager.overlay_stack.is_empty() or UIManager.overlay_stack.back() != self:
+	if UIManager.is_gm_open() or UIManager.overlay_stack.is_empty() or UIManager.overlay_stack.back() != self:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()

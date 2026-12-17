@@ -178,3 +178,25 @@ func show_location_stamp_now(id: String = "") -> void:
 	stamp_tween.tween_interval(float(settings.get("stamp_hold_sec", 0.9)))
 	stamp_tween.tween_property(stamp, "modulate:a", 0.0, float(settings.get("stamp_fade_sec", 0.5)))
 	stamp_tween.tween_callback(stamp.hide)
+
+
+func hide_location_stamp_now() -> void:
+	if stamp_tween != null:
+		stamp_tween.kill()
+	var stamp: Control = get_node_or_null("TransitionLayer/LocationStamp") as Control
+	if stamp != null:
+		stamp.hide()
+	var fade: ColorRect = get_node_or_null("TransitionLayer/FadeRect") as ColorRect
+	if fade != null:
+		fade.color.a = 0.0
+
+
+func trigger_suspicion_maxed_cutscene(reason: String = "", payload: Dictionary = {}) -> Control:
+	var merged: Dictionary = payload.duplicate(true)
+	if not reason.is_empty():
+		var res: Dictionary = merged.get("result", {}).duplicate(true)
+		res["reason"] = reason
+		merged["result"] = res
+	if bool(merged.get("skip_warning", false)) or bool(merged.get("skip_to_handoff", false)):
+		return UIManager.show_suspicion_chase_cutscene(merged)
+	return UIManager.show_suspicion_maxed_warning(merged)

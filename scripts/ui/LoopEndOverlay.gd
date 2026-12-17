@@ -41,8 +41,11 @@ var _variant_id: String = ""
 var _ending_id: String = ""
 var _is_death_mode: bool = false
 var _elapsed_sec: float = 0.0
+var _open_elapsed_sec: float = 0.0
 var _seal_signal_emitted: bool = false
 var _buttons_focus_set: bool = false
+var _blood_stage: int = 1
+var _started_at_shot2: bool = false
 var _viewport_size: Vector2 = Vector2(1920, 1080)
 
 var _backdrop: ColorRect
@@ -182,6 +185,9 @@ func configure_death_ending(payload: Dictionary = {}) -> void:
 	_assets.merge(payload.get("asset_overrides", {}), true)
 	_result = LoopSaveManager.get_ending_result().duplicate(true)
 	_result.merge(payload.get("result", {}), true)
+	_blood_stage = 1
+	_started_at_shot2 = bool(payload.get("start_at_shot2", false))
+	_open_elapsed_sec = 0.0
 	var inferred: String = "LOOP_SLEEP_UNSOLVED"
 	if bool(_result.get("is_demo_death", false)):
 		inferred = "DEMO_DEATH_6_TASKS"
@@ -206,7 +212,7 @@ func configure_death_ending(payload: Dictionary = {}) -> void:
 		child.queue_free()
 	_build_death_sequence()
 	set_process(true)
-	set_timeline_time(0.0)
+	set_timeline_time(_time("shot1_end_sec") if _started_at_shot2 else 0.0)
 	if bool(payload.get("skip_to_stamped", false)):
 		skip_to_stamped()
 
@@ -249,7 +255,7 @@ func _build_death_sequence() -> void:
 	_sheet.pivot_offset = _sheet.size * 0.5
 	_blood_material = ShaderMaterial.new()
 	_blood_material.shader = load("res://shaders/clue_blood_stage.gdshader") as Shader
-	_blood_material.set_shader_parameter("blood_stage", 1)
+	_blood_material.set_shader_parameter("blood_stage", _blood_stage)
 	_blood_material.set_shader_parameter("stain_color", _color("archive_stain"))
 	_sheet.material = _blood_material
 	_text_group = _control(_archive, "ArchiveTextGroup", _layout_rect("archive_rect"))
@@ -368,6 +374,7 @@ func _format_archive_body() -> String:
 func _process(delta: float) -> void:
 	if not _is_death_mode:
 		return
+	_open_elapsed_sec += delta
 	set_timeline_time(_elapsed_sec + delta)
 	if _elapsed_sec >= _time("total_duration_sec"):
 		set_process(false)
@@ -402,7 +409,8 @@ func set_timeline_time(t: float) -> void:
 	_text_group.position = _layout_rect("archive_rect").position
 	_text_group.scale = Vector2.ONE
 	_set_text_alpha(1.0, 1.0)
-	_blood_material.set_shader_parameter("blood_intensity", float(_motion["archive_blood_intensity"]) * _fraction(time, _time("shot2_drop_end_sec"), _time("shot2_blood_end_sec")))
+	var blood_val: float = float(_motion["archive_blood_intensity"]) * _fraction(time, _time("shot2_drop_end_sec"), _time("shot2_blood_end_sec"))
+	_blood_material.set_shader_parameter("blood_intensity", blood_val)
 	_seal.visible = time >= _time("stamp_impact_sec")
 	_seal.scale = Vector2.ONE
 	_seal.rotation_degrees = float(_layout["seal_rotation_deg"])
@@ -418,7 +426,7 @@ func set_timeline_time(t: float) -> void:
 	_dust.visible = false
 	_dust.scale = Vector2.ONE * float(_motion["dust_scale_start"])
 	_dust.modulate.a = 0.0
-	_flash.color.a = 0.0
+	_flash.color = Color(0.46, 0.08, 0.08, 0.0)
 	_fade.color.a = 0.0
 	_desk_background.modulate.a = 1.0
 	_button_bar.visible = time >= _time("buttons_fade_start_sec")
@@ -569,6 +577,10 @@ func get_timeline_time() -> float:
 	return _elapsed_sec
 
 
+func advance_open_guard(delta_sec: float) -> void:
+	_open_elapsed_sec += maxf(0.0, delta_sec)
+
+
 func _input(event: InputEvent) -> void:
 	# GUI STOP consumes left clicks before _unhandled_input; handle the same guarded shortcut here.
 	_try_skip(event)
@@ -579,9 +591,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _try_skip(event: InputEvent) -> void:
-	if not _is_death_mode or not is_visible_in_tree() or UIManager.overlay_stack.is_empty() or UIManager.overlay_stack.back() != self:
+	if UIManager.is_gm_open() or not _is_death_mode or not is_visible_in_tree() or UIManager.overlay_stack.is_empty() or UIManager.overlay_stack.back() != self:
 		return
-	if _elapsed_sec < float(_settings.get("skip_guard_sec", 0.22)) or _elapsed_sec >= _time("buttons_fade_end_sec"):
+	var guard_elapsed: float = _open_elapsed_sec if _started_at_shot2 else _elapsed_sec
+	if guard_elapsed < float(_settings.get("skip_guard_sec", 0.22)) or _elapsed_sec >= _time("buttons_fade_end_sec"):
 		return
 	var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	var pressed: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]

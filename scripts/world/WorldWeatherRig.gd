@@ -26,6 +26,11 @@ func build(target: Node2D, config: Dictionary) -> void:
 	var c: Array = settings.get("outdoor_tint", [0.12, 0.2, 0.3, 0.28])
 	tint.color = Color(float(c[0]), float(c[1]), float(c[2]), float(c[3]))
 	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tint.z_as_relative = false
+	tint.z_index = 1410
+	var rain_grade := ShaderMaterial.new()
+	rain_grade.shader = preload("res://shaders/world_rain_grade.gdshader")
+	tint.material = rain_grade
 	root.add_child(tint)
 	if outdoor:
 		for key: String in ["far", "near"]:
@@ -77,7 +82,8 @@ func build(target: Node2D, config: Dictionary) -> void:
 		var puddle: Sprite2D = Sprite2D.new()
 		puddle.name = "Puddle_%d" % puddle_rects.size()
 		puddle.centered = false
-		puddle.texture = _tex("tungsten_halo")
+		var mask := "res://assets/visual_polish/fx/fx_puddle_wet_mask.png"
+		puddle.texture = load(mask) if ResourceLoader.exists(mask) else _tex("tungsten_halo")
 		puddle.position = Vector2(float(rect[0]),float(rect[1]))
 		var size: Vector2 = Vector2(float(rect[2]),float(rect[3]))
 		puddle.scale = size / puddle.texture.get_size()
@@ -85,13 +91,13 @@ func build(target: Node2D, config: Dictionary) -> void:
 		var mat: ShaderMaterial = ShaderMaterial.new()
 		mat.shader = preload("res://shaders/world_puddle_ripple.gdshader")
 		var color: Color = Color("9fb7cc")
-		var intensity: float = 0.2
+		var slots: Array = []
 		for zone: Dictionary in config.get("light_zones", {}).get(String(world.get("world_kind")), []):
 			if String(zone.get("id", "")) == String(rect[4]):
 				color = Color(String(zone["color"]))
-				intensity = 0.45
+				slots = zone.get("slots", [])
 		mat.set_shader_parameter("glow_color", color)
-		mat.set_shader_parameter("intensity", intensity)
+		puddle.set_meta("slots", slots)
 		configure_ripple(mat)
 		puddle.material = mat
 		puddle_layer.add_child(puddle)
@@ -127,10 +133,18 @@ func _rain(def: Dictionary, pos: Vector2, extents: Vector2) -> CPUParticles2D:
 
 
 func apply(_target: Node2D, rain: bool, indoor: bool) -> void:
-	world.get_node("RainOverlay/OutdoorRainTint").visible = rain and not indoor
+	var tint := world.get_node("RainOverlay/OutdoorRainTint") as ColorRect
+	tint.visible = rain and not indoor
+	tint.material.set_shader_parameter("desaturation", 0.0 if TimeSystem.is_night_slot() else 0.24)
 	for particle: CPUParticles2D in particles:
 		particle.visible = rain
 		particle.emitting = rain
 	for clip: Control in windows:
 		clip.visible = rain
 	world.get_node("PuddleLayer").visible = rain and not indoor
+	for puddle: Sprite2D in world.get_node("PuddleLayer").get_children():
+		var lit := false
+		for slot: Variant in puddle.get_meta("slots", []):
+			if int(slot) == TimeSystem.current_slot:
+				lit = true
+		puddle.material.set_shader_parameter("lamp_reflect_strength", 0.48 if rain and lit and TimeSystem.is_night_slot() else 0.0)

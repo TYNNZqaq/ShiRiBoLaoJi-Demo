@@ -7,6 +7,8 @@ const INTERACTION_RADIUS: float = 330.0
 
 var payload: Dictionary = {}
 var title: String = ""
+var is_primary_focus := false
+var _lift := 0.0
 var nearby: bool = false
 var caption: Label
 var prompt: Label
@@ -43,9 +45,11 @@ func _ready() -> void:
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(caption)
 	prompt = Label.new()
-	prompt.text = "调 查"
+	prompt.text = "     调 查"
+	UIManager.dark_label(prompt)
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	prompt.position = Vector2(-12, 38)
-	prompt.size = Vector2(64, 40)
+	prompt.size = Vector2(110, 38)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_size_override("font_size", 20)
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -66,6 +70,8 @@ func _process(_delta: float) -> void:
 
 
 func refresh_proximity_prompt(immediate: bool = false) -> void:
+	if immediate and is_node_ready() and get_parent().get_parent() != null and get_parent().get_parent().has_method("_arbitrate_focus"):
+		get_parent().get_parent().call("_arbitrate_focus")
 	_layout_caption()
 	_refresh_caption(immediate)
 	_sync_visual_prompts()
@@ -75,7 +81,7 @@ func _refresh_caption(immediate: bool = false) -> void:
 	var player: PlayerZhiyong = get_tree().get_first_node_in_group("player") as PlayerZhiyong
 	nearby = player != null and player.get_interaction_distance_to(self) < INTERACTION_RADIUS
 	var should_show: bool = nearby and not UIManager.has_modal()
-	prompt.visible = should_show
+	prompt.visible = should_show and is_primary_focus
 	interaction_icon.visible = should_show and not interaction_icon_suppressed
 	if should_show == _proximity_shown and not immediate:
 		return
@@ -113,7 +119,7 @@ func _set_caption_slide(value: float) -> void:
 func _get_effective_prompt_y_offset() -> float:
 	# NPCs keep their existing head-top caption and prompt geometry.
 	if has_node("AvatarSprite"):
-		return 0.0
+		return -46.0
 	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	var close_to_head: bool = player != null and absf(player.global_position.x - global_position.x) < 160.0
 	var foot_y: float = float(player.call("get_foot_y")) if player != null else INF
@@ -130,6 +136,8 @@ func _player_head_y(player: Node2D) -> float:
 	if sprite == null or sprite.sprite_frames == null:
 		return float(player.call("get_foot_y")) - 255.0
 	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
+	if texture == null:
+		return float(player.call("get_foot_y")) - 255.0
 	if not texture.has_meta("_world_prompt_alpha_top"):
 		texture.set_meta("_world_prompt_alpha_top",texture.get_image().get_used_rect().position.y)
 	var top: float = float(texture.get_meta("_world_prompt_alpha_top")) + sprite.offset.y
@@ -145,12 +153,35 @@ func _layout_caption() -> void:
 	var text_width: float = font.get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption.get_theme_font_size("font_size")).x
 	caption.size = Vector2(clampf(ceilf(text_width) + 36.0,140.0,320.0),44.0)
 	var offset: float = _get_effective_prompt_y_offset()
-	caption.position = Vector2(-caption.size.x * 0.5,caption_base_y + offset + _caption_slide)
-	prompt.position.y = caption_base_y - 38.0 if has_node("AvatarSprite") else 38.0 + offset
-	if not has_node("AvatarSprite"):
-		var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
-		if player != null and absf(player.global_position.x-global_position.x)<160.0 and global_position.y+prompt.position.y+prompt.size.y>_player_head_y(player)-8.0:
-			prompt.position.y = caption.position.y - 40.0
+	caption.position = Vector2(-caption.size.x * 0.5,caption_base_y + offset + _caption_slide - 50.0 - _lift)
+	prompt.position = caption.position + Vector2(caption.size.x * 0.5 - 55, 50)
+
+
+func set_prompt_focus(primary: bool, occupied: Array) -> void:
+	is_primary_focus = primary
+	caption.text = title if primary else title.split(" · ")[0]
+	caption.self_modulate.a = 1.0 if primary else 0.72
+	caption_tag.self_modulate.a = caption.self_modulate.a
+	_lift = 0.0
+	_layout_caption()
+	var bounds := Rect2(global_position + caption.position - Vector2(12,2), Vector2(caption.size.x+24,94 if primary else 48))
+	for previous: Rect2 in occupied:
+		if bounds.intersects(previous):
+			_lift = maxf(_lift, bounds.end.y - previous.position.y + 6)
+	while true:
+		var clear := true
+		for previous: Rect2 in occupied:
+			if Rect2(bounds.position - Vector2(0,_lift), bounds.size).intersects(previous):
+				clear = false
+				break
+		if clear:
+			break
+		_lift += 38
+	bounds.position.y -= _lift
+	occupied.append(bounds)
+	_layout_caption()
+	prompt.visible = primary
+	_sync_visual_prompts()
 
 
 func _build_visual_prompts() -> void:
@@ -201,7 +232,8 @@ func _build_visual_prompts() -> void:
 	badge_e.name = "BadgeE"
 	badge_e.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge_e.z_as_relative = false
-	badge_e.z_index = 1500
+	badge_e.z_index = 1502
+	prompt.z_index = 1501
 	interaction_icon_suppressed = true
 	interaction_icon.hide()
 	distant_glint = _mark(String(config.get("glint_texture","")),"glint","DistantGlint",20)
@@ -239,7 +271,7 @@ func _sync_visual_prompts() -> void:
 	caption_tag.size = Vector2(caption.size.x+24.0,48.0)
 	caption_tag.visible = caption.visible
 	caption_tag.modulate.a = caption.modulate.a
-	badge_e.position = prompt.position+Vector2(-36,2)
+	badge_e.position = prompt.position+Vector2(6,3)
 	badge_e.visible = prompt.visible
 	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	var distance: float = float(player.call("get_interaction_distance_to",self)) if player != null else INF
@@ -256,22 +288,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if UIManager.has_modal():
 		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_E or event.keycode == KEY_E):
-		# 门口近处优先通行；其余区域只交给距离最近的交互点。
-		var player: PlayerZhiyong = get_tree().get_first_node_in_group("player") as PlayerZhiyong
-		if player == null or player.get_interaction_distance_to(self) >= INTERACTION_RADIUS or is_queued_for_deletion():
+		var player := get_tree().get_first_node_in_group("player") as PlayerZhiyong
+		var scene := get_parent().get_parent()
+		if scene != null and scene.has_method("_arbitrate_focus"):
+			scene.call("_arbitrate_focus")
+		if player == null or not is_primary_focus or is_queued_for_deletion():
 			return
-		var distance: float = player.get_interaction_distance_to(self)
-		var priority: int = _keyboard_priority_for(player)
-		for other: Node in get_tree().get_nodes_in_group("interact_hotspot"):
-			if other == self or not other is InteractHotspot or other.is_queued_for_deletion():
-				continue
-			var candidate: InteractHotspot = other as InteractHotspot
-			var other_distance: float = player.get_interaction_distance_to(candidate)
-			if other_distance >= INTERACTION_RADIUS:
-				continue
-			var other_priority: int = candidate._keyboard_priority_for(player)
-			if other_priority > priority or (other_priority == priority and (other_distance < distance or (is_equal_approx(other_distance, distance) and candidate.get_instance_id() < get_instance_id()))):
-				return
 		get_viewport().set_input_as_handled()
 		player.cancel_auto_interaction()
 		_trigger_interaction()

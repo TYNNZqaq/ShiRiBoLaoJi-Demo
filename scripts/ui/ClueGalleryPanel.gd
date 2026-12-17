@@ -11,7 +11,7 @@ func _ready() -> void:
 	UIManager.make_skin_layer(self,"clue_liner","res://assets/ui/boards/bg_clue_board.png",Rect2(250,150,1420,780) if UIManager.has_skin_asset("clue_liner") else Rect2(250,115,1500,845),"GalleryLiner")
 	var cord: Line2D = Line2D.new()
 	cord.name = "GalleryCord"
-	cord.points = PackedVector2Array([Vector2(330,262),Vector2(840,288),Vector2(1270,280),Vector2(1640,262)])
+	cord.points = PackedVector2Array([Vector2(330,213),Vector2(840,225),Vector2(1270,222),Vector2(1640,213)])
 	cord.width = 2.5
 	cord.default_color = Color("8a7458")
 	add_child(cord)
@@ -19,14 +19,14 @@ func _ready() -> void:
 	add_child(gallery)
 	UIManager.make_button(self, "‹", Rect2(290, 750, 90, 70), _turn_page.bind(-1))
 	UIManager.make_button(self, "›", Rect2(1610, 750, 90, 70), _turn_page.bind(1))
-	pagination = UIManager.make_label(self, "", Rect2(750, 775, 500, 50), 24)
+	pagination = UIManager.make_label(self, "", Rect2(400, 755, 470, 50), 24)
 	UIManager.make_button(self, "推 理", Rect2(830, 875, 350, 100), UIManager.open_deduction_board)
-	UIManager.make_texture(self, "res://assets/ui/atlas_slices/ui/magnifier_cracked.png", Rect2(755, 863, 100, 108))
+	UIManager.make_texture(self, "res://assets/ui/atlas_slices/ui/magnifier_cracked.png", Rect2(720, 870, 90, 98))
 	_refresh()
 
 
 func _turn_page(delta: int) -> void:
-	var pages: int = maxi(1, ceili(ClueManager.clues_by_id.size() / 3.0))
+	var pages: int = maxi(1, ceili(ClueManager.clues_by_id.size() / 4.0))
 	page_index = (page_index + delta + pages) % pages
 	_refresh()
 
@@ -36,27 +36,27 @@ func _refresh() -> void:
 		gallery.remove_child(child)
 		child.queue_free()
 	var ids: Array = ClueManager.clues_by_id.keys()
-	for index: int in range(3):
-		var data_index: int = page_index * 3 + index
+	for index: int in range(4):
+		var data_index: int = page_index * 4 + index
 		if data_index >= ids.size():
 			continue
 		var clue_id: String = String(ids[data_index])
 		var unlocked: bool = ClueManager.is_clue_unlocked(clue_id)
-		var button: Button = UIManager.make_button(gallery, "", Rect2(405 + index * 430, 285, 300, 400), _show_detail.bind(clue_id), UIManager.skin_path("polaroid_frame","res://assets/ui/atlas_slices/ui/polaroid_13367.png") if unlocked else UIManager.skin_path("polaroid_locked","res://assets/ui/atlas_slices/ui/polaroid_warning.png"))
+		var button: Button = UIManager.make_button(gallery, "", Rect2([340,632,1018,1310][index], 215, 264, 368), _show_detail.bind(clue_id), UIManager.skin_path("polaroid_frame","res://assets/ui/atlas_slices/ui/polaroid_13367.png") if unlocked else UIManager.skin_path("polaroid_locked","res://assets/ui/atlas_slices/ui/polaroid_warning.png"))
 		button.set_meta("clue_id",clue_id)
 		button.pivot_offset = button.size*0.5
 		button.rotation_degrees = float(posmod(clue_id.hash(),51)-25)/10.0
-		UIManager.make_pin(button,Vector2(150,6),"GalleryPin")
+		UIManager.make_pin(button,Vector2(132,6),"GalleryPin")
 		if unlocked:
 			var illustration: String = UIManager.resolve_clue_illustration(clue_id)
 			if not illustration.is_empty():
-				UIManager.make_texture(button,illustration,Rect2(26,28,248,248),"ClueIllustration")
-			var title: Label = UIManager.make_label(button, String(ClueManager.clues_by_id[clue_id]["title"]), Rect2(35,290,230,40) if not illustration.is_empty() else Rect2(35,80,230,190), 22 if not illustration.is_empty() else 28, Color("30291f") if UIManager.has_skin_asset("polaroid_frame") or not illustration.is_empty() else Color("f4e6c6"))
+				UIManager.make_texture(button,illustration,Rect2(23,26,218,218),"ClueIllustration")
+			var title: Label = UIManager.make_label(button, String(ClueManager.clues_by_id[clue_id]["title"]), Rect2(17,255,230,44) if not illustration.is_empty() else Rect2(17,80,230,190), 22 if not illustration.is_empty() else 28, Color("30291f") if UIManager.has_skin_asset("polaroid_frame") or not illustration.is_empty() else Color("f4e6c6"))
 			title.name = "ClueTitleLabel"
-		var code: Label = UIManager.make_label(button,_clue_code(clue_id),Rect2(35,343,230,38),22,Color("30291f") if unlocked else Color("f4e4c1"))
+		var code: Label = UIManager.make_label(button,_clue_code(clue_id),Rect2(17,298,230,36),22,Color("30291f") if unlocked else Color("f4e4c1"))
 		code.name = "ClueCodeLabel"
-		UIManager.make_label(gallery, "已收集" if unlocked else "尚未查明", Rect2(405 + index * 430, 690, 300, 48), 24)
-	pagination.text = "%d / %d   ·   已收集 %d 条线索" % [page_index + 1, ceili(ids.size() / 3.0), ClueManager.get_unlocked_clues().size()]
+		UIManager.make_label(gallery, "已收集" if unlocked else "尚未查明", Rect2([340,632,1018,1310][index], 600, 264, 48), 24)
+	pagination.text = "%d / %d   ·   已收集 %d 条线索" % [page_index + 1, ceili(ids.size() / 4.0), ClueManager.get_unlocked_clues().size()]
 
 
 func _show_detail(clue_id: String) -> void:

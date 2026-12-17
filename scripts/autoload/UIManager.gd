@@ -6,6 +6,11 @@ signal overlay_closed(overlay_name: String)
 signal modal_state_changed(active: bool)
 signal death_seal_stamped(variant_id: String)
 signal demo_death_seal_stamped(ending_id: String)
+signal suspicion_warning_started()
+signal suspicion_warning_finished(skipped: bool)
+signal suspicion_chase_started()
+signal suspicion_chase_phase_changed(phase_index: int, phase_name: String)
+signal suspicion_chase_finished(skipped: bool)
 signal quit_requested()
 
 const FONT_UI_MAIN_PATH: String = "res://assets/fonts/LXGWWenKai-Regular.ttf"
@@ -19,6 +24,11 @@ var notice_banner: Control
 var ui_main_font: Font
 var dialogue_important_font: Font
 var quit_interceptor: Callable = Callable()
+var gm_layer: CanvasLayer
+var gm_overlay: Control
+var gm_suppress_forced_events: bool = false
+var _gm_forced_override_touched: bool = false
+var gm_pending_jump: Dictionary = {}
 
 
 func _ready() -> void:
@@ -165,10 +175,16 @@ func bind_main(controller: Node) -> void:
 	main = controller
 	var overlay_root: Control = main.get_node("UILayer/OverlayStack") as Control
 	overlay_root.theme = ui_theme
+	if not gm_pending_jump.is_empty():
+		call_deferred("_apply_pending_gm_jump")
+
+
+func is_gm_open() -> bool:
+	return is_instance_valid(gm_overlay) and not gm_overlay.is_queued_for_deletion() and gm_overlay.visible
 
 
 func has_modal() -> bool:
-	return not overlay_stack.is_empty()
+	return not overlay_stack.is_empty() or is_gm_open()
 
 
 func change_world_scene(scene_id: String, spawn_point: String = "default") -> void:
@@ -318,11 +334,38 @@ func close_all() -> void:
 		close_top()
 
 
+func _is_gm_toggle_key(event: InputEventKey) -> bool:
+	if event.keycode in [KEY_F1, KEY_QUOTELEFT, KEY_ASCIITILDE] or event.physical_keycode in [KEY_F1, KEY_QUOTELEFT, KEY_ASCIITILDE]:
+		return true
+	if event.unicode in [96, 126]:
+		var focus_owner: Control = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+		if not (focus_owner is LineEdit or focus_owner is TextEdit):
+			return true
+	return false
+
+
+func _input(event: InputEvent) -> void:
+	if not GameConfig.is_gm_enabled():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if _is_gm_toggle_key(event as InputEventKey):
+			toggle_gm_panel()
+			get_viewport().set_input_as_handled()
+			return
+		if is_gm_open() and (event.is_action_pressed("ui_cancel") or event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+			close_gm_panel()
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
 	var escape: bool = event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)
 	if not escape:
+		return
+	if is_gm_open():
+		close_gm_panel()
+		get_viewport().set_input_as_handled()
 		return
 	if has_modal():
 		if overlay_stack.back().has_method("confirm"):
@@ -356,10 +399,293 @@ func open_system_settings(subtab: String = "audio") -> Control:
 
 
 func return_to_start_screen() -> void:
+	close_gm_panel()
 	close_all()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.change_scene_to_file("res://scenes/main/StartupScreen.tscn")
+
+
+func _ensure_gm_layer() -> void:
+	if is_instance_valid(gm_layer):
+		return
+	gm_layer = CanvasLayer.new()
+	gm_layer.name = "GmLayer"
+	gm_layer.layer = 110
+	add_child(gm_layer)
+
+
+func _ensure_gm_forced_default() -> void:
+	if _gm_forced_override_touched:
+		return
+	_gm_forced_override_touched = true
+	gm_suppress_forced_events = bool(GameConfig.get_gm_config().get("default_suppress_forced_events", true))
+
+
+func set_gm_suppress_forced_events(enabled: bool) -> void:
+	_gm_forced_override_touched = true
+	gm_suppress_forced_events = enabled
+
+
+func is_gm_demo_lock_active() -> bool:
+	var guard: Node = get_node_or_null("/root/DemoDayOneGuard")
+	if guard == null:
+		return false
+	return bool(guard.call("is_day_one_lock_active"))
+
+
+func set_gm_demo_lock_bypassed(bypassed: bool) -> void:
+	var guard: Node = get_node_or_null("/root/DemoDayOneGuard")
+	if guard == null:
+		return
+	if bypassed:
+		guard.call("set_lock_override", false)
+	else:
+		guard.call("clear_lock_override")
+
+
+func open_gm_panel() -> Control:
+	if not GameConfig.is_gm_enabled():
+		return null
+	if is_gm_open():
+		return gm_overlay
+	_ensure_gm_forced_default()
+	_ensure_gm_layer()
+	var path: String = "res://scenes/ui/GmSceneJumpOverlay.tscn"
+	if not ResourceLoader.exists(path):
+		push_error("GM 面板场景缺失：" + path)
+		return null
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		push_error("GM 面板场景加载失败：" + path)
+		return null
+	var candidate: Control = scene.instantiate() as Control
+	if candidate == null or candidate.get_script() == null:
+		if candidate != null:
+			candidate.free()
+		push_error("GM 面板脚本实例化失败：" + path)
+		return null
+	gm_overlay = candidate
+	gm_overlay.theme = ui_theme
+	gm_overlay.add_to_group("modal_overlay")
+	gm_layer.add_child(gm_overlay)
+	modal_state_changed.emit(has_modal())
+	return gm_overlay
+
+
+func close_gm_panel() -> void:
+	if not is_instance_valid(gm_overlay):
+		gm_overlay = null
+		return
+	var page: Control = gm_overlay
+	gm_overlay = null
+	page.hide()
+	if page.get_parent() != null:
+		page.get_parent().remove_child(page)
+	page.queue_free()
+	modal_state_changed.emit(has_modal())
+
+
+func toggle_gm_panel() -> void:
+	if is_gm_open():
+		close_gm_panel()
+	else:
+		open_gm_panel()
+
+
+func gm_set_time(target_day: int, target_slot: int) -> void:
+	_ensure_gm_forced_default()
+	var day: int = clampi(target_day, 1, 10)
+	var slot: int = clampi(target_slot, 1, 7)
+	if day > 1:
+		set_gm_demo_lock_bypassed(true)
+	TimeSystem.settlement_reached = false
+	LoopSaveManager.set_flag("demo_death_settled", false)
+	LoopSaveManager.set_flag("murdered", false)
+	if day < 5:
+		LoopSaveManager.set_flag("doudou_sick", false)
+		LoopSaveManager.set_flag("night_xuya_steal_flower_1", false)
+	if day < 7:
+		LoopSaveManager.set_flag("monitor_broken", false)
+	if day < 8:
+		LoopSaveManager.set_flag("zhang_discharge_if_visited_3_days", false)
+		LoopSaveManager.set_flag("night_earring_found", false)
+		LoopSaveManager.set_flag("zhang_repaired_monitor", false)
+		LoopSaveManager.set_flag("zhang_discharged", false)
+	if day < 9:
+		LoopSaveManager.set_flag("xuya_grounded", false)
+		LoopSaveManager.set_flag("lin_missing_evening", false)
+	if day < 10:
+		LoopSaveManager.set_flag("tram_unsealed", false)
+		LoopSaveManager.set_flag("gu_home_requires_prior_help", false)
+	var prev_day: int = TimeSystem.current_day
+	TimeSystem.current_day = day
+	TimeSystem.current_slot = slot
+	TimeSystem.meal_taken_today = false
+	TimeSystem.play_talks_used_in_slot = 0
+	TimeSystem.call("_store")
+	if day != prev_day:
+		TimeSystem.day_changed.emit(day)
+	TimeSystem.time_slot_changed.emit(day, slot, TimeSystem.is_night_slot())
+
+
+func gm_resolve_scene_spawn(scene_id: String) -> String:
+	for entry: Variant in GameConfig.get_gm_config().get("scenes", []):
+		if entry is Dictionary and String((entry as Dictionary).get("id", "")) == scene_id:
+			return String((entry as Dictionary).get("spawn", "default"))
+	return "default"
+
+
+func gm_jump_to_scene(scene_id: String, spawn_point: String = "", day: int = -1, slot: int = -1, post_action: String = "") -> void:
+	_ensure_gm_forced_default()
+	close_gm_panel()
+	var world_map: Dictionary = GameConfig.config_data.get("world_scenes", {})
+	var target_scene: String = scene_id if world_map.has(scene_id) else "S0"
+	var resolved_spawn: String = spawn_point if not spawn_point.is_empty() else gm_resolve_scene_spawn(target_scene)
+	if day >= 1 and slot >= 1:
+		gm_set_time(day, slot)
+	else:
+		TimeSystem.settlement_reached = false
+		LoopSaveManager.set_flag("demo_death_settled", false)
+		LoopSaveManager.set_flag("murdered", false)
+		TimeSystem.call("_store")
+	LoopSaveManager.set_flag("opening_cutscene_played", post_action != "opening_cutscene")
+	LoopSaveManager.set_flag("pending_opening_cutscene", post_action == "opening_cutscene")
+	LoopSaveManager.set_flag("current_scene", target_scene)
+	if is_instance_valid(main) and main.is_inside_tree():
+		var hud: Control = main.get_node_or_null("UILayer/MainHUD") as Control
+		if hud != null:
+			hud.modulate.a = 1.0
+			hud.show()
+		var fade: ColorRect = main.get_node_or_null("TransitionLayer/FadeRect") as ColorRect
+		if fade != null:
+			fade.color.a = 0.0
+		main.set("pending_forced_id", "")
+		for existing_page: Control in overlay_stack:
+			if is_instance_valid(existing_page):
+				if "_finished" in existing_page:
+					existing_page.set("_finished", true)
+				if "_handed_off" in existing_page:
+					existing_page.set("_handed_off", true)
+				existing_page.set_process(false)
+				existing_page.set_physics_process(false)
+				existing_page.set_process_input(false)
+				existing_page.set_process_unhandled_input(false)
+		close_all()
+		if hud != null:
+			hud.modulate.a = 1.0
+			hud.show()
+		main.call("change_world_scene", target_scene, resolved_spawn)
+		if post_action.is_empty():
+			if main.has_method("show_location_stamp_now"):
+				main.call("show_location_stamp_now", target_scene)
+			var world: Node = main.get("current_world") as Node
+			if is_instance_valid(world) and world.has_method("play_entry_push"):
+				world.call("play_entry_push")
+		else:
+			_run_gm_post_action(post_action)
+	else:
+		gm_pending_jump = {
+			"scene_id": target_scene,
+			"spawn_point": resolved_spawn,
+			"post_action": post_action,
+		}
+		var tree: SceneTree = get_tree()
+		if tree != null:
+			tree.change_scene_to_file("res://scenes/main/Main.tscn")
+
+
+func _apply_pending_gm_jump() -> void:
+	if gm_pending_jump.is_empty() or not is_instance_valid(main):
+		return
+	var pending: Dictionary = gm_pending_jump.duplicate(true)
+	gm_pending_jump.clear()
+	var target_scene: String = String(pending.get("scene_id", "S0"))
+	var resolved_spawn: String = String(pending.get("spawn_point", "default"))
+	var post_action: String = String(pending.get("post_action", ""))
+	var world: Node = main.get("current_world") as Node
+	if is_instance_valid(world) and world.has_method("apply_spawn_point"):
+		world.call("apply_spawn_point", resolved_spawn)
+	if post_action.is_empty():
+		if main.has_method("show_location_stamp_now"):
+			main.call("show_location_stamp_now", target_scene)
+		if is_instance_valid(world) and world.has_method("play_entry_push"):
+			world.call("play_entry_push")
+	else:
+		_run_gm_post_action(post_action)
+
+
+func _run_gm_post_action(post_action: String) -> void:
+	match post_action:
+		"flowerbed_closeup":
+			show_flowerbed_closeup(true)
+		"opening_cutscene":
+			if overlay_stack.is_empty() or overlay_stack.back().name != "OpeningCutsceneOverlay":
+				show_opening_cutscene()
+		"death_demo":
+			show_death_ending({"variant": "DEMO_DEATH_6_TASKS"})
+		"death_d10":
+			show_death_ending({"variant": "LOOP_SLEEP_UNSOLVED"})
+		"death_murdered", "suspicion_chase":
+			if is_instance_valid(main) and main.has_method("trigger_suspicion_maxed_cutscene"):
+				main.call("trigger_suspicion_maxed_cutscene")
+			else:
+				show_suspicion_maxed_warning({"mark_murdered": true})
+		"suspicion_archive":
+			show_suspicion_chase_cutscene({"mark_murdered": true, "skip_to_handoff": true})
+		"accusation":
+			gm_unlock_all_intel()
+			show_accusation_menu()
+		"victory":
+			gm_grant_victory_conditions()
+			show_settlement()
+		"diary_task":
+			open_diary("task")
+		"diary_clue":
+			open_diary("clue")
+		"diary_deduction":
+			open_diary("deduction")
+		"diary_npc":
+			open_diary("npc")
+
+
+func gm_move_player_in_world(align: String) -> bool:
+	if not is_instance_valid(main):
+		return false
+	var world: Node = main.get("current_world") as Node
+	if not is_instance_valid(world) or not world.has_method("move_player_to_x"):
+		return false
+	var player_node: Node = world.get("player") as Node
+	if not is_instance_valid(player_node):
+		return false
+	var bounds: Rect2 = player_node.get("walking_bounds")
+	var target_x: float = bounds.get_center().x
+	if align == "left":
+		target_x = bounds.position.x + 80.0
+	elif align == "right":
+		target_x = bounds.end.x - 80.0
+	world.call("move_player_to_x", target_x)
+	return true
+
+
+func gm_unlock_all_intel() -> void:
+	for clue_id: String in ClueManager.clues_by_id:
+		ClueManager.unlock_clue(clue_id)
+	for npc_id: String in NpcManager.npcs_by_id:
+		NpcManager.mark_npc_met(npc_id)
+
+
+func gm_grant_victory_conditions() -> void:
+	for clue_id: String in GameConfig.get_section("ending_rules").get("core_clues", []):
+		ClueManager.unlock_clue(clue_id)
+	LoopSaveManager.run_data["has_bought_tape"] = true
+	LoopSaveManager.grant_item("item_cassette_player")
+	var culprits: Array[String] = []
+	for culprit_id: Variant in GameConfig.get_section("ending_rules").get("culprit_ids", []):
+		culprits.append(String(culprit_id))
+	LoopSaveManager.run_data["accused_culprit_ids"] = culprits
+	LoopSaveManager.set_flag("demo_death_settled", false)
+	LoopSaveManager.set_flag("murdered", false)
 
 
 func quit_game() -> void:
@@ -382,9 +708,9 @@ func show_flowerbed_closeup(active: bool) -> void:
 		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		push_overlay(page)
 		make_button(page, "返回街景", Rect2(36, 36, 240, 78), func() -> void: show_flowerbed_closeup(false))
-		make_label(page, "花坛 · 放大检查", Rect2(670, 60, 580, 60), 34, Color("f5e6c7"))
+		dark_label(make_label(page, "花坛 · 放大检查", Rect2(670, 60, 580, 60), 34, Color("f5e6c7")))
 		var status: String = "花坛完好" if TimeSystem.current_day < 4 else ("暴雨冲刷后的泥土" if TimeSystem.current_day >= 7 else "花坛一角已损坏")
-		make_label(page, status, Rect2(720, 820, 500, 60), 30, Color("f5e6c7"))
+		dark_label(make_label(page, status, Rect2(720, 820, 500, 60), 30, Color("f5e6c7")))
 	else:
 		close_top()
 
@@ -393,18 +719,36 @@ func show_monitor_replay_modal() -> void:
 	show_choices("监控回放", ["查看回放 · %.2f 元" % GameConfig.get_monitor_replay_cost()], [func() -> void: _show_action_dialogue({"kind": "monitor", "npc_id": "heyigang"})])
 
 
+func _shopkeeper_dialogue_context(extra: Dictionary) -> Dictionary:
+	var shop: Dictionary = GameConfig.get_section("secondhand_shop")
+	var assets: Dictionary = shop.get("assets", {})
+	var bust: String = String(assets.get("shopkeeper_bust", ""))
+	if bust.is_empty() or not ResourceLoader.exists(bust, "Texture2D"):
+		bust = String(assets.get("fallback_bust", ""))
+	var context: Dictionary = extra.duplicate(true)
+	context.merge({
+		"npc_id": String(shop.get("shopkeeper_id", "shopkeeper_risheng")),
+		"speaker_name": String(shop.get("shopkeeper_name", "日升老板")),
+		"portrait_override": bust,
+	}, true)
+	return context
+
+
 func show_secondhand_shop_modal() -> void:
-	var has_player: bool = "item_cassette_player" in LoopSaveManager.get_inventory()
+	var shop: Dictionary = GameConfig.get_section("secondhand_shop")
+	var has_player: bool = "item_cassette_player" in LoopSaveManager.get_inventory() or bool(LoopSaveManager.run_data.get("has_bought_tape", false))
 	var titles: Array[String] = ["已购得磁带播放器" if has_player else "购买磁带播放器 · %.2f 元" % GameConfig.get_tape_target_price()]
 	var actions: Array[Callable] = []
 	if has_player:
 		actions.append(toast.bind("本轮已购得磁带播放器"))
 	else:
-		actions.append(_show_action_dialogue.bind({"kind": "buy_tape", "npc_id": "he_zhiyong"}))
+		actions.append(_show_action_dialogue.bind(_shopkeeper_dialogue_context({"kind": "buy_tape"})))
+	titles.append("与%s闲聊旧货（不耗格）" % String(shop.get("shopkeeper_name", "日升老板")))
+	actions.append(_show_action_dialogue.bind(_shopkeeper_dialogue_context({"kind": "shop_inspect", "target": "chat"})))
 	if TimeSystem.current_day >= 10 or has_player:
 		titles.append_array(["指认真凶", "结局判定"])
 		actions.append_array([show_accusation_menu, show_settlement])
-	show_choices("二手商店 · 磁带播放器 %.2f 元" % GameConfig.get_tape_target_price(), titles, actions)
+	show_choices("%s · 磁带播放器 %.2f 元" % [String(shop.get("shop_name", "日升二手商店")), GameConfig.get_tape_target_price()], titles, actions)
 
 
 func show_settlement(restore_stamped: bool = false) -> void:
@@ -419,6 +763,44 @@ func show_death_ending(payload: Dictionary = {}) -> Control:
 	var page: Control = _open_scene("LoopEndOverlay")
 	if page != null and page.has_method("configure_death_ending"):
 		page.call("configure_death_ending", payload)
+	return page
+
+
+func show_suspicion_maxed_warning(payload: Dictionary = {}) -> Control:
+	if bool(payload.get("skip_warning", false)) or bool(payload.get("skip_to_handoff", false)):
+		return show_suspicion_chase_cutscene(payload)
+	if is_instance_valid(main):
+		if main.has_method("hide_location_stamp_now"):
+			main.call("hide_location_stamp_now")
+		else:
+			var stamp: Control = main.get_node_or_null("TransitionLayer/LocationStamp") as Control
+			if stamp != null:
+				stamp.hide()
+			var fade: ColorRect = main.get_node_or_null("TransitionLayer/FadeRect") as ColorRect
+			if fade != null:
+				fade.color.a = 0.0
+	close_all()
+	if is_instance_valid(main):
+		var hud: Control = main.get_node_or_null("UILayer/MainHUD") as Control
+		if hud != null:
+			hud.modulate.a = 1.0
+			hud.show()
+	var page: Control = _open_scene("SuspicionAlertOverlay")
+	if page != null and page.has_method("configure_suspicion_warning"):
+		page.call("configure_suspicion_warning", payload)
+	suspicion_warning_started.emit()
+	return page
+
+
+func show_suspicion_chase_cutscene(payload: Dictionary = {}) -> Control:
+	close_all()
+	var page: Control = _open_scene("SuspicionChaseOverlay")
+	if page != null and page.has_method("configure_suspicion_chase"):
+		page.call("configure_suspicion_chase", payload)
+	suspicion_chase_started.emit()
+	if page != null and bool(payload.get("skip_to_handoff", false)) and page.has_method("skip_to_archive_drop"):
+		page.call("skip_to_archive_drop")
+		return overlay_stack.back() if not overlay_stack.is_empty() else null
 	return page
 
 
@@ -441,6 +823,8 @@ func handle_world_action(context: Dictionary) -> void:
 			show_monitor_replay_modal()
 		"shop":
 			show_secondhand_shop_modal()
+		"shop_inspect":
+			_show_action_dialogue(_shopkeeper_dialogue_context(context))
 		"location":
 			show_location_menu(String(context.get("scene_id", "S0")))
 		"stairwell_menu":
@@ -514,6 +898,7 @@ func show_stairwell_floor_menu(building: String) -> void:
 	make_backdrop(page)
 	_make_choice_panel(page, "%s栋单元楼 · 楼层住户选择" % building)
 	var scroll: ScrollContainer = ScrollContainer.new()
+	apply_retro_scrollbar_theme(scroll)
 	scroll.position = Vector2(600, 295)
 	scroll.size = Vector2(720, 520)
 	page.add_child(scroll)
@@ -541,7 +926,7 @@ func show_stairwell_floor_menu(building: String) -> void:
 		button.custom_minimum_size = Vector2(700, 74)
 		button.disabled = not enterable
 		if not enterable:
-			button.modulate = Color(0.75, 0.72, 0.68, 0.85)
+			button.add_theme_color_override("font_disabled_color", Color("47382b"))
 	make_button(page, "返回", Rect2(800, 840, 320, 84), close_top)
 
 
@@ -551,18 +936,31 @@ func show_accusation_menu() -> void:
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	push_overlay(page)
 	make_backdrop(page)
-	make_texture(page, "res://assets/ui/boards/bg_diary_plain.png", Rect2(200, 80, 1520, 900))
-	make_skin_layer(page,"clue_liner","",Rect2(250,150,1420,780),"AccusationLiner")
-	make_label(page, "指认真凶 · 可选择多人", Rect2(600, 160, 720, 70), 34)
+	make_texture(page, "res://assets/visual_polish/ui/bg_diary_hub_clean.png", Rect2(0, 0, 1920, 1080))
+	var banner := make_label(page, "指认真凶 · 可选择多人", Rect2(600,112,720,70),34)
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("d7bc8d")
+	paper.set_corner_radius_all(8)
+	banner.add_theme_stylebox_override("normal",paper)
+	var roster := ScrollContainer.new()
+	roster.name = "AccusationRoster"
+	roster.position = Vector2(335,230)
+	roster.size = Vector2(1270,540)
+	roster.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(roster)
+	apply_retro_scrollbar_theme(roster)
+	var rows := Control.new()
+	roster.add_child(rows)
 	var selected: Array[String] = []
 	selected.assign(LoopSaveManager.run_data.get("accused_culprit_ids", []))
-	var count: Label = make_label(page,"已指认 %d 人" % selected.size(),Rect2(1320,174,300,44),24)
+	var count: Label = make_label(page,"已指认 %d 人" % selected.size(),Rect2(1260,176,300,44),24,Color("30291f"))
 	count.name = "AccuseCountLabel"
 	var index: int = 0
 	for npc_id: String in NpcManager.npcs_by_id:
 		if not NpcManager.is_npc_met(npc_id):
 			continue
-		var button: Button = make_button(page, "    "+String(NpcManager.npcs_by_id[npc_id]["name"]), Rect2(330 + (index % 4) * 330, 280 + (index / 4) * 96, 300, 88), func() -> void: pass, skin_path("choice_strip","res://assets/ui/retro_pack/btn_metal_plate.png"))
+		var button: Button = make_button(rows, "    "+String(NpcManager.npcs_by_id[npc_id]["name"]), Rect2([0,290,680,970][index%4], (index / 4) * 140, 272, 88), func() -> void: pass, skin_path("choice_strip","res://assets/ui/retro_pack/btn_metal_plate.png"))
+		rows.custom_minimum_size = Vector2(1242,button.position.y+88)
 		var avatar: TextureRect = make_texture(button,String(NpcManager.npcs_by_id[npc_id]["avatar_path"]),Rect2(14,16,56,56),"AccuseAvatar")
 		var mask: ShaderMaterial = ShaderMaterial.new()
 		mask.shader = preload("res://shaders/avatar_circle_feather.gdshader")
@@ -601,7 +999,8 @@ func _show_action_dialogue(context: Dictionary) -> void:
 	if npc_id.is_empty():
 		npc_id = "zhengxiuxiu"
 	var npc: Dictionary = NpcManager.npcs_by_id.get(npc_id, {})
-	show_dialogue_overlay(npc_id, String(npc.get("name", "")), context)
+	var speaker_name: String = String(context.get("speaker_name", ""))
+	show_dialogue_overlay(npc_id, speaker_name if not speaker_name.is_empty() else String(npc.get("name", "")), context)
 
 
 func show_location_menu(scene_id: String) -> void:
@@ -648,8 +1047,10 @@ func _show_location_menu_for_scenes(scene_ids: Array[String], include_services: 
 	if include_services and "S7" in scene_ids:
 		titles.append("前往医院探望张师傅")
 		actions.append(_show_action_dialogue.bind({"kind": "hospital", "npc_id": "zhang_shifu"}))
-		titles.append("前往二手商店 / 电车道口")
-		actions.append(change_world_scene.bind("S8"))
+		titles.append("前往日升二手商店")
+		actions.append(change_world_scene.bind("S8", "from_street_a"))
+		titles.append("前往轻轨道口")
+		actions.append(change_world_scene.bind("S9", "from_building_a"))
 	if include_services and TimeSystem.is_play_slot() and "S0" in scene_ids:
 		for npc_id: String in GameConfig.config_data.get("play_npcs", []):
 			titles.append("交谈 · " + String(NpcManager.npcs_by_id[npc_id]["name"]))
@@ -668,6 +1069,7 @@ func show_choices(title_text: String, titles: Array[String], actions: Array[Call
 	make_backdrop(page)
 	_make_choice_panel(page, title_text)
 	var scroll: ScrollContainer = ScrollContainer.new()
+	apply_retro_scrollbar_theme(scroll)
 	scroll.position = Vector2(610, 295)
 	scroll.size = Vector2(710, 520)
 	page.add_child(scroll)
@@ -803,7 +1205,7 @@ func make_button(parent: Node, value: String, bounds: Rect2, action: Callable, p
 			elif state == "pressed":
 				style.modulate_color = Color(0.8, 0.82, 0.74)
 			elif state == "disabled":
-				style.modulate_color = Color(0.55, 0.55, 0.55)
+				style.modulate_color = Color(0.84, 0.80, 0.74, 0.92)
 			elif state == "focus":
 				style.draw_center = false
 				style.modulate_color = Color("a9dcdf")
@@ -857,3 +1259,22 @@ func make_backdrop(parent: Node) -> ColorRect:
 	node.material = material
 	parent.add_child(node)
 	return node
+
+func dark_label(label: Label, opacity: float = 0.78) -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.08, 0.06, 0.05, opacity)
+	box.set_corner_radius_all(12)
+	box.set_border_width_all(1)
+	box.border_color = Color("846441")
+	label.add_theme_stylebox_override("normal", box)
+	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_color_override("font_outline_color", Color("21160e"))
+
+func apply_retro_scrollbar_theme(scroll: ScrollContainer) -> void:
+	for bar: ScrollBar in [scroll.get_v_scroll_bar(),scroll.get_h_scroll_bar()]:
+		for state: String in ["scroll","grabber","grabber_highlight","grabber_pressed"]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = Color(0.24,0.19,0.14,0.35) if state == "scroll" else (Color(0.62,0.49,0.32,0.85) if state == "grabber" else Color("c8a56a"))
+			box.set_corner_radius_all(5)
+			box.set_content_margin_all(5)
+			bar.add_theme_stylebox_override(state,box)

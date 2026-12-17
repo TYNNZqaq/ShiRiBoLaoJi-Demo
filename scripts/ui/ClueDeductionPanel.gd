@@ -15,8 +15,9 @@ func _ready() -> void:
 	else:
 		UIManager.make_texture(self, "res://assets/ui/boards/bg_task_blurred.png", Rect2(270, 145, 1110, 760))
 		UIManager.make_texture(self, "res://assets/ui/boards/overlay_clue_pins.png", Rect2(330, 245, 950, 550))
-	UIManager.make_skin_layer(self,"deduction_index_liner","",Rect2(1355,150,380,740),"DeductionIndexLiner")
+	UIManager.make_skin_layer(self,"deduction_index_liner","",Rect2(1355,66,380,770),"DeductionIndexLiner")
 	var title: Label = UIManager.make_label(self, "推理台 · 选择 2–4 条线索", Rect2(400, 120, 800, 56), 32, Color("f3e4c6"))
+	UIManager.dark_label(title,0.62)
 	title.name = "DeductionTitle"
 	note_area = Control.new()
 	note_area.name = "DeductionSlots"
@@ -28,9 +29,10 @@ func _ready() -> void:
 	add_child(fx_layer)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "CollectedClueList"
-	scroll.position = Vector2(1385, 165)
-	scroll.size = Vector2(310, 310)
+	scroll.position = Vector2(1385, 204)
+	scroll.size = Vector2(310, 275)
 	add_child(scroll)
+	UIManager.apply_retro_scrollbar_theme(scroll)
 	clue_list = VBoxContainer.new()
 	clue_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(clue_list)
@@ -39,6 +41,7 @@ func _ready() -> void:
 	preview.clip_text = true
 	preview.size = Vector2(245,220)
 	result_label = UIManager.make_label(self, "", Rect2(420, 814, 840, 42), 22, Color("f3e4c6"))
+	UIManager.dark_label(result_label,0.62)
 	result_label.name = "DeductionResult"
 	UIManager.make_button(self, "推 理", Rect2(1380, 845, 320, 92), _deduce)
 	UIManager.make_button(self, "清空", Rect2(900, 865, 270, 78), func() -> void: selected_ids.clear(); _refresh())
@@ -62,7 +65,7 @@ func _refresh() -> void:
 	for index: int in range(selected_ids.size()):
 		var clue_id: String = selected_ids[index]
 		var origin: Vector2 = Vector2(440 + (index % 2) * 435, 270 + (index / 2) * 235)
-		_make_thread(index,origin+Vector2(155,6),Vector2(810,500))
+		_make_thread(index,origin+Vector2(155,18),Vector2(810,500))
 		var button: Button = UIManager.make_button(note_area, "", Rect2(origin, Vector2(310, 210)), _toggle.bind(clue_id), "res://assets/ui/boards/card_note_detail.png")
 		var paper: TextureRect = button.get_child(0) as TextureRect
 		var blood: ShaderMaterial = ShaderMaterial.new()
@@ -76,9 +79,13 @@ func _refresh() -> void:
 		glow.shader = load("res://shaders/ice_blue_glow.gdshader") as Shader
 		glow.set_shader_parameter("glow_intensity", 1.35)
 		outline.material = glow
-		UIManager.make_label(button, String(ClueManager.clues_by_id[clue_id]["title"]), Rect2(45, 45, 220, 105), 24, Color("fff0cb") if ClueManager.get_clue_blood_stage(clue_id) == 2 else Color("322820"))
-		UIManager.make_label(button, "接近度 %d / 2 · 点击移除" % ClueManager.get_clue_blood_stage(clue_id), Rect2(38, 152, 234, 40), 17)
-		UIManager.make_pin(note_area,origin+Vector2(155,6),"Pin_%d" % index)
+		UIManager.make_label(button, String(ClueManager.clues_by_id[clue_id]["title"]), Rect2(34, 62, 242, 68), 22, Color("fff0cb") if ClueManager.get_clue_blood_stage(clue_id) == 2 else Color("322820"))
+		var subtitle := UIManager.make_label(button, "接近度 %d / 2 · 点击移除" % ClueManager.get_clue_blood_stage(clue_id), Rect2(38, 130, 234, 40), 19)
+		var soaked: bool = ClueManager.get_clue_blood_stage(clue_id) == 2
+		subtitle.add_theme_color_override("font_color", Color("f7e4be") if soaked else Color("2a1d17"))
+		if soaked:
+			subtitle.add_theme_constant_override("outline_size", 2)
+			subtitle.add_theme_color_override("font_outline_color", Color("280909"))
 	result_label.text = "当前 %d / 4 条线索" % selected_ids.size()
 
 

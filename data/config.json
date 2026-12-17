@@ -489,17 +489,30 @@
     "S5": "GulinHome",
     "S6": "StreetResidentialB",
     "S7": "StreetResidentialA",
-    "S8": "TramCrossing",
+    "S8": "SecondhandShop",
     "S9": "TramCrossing",
     "S10": "StairwellA",
     "S11": "StairwellB",
     "S12": "ZhangRepairShop"
   },
   "scene_npcs": {
+    "action_sheets": {
+      "heyigang": {
+        "sheet_path": "res://assets/visual_polish/sprites/he_yigang_idle_walk_clean.png",
+        "cell_size": [240, 450],
+        "content_height_px": 390.0,
+        "foot_from_center_px": 199.0,
+        "base_facing": "right",
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "frame_count": 7, "fps": 6.0, "loop": true},
+          "walk": {"row": 1, "start_col": 0, "frame_count": 12, "fps": 9.0, "loop": true}
+        }
+      }
+    },
     "positions": {
       "StreetResidentialA": {
         "doudou": [
-          370,
+          1710,
           1264
         ],
         "lao_wu": [
@@ -531,11 +544,11 @@
           1302
         ],
         "cai_ayi": [
-          220,
+          350,
           1288
         ],
         "zhaojianguo": [
-          220,
+          350,
           1224
         ]
       },
@@ -658,7 +671,8 @@
           2330,
           1094
         ]
-      }
+      },
+      "SecondhandShop": {}
     },
     "facings": {
       "StreetResidentialA": {
@@ -714,7 +728,8 @@
       "ZhangRepairShop": {
         "zhang_shifu": "left",
         "cai_ayi": "left"
-      }
+      },
+      "SecondhandShop": {}
     },
     "fallback_slots": {
       "StreetResidentialA": [
@@ -950,6 +965,32 @@
           2540,
           1094
         ]
+      ],
+      "SecondhandShop": [
+        [
+          520,
+          1252
+        ],
+        [
+          780,
+          1256
+        ],
+        [
+          1040,
+          1252
+        ],
+        [
+          1980,
+          1256
+        ],
+        [
+          2240,
+          1252
+        ],
+        [
+          2540,
+          1256
+        ]
       ]
     },
     "placement": {
@@ -1092,7 +1133,8 @@
           "action_kind": "inquiry",
           "day_min": 10
         }
-      ]
+      ],
+      "SecondhandShop": []
     }
   },
   "scene_grounding": {
@@ -1142,46 +1184,12 @@
       ]
     },
     "StreetResidentialB": {
-      "anchor_bounds": [
-        100,
-        1224,
-        2824,
-        80
-      ],
+      "spawn_overrides": {"default": [360, 1304]},
+      "anchor_bounds": [100, 1222, 2824, 82],
       "spawn_anchor_y": 1304,
       "floor_profile": [
-        [
-          100,
-          1268
-        ],
-        [
-          1130,
-          1268
-        ],
-        [
-          1175,
-          1200
-        ],
-        [
-          1850,
-          1200
-        ],
-        [
-          1960,
-          1268
-        ],
-        [
-          2520,
-          1268
-        ],
-        [
-          2600,
-          1200
-        ],
-        [
-          2924,
-          1200
-        ]
+        [100, 1200], [1850, 1200], [1960, 1198],
+        [2520, 1198], [2600, 1200], [2924, 1200]
       ]
     },
     "TramCrossing": {
@@ -1273,6 +1281,22 @@
           2820,
           1036
         ]
+      ]
+    },
+    "SecondhandShop": {
+      "anchor_bounds": [160, 1102, 2704, 202],
+      "spawn_anchor_y": 1200,
+      "spawn_overrides": {
+        "default": [640, 1200],
+        "S8": [640, 1200],
+        "from_tram": [380, 1216],
+        "from_street_a": [380, 1216]
+      },
+      "floor_profile": [
+        [160, 1110], [560, 1110], [580, 1102], [770, 1098],
+        [790, 1086], [1150, 1086], [1170, 1078], [2000, 1078],
+        [2025, 1096], [2190, 1112], [2210, 1126], [2620, 1126],
+        [2650, 1122], [2864, 1122]
       ]
     }
   },
@@ -1470,7 +1494,9 @@
         3.6
       ],
       "turn_squash_sec": 0.11,
-      "rim_width_px": 6.0
+      "rim_width_px": 6.0,
+      "night_tint_outdoor": "#8295bd",
+      "night_tint_indoor": "#9eadc9"
     },
     "basemap_patches": {
       "TramCrossing": [
@@ -1484,6 +1510,19 @@
           ],
           "day": "res://assets/scenes/states/derived/tram_right_signal_fix_day.png",
           "night": "res://assets/scenes/states/derived/tram_right_signal_fix_night.png"
+        }
+      ],
+      "ZhiyongHome": [
+        {
+          "id": "ZhiyongFridgeDoorFix",
+          "rect": [
+            368,
+            404,
+            320,
+            668
+          ],
+          "day": "res://assets/visual_polish/scenes/zhiyong_home_fridge_door_fix_day.png",
+          "night": "res://assets/visual_polish/scenes/zhiyong_home_fridge_door_fix_night.png"
         }
       ]
     },
@@ -1680,6 +1719,25 @@
             1110
           ],
           "flicker": 0.02
+        },
+        {
+          "id": "fridge_cooler_glow",
+          "lamp": [
+            602,
+            740
+          ],
+          "floor_x": 602,
+          "radius": 240,
+          "color": "#cde8de",
+          "intensity": 0.22,
+          "rim": 0.24,
+          "fill": 0.08,
+          "flicker": 0.015,
+          "halo_scale": 0.55,
+          "slots": [
+            6,
+            7
+          ]
         }
       ],
       "GulinHome": [
@@ -1939,6 +1997,108 @@
           ],
           "flicker": 0.04
         }
+      ],
+      "SecondhandShop": [
+        {
+          "id": "lintel_bulb_left",
+          "lamp": [
+            1295,
+            368
+          ],
+          "floor_x": 1295,
+          "radius": 380,
+          "color": "#ffc278",
+          "rim": 0.35,
+          "fill": 0.08,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 0.8,
+          "intensity": 0.32,
+          "downward_bias": 0.45,
+          "flicker": 0.05
+        },
+        {
+          "id": "lintel_bulb_right",
+          "lamp": [
+            1812,
+            368
+          ],
+          "floor_x": 1812,
+          "radius": 380,
+          "color": "#ffc278",
+          "rim": 0.35,
+          "fill": 0.08,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 0.8,
+          "intensity": 0.32,
+          "downward_bias": 0.45,
+          "flicker": 0.05
+        },
+        {
+          "id": "hanging_edison_bulb",
+          "lamp": [
+            2032,
+            552
+          ],
+          "floor_x": 2032,
+          "radius": 380,
+          "color": "#ffc278",
+          "rim": 0.35,
+          "fill": 0.08,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 0.8,
+          "intensity": 0.32,
+          "downward_bias": 0.45,
+          "flicker": 0.05
+        },
+        {
+          "id": "gramophone_lamp",
+          "lamp": [
+            2326,
+            796
+          ],
+          "floor_x": 2326,
+          "radius": 380,
+          "color": "#ffc278",
+          "rim": 0.35,
+          "fill": 0.08,
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "halo_scale": 0.8,
+          "intensity": 0.32,
+          "downward_bias": 0.45,
+          "flicker": 0.05
+        }
       ]
     },
     "foreground": {
@@ -1947,12 +2107,14 @@
       "outdoor_only": [
         "StreetResidentialA",
         "StreetResidentialB",
-        "TramCrossing"
+        "TramCrossing",
+        "SecondhandShop"
       ],
       "textures": {
         "StreetResidentialA": "res://assets/scenes/parallax/fg_street_a_%s.png",
         "StreetResidentialB": "res://assets/scenes/parallax/fg_street_b_%s.png",
-        "TramCrossing": "res://assets/scenes/parallax/fg_tram_%s.png"
+        "TramCrossing": "res://assets/scenes/parallax/fg_tram_%s.png",
+        "SecondhandShop": "res://assets/scenes/secondhand_shop/fg_secondhand_shop_%s.png"
       },
       "fallback_street_a": "res://assets/ui/startup/title_foreground_poles.png",
       "closeup_fade_sec": 0.25
@@ -2130,6 +2292,30 @@
           4,
           5
         ]
+      },
+      "SecondhandShop": {
+        "beams": [
+          [
+            1980,
+            -60,
+            920,
+            1180,
+            -18.0
+          ]
+        ],
+        "dust_rect": [
+          860,
+          260,
+          1400,
+          760
+        ],
+        "slots": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       }
     },
     "narrative_states": {
@@ -2224,7 +2410,8 @@
       "outdoor": [
         "StreetResidentialA",
         "StreetResidentialB",
-        "TramCrossing"
+        "TramCrossing",
+        "SecondhandShop"
       ],
       "far": {
         "amount": 140,
@@ -2234,18 +2421,18 @@
           1500,
           1900
         ],
-        "alpha": 0.32
+        "alpha": 0.42
       },
       "near": {
-        "amount": 36,
+        "amount": 49,
         "lifetime": 0.55,
         "angle_deg": -14.0,
         "speed": [
           2300,
           2800
         ],
-        "alpha": 0.22,
-        "scale": 2.2
+        "alpha": 0.58,
+        "scale": 2.75
       },
       "eaves": {
         "StreetResidentialA": [
@@ -2262,6 +2449,14 @@
             582,
             1262,
             582
+          ]
+        ],
+        "SecondhandShop": [
+          [
+            430,
+            286,
+            2585,
+            286
           ]
         ]
       },
@@ -2373,6 +2568,15 @@
             58,
             ""
           ]
+        ],
+        "SecondhandShop": [
+          [
+            1120,
+            1236,
+            860,
+            52,
+            "lintel_bulb_left"
+          ]
         ]
       },
       "reflection_alpha": 0.18,
@@ -2415,10 +2619,10 @@
     },
     "flowerbed_closeup": {
       "center": [
-        2140,
-        960
+        2130,
+        1020
       ],
-      "zoom": 1.45,
+      "zoom": 1.6,
       "sec": 0.45
     },
     "transition": {
@@ -2446,12 +2650,860 @@
         "S5": "顾琳家",
         "S6": "B栋前院",
         "S7": "A栋前街 · 商业街口",
-        "S8": "轻轨道口",
+        "S8": "日升二手商店",
         "S9": "轻轨道口",
         "S10": "A栋单元楼道",
         "S11": "B栋单元楼道",
         "S12": "张师傅家电维修"
       }
+    },
+    "split_depth_layers": {
+      "StreetResidentialB": [
+        {
+          "id": "b_left_lamp",
+          "mode": "depth",
+          "day_z": 1245,
+          "night_z": 1236,
+          "day_rect": [
+            70,
+            0,
+            438,
+            1245
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_left_lamp_day.png",
+          "night_rect": [
+            67,
+            0,
+            438,
+            1236
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_left_lamp_night.png"
+        },
+        {
+          "id": "b_bicycles",
+          "mode": "depth",
+          "day_z": 1254,
+          "night_z": 1242,
+          "day_rect": [
+            160,
+            934,
+            1053,
+            337
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_bicycles_day.png",
+          "night_rect": [
+            163,
+            923,
+            1035,
+            332
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_bicycles_night.png"
+        },
+        {
+          "id": "b_pingpong",
+          "mode": "depth",
+          "day_z": 1216,
+          "night_z": 1199,
+          "day_rect": [
+            1954,
+            956,
+            574,
+            260
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_pingpong_day.png",
+          "night_rect": [
+            1935,
+            945,
+            566,
+            254
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_pingpong_night.png"
+        },
+        {
+          "id": "b_fitness_right",
+          "mode": "depth",
+          "day_z": 1170,
+          "night_z": 1153,
+          "day_rect": [
+            2525,
+            712,
+            499,
+            458
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_fitness_right_day.png",
+          "night_rect": [
+            2543,
+            702,
+            469,
+            451
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_fitness_right_night.png"
+        },
+        {
+          "id": "b_right_tree",
+          "mode": "sway",
+          "amp": 5.5,
+          "freq": 0.9,
+          "anchor": 1,
+          "day_z": 1310,
+          "night_z": 1310,
+          "day_rect": [
+            2099,
+            0,
+            925,
+            868
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_day.png",
+          "day_clean_rect": [
+            2091,
+            0,
+            933,
+            876
+          ],
+          "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_clean_bg_day.png",
+          "night_rect": [
+            1911,
+            0,
+            1113,
+            855
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_night.png",
+          "night_clean_rect": [
+            1903,
+            0,
+            1121,
+            863
+          ],
+          "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_right_tree_clean_bg_night.png"
+        },
+        {
+          "id": "b_left_tree",
+          "mode": "sway",
+          "amp": 3.5,
+          "freq": 1.1,
+          "anchor": 1,
+          "day_z": -82,
+          "night_z": -82,
+          "day_rect": [
+            269,
+            495,
+            366,
+            213
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_day.png",
+          "day_clean_rect": [
+            261,
+            487,
+            382,
+            229
+          ],
+          "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_clean_bg_day.png",
+          "night_rect": [
+            266,
+            491,
+            360,
+            221
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_night.png",
+          "night_clean_rect": [
+            258,
+            483,
+            376,
+            237
+          ],
+          "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_left_tree_clean_bg_night.png"
+        },
+        {
+          "id": "b_laundry_mid",
+          "mode": "sway",
+          "amp": 4.0,
+          "freq": 1.3,
+          "anchor": 0,
+          "day_z": -82,
+          "night_z": -82,
+          "day_rect": [
+            1560,
+            341,
+            245,
+            153
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_day.png",
+          "day_clean_rect": [
+            1552,
+            333,
+            261,
+            169
+          ],
+          "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_clean_bg_day.png",
+          "night_rect": [
+            1542,
+            338,
+            245,
+            151
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_night.png",
+          "night_clean_rect": [
+            1534,
+            330,
+            261,
+            167
+          ],
+          "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_mid_clean_bg_night.png"
+        },
+        {
+          "id": "b_laundry_top",
+          "mode": "sway",
+          "amp": 4.2,
+          "freq": 1.2,
+          "anchor": 0,
+          "day_z": -82,
+          "night_z": -82,
+          "day_rect": [
+            1908,
+            109,
+            191,
+            158
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_day.png",
+          "day_clean_rect": [
+            1900,
+            101,
+            207,
+            174
+          ],
+          "day_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_clean_bg_day.png",
+          "night_rect": [
+            1887,
+            102,
+            190,
+            162
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_night.png",
+          "night_clean_rect": [
+            1879,
+            94,
+            206,
+            178
+          ],
+          "night_clean": "res://assets/visual_polish/split_layers/street_residential_b/b_laundry_top_clean_bg_night.png"
+        }
+      ],
+      "StreetResidentialA": [
+        {
+          "id": "a_wooden_table",
+          "mode": "depth",
+          "day_z": 1185,
+          "night_z": 1185,
+          "day_rect": [
+            1261,
+            1031,
+            305,
+            154
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_a/a_wooden_table_day.png",
+          "night_rect": [
+            1261,
+            1021,
+            308,
+            164
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_a/a_wooden_table_night.png"
+        },
+        {
+          "id": "a_clothes_rack",
+          "mode": "sway",
+          "amp": 3.2,
+          "freq": 1.15,
+          "anchor": 0,
+          "day_z": 1174,
+          "night_z": 1181,
+          "day_rect": [
+            127,
+            843,
+            187,
+            331
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_day.png",
+          "day_clean_rect": [
+            119,
+            835,
+            203,
+            347
+          ],
+          "day_clean": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_clean_bg_day.png",
+          "night_rect": [
+            127,
+            849,
+            191,
+            332
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_fixed_night.png",
+          "night_clean_rect": [
+            119,
+            841,
+            207,
+            348
+          ],
+          "night_clean": "res://assets/visual_polish/split_layers/street_residential_a/a_clothes_rack_fixed_clean_bg_night.png"
+        },
+        {
+          "id": "a_entry_door",
+          "mode": "highlight",
+          "day_z": -81,
+          "night_z": -81,
+          "hotspot_match": "单元门",
+          "day_rect": [
+            1661,
+            768,
+            156,
+            388
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_a/a_entry_door_day.png",
+          "night_rect": [
+            1657,
+            761,
+            166,
+            396
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_a/a_entry_door_night.png"
+        },
+        {
+          "id": "a_notice_poster",
+          "mode": "highlight",
+          "day_z": -81,
+          "night_z": -81,
+          "hotspot_match": "公告栏",
+          "day_rect": [
+            1240,
+            845,
+            103,
+            193
+          ],
+          "day": "res://assets/visual_polish/split_layers/street_residential_a/a_notice_poster_day.png",
+          "night_rect": [
+            1243,
+            842,
+            100,
+            191
+          ],
+          "night": "res://assets/visual_polish/split_layers/street_residential_a/a_notice_poster_night.png"
+        }
+      ],
+      "ZhiyongHome": [
+        {
+          "id": "zy_grocery_counter",
+          "mode": "depth",
+          "day_z": 1061,
+          "night_z": 1061,
+          "day_rect": [
+            671,
+            800,
+            681,
+            261
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_grocery_counter_day.png",
+          "night_rect": [
+            665,
+            800,
+            666,
+            261
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_grocery_counter_night.png",
+          "hotspot_match": "小卖部"
+        },
+        {
+          "id": "zy_dining_table",
+          "mode": "depth",
+          "day_z": 1047,
+          "night_z": 1047,
+          "day_rect": [
+            1648,
+            728,
+            445,
+            319
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_dining_table_day.png",
+          "night_rect": [
+            1633,
+            728,
+            438,
+            319
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_dining_table_night.png",
+          "hotspot_match": "饭桌"
+        },
+        {
+          "id": "zy_bed",
+          "mode": "depth",
+          "day_z": 1070,
+          "night_z": 1070,
+          "day_rect": [
+            2316,
+            771,
+            545,
+            299
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_bed_day.png",
+          "night_rect": [
+            2295,
+            772,
+            538,
+            298
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_bed_night.png",
+          "hotspot_match": "睡觉至次日"
+        },
+        {
+          "id": "zy_potted_plants",
+          "mode": "depth",
+          "day_z": 1085,
+          "night_z": 1086,
+          "day_rect": [
+            2761,
+            908,
+            172,
+            177
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_potted_plants_day.png",
+          "night_rect": [
+            2740,
+            908,
+            184,
+            178
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_potted_plants_night.png"
+        },
+        {
+          "id": "zy_curtains",
+          "mode": "sway",
+          "amp": 2.6,
+          "freq": 0.85,
+          "anchor": 0,
+          "day_z": -82,
+          "night_z": -82,
+          "day_rect": [
+            2613,
+            391,
+            296,
+            486
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_fabric_day.png",
+          "day_clean_rect": [
+            2605,
+            383,
+            312,
+            502
+          ],
+          "day_clean": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_window_clean_bg_day.png",
+          "night_rect": [
+            2589,
+            400,
+            305,
+            477
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_fabric_night.png",
+          "night_clean_rect": [
+            2581,
+            392,
+            321,
+            493
+          ],
+          "night_clean": "res://assets/visual_polish/split_layers/zhiyong_home/zy_curtains_window_clean_bg_night.png"
+        }
+      ],
+      "XuyaHome": [
+        {
+          "id": "xy_left_shelf",
+          "mode": "depth",
+          "day_z": 1042,
+          "night_z": 1039,
+          "day_rect": [
+            287,
+            657,
+            194,
+            385
+          ],
+          "day": "res://assets/visual_polish/split_layers/xuya_home/xy_left_shelf_day.png",
+          "night_rect": [
+            290,
+            654,
+            188,
+            385
+          ],
+          "night": "res://assets/visual_polish/split_layers/xuya_home/xy_left_shelf_night.png"
+        },
+        {
+          "id": "xy_box_table",
+          "mode": "depth",
+          "day_z": 1052,
+          "night_z": 1048,
+          "day_rect": [
+            1346,
+            857,
+            341,
+            195
+          ],
+          "day": "res://assets/visual_polish/split_layers/xuya_home/xy_box_table_day.png",
+          "night_rect": [
+            1346,
+            853,
+            338,
+            195
+          ],
+          "night": "res://assets/visual_polish/split_layers/xuya_home/xy_box_table_night.png"
+        },
+        {
+          "id": "xy_bedside_lamp",
+          "mode": "depth",
+          "day_z": 1055,
+          "night_z": 1051,
+          "day_rect": [
+            2676,
+            826,
+            197,
+            229
+          ],
+          "day": "res://assets/visual_polish/split_layers/xuya_home/xy_bedside_lamp_day.png",
+          "night_rect": [
+            2706,
+            824,
+            164,
+            227
+          ],
+          "night": "res://assets/visual_polish/split_layers/xuya_home/xy_bedside_lamp_night.png"
+        },
+        {
+          "id": "xy_chairs",
+          "mode": "depth",
+          "day_z": 1061,
+          "night_z": 1055,
+          "day_rect": [
+            466,
+            775,
+            895,
+            286
+          ],
+          "day": "res://assets/visual_polish/split_layers/xuya_home/xy_chairs_day.png",
+          "night_rect": [
+            469,
+            772,
+            586,
+            283
+          ],
+          "night": "res://assets/visual_polish/split_layers/xuya_home/xy_chairs_night.png"
+        },
+        {
+          "id": "xy_crt_tv",
+          "mode": "crt_glow",
+          "day_z": -80,
+          "night_z": -80,
+          "day_rect": [
+            1461,
+            686,
+            178,
+            121
+          ],
+          "day": "res://assets/visual_polish/split_layers/xuya_home/xy_crt_tv_day.png",
+          "night_rect": [
+            1461,
+            683,
+            175,
+            118
+          ],
+          "night": "res://assets/visual_polish/split_layers/xuya_home/xy_crt_tv_night.png"
+        }
+      ],
+      "GulinHome": [
+        {
+          "id": "gl_dining_table",
+          "mode": "depth",
+          "day_z": 1039,
+          "night_z": 994,
+          "day_rect": [
+            463,
+            715,
+            559,
+            324
+          ],
+          "day": "res://assets/visual_polish/split_layers/gulin_home/gl_dining_table_day.png",
+          "night_rect": [
+            429,
+            665,
+            569,
+            329
+          ],
+          "night": "res://assets/visual_polish/split_layers/gulin_home/gl_dining_table_night.png"
+        },
+        {
+          "id": "gl_sofa",
+          "mode": "depth",
+          "day_z": 1020,
+          "night_z": 988,
+          "day_rect": [
+            1152,
+            737,
+            284,
+            283
+          ],
+          "day": "res://assets/visual_polish/split_layers/gulin_home/gl_sofa_day.png",
+          "night_rect": [
+            1131,
+            687,
+            290,
+            301
+          ],
+          "night": "res://assets/visual_polish/split_layers/gulin_home/gl_sofa_night.png"
+        },
+        {
+          "id": "gl_coffee_table",
+          "mode": "depth",
+          "day_z": 1006,
+          "night_z": 959,
+          "day_rect": [
+            1515,
+            816,
+            184,
+            190
+          ],
+          "day": "res://assets/visual_polish/split_layers/gulin_home/gl_coffee_table_day.png",
+          "night_rect": [
+            1503,
+            769,
+            184,
+            190
+          ],
+          "night": "res://assets/visual_polish/split_layers/gulin_home/gl_coffee_table_night.png"
+        },
+        {
+          "id": "gl_crt_tv",
+          "mode": "crt_glow",
+          "day_z": -80,
+          "night_z": -80,
+          "day_rect": [
+            1485,
+            677,
+            172,
+            121
+          ],
+          "day": "res://assets/visual_polish/split_layers/gulin_home/gl_crt_tv_day.png",
+          "night_rect": [
+            1467,
+            626,
+            178,
+            128
+          ],
+          "night": "res://assets/visual_polish/split_layers/gulin_home/gl_crt_tv_night.png"
+        }
+      ],
+      "ZhangRepairShop": [
+        {
+          "id": "zr_left_appliances",
+          "mode": "depth",
+          "day_z": 1055,
+          "night_z": 1050,
+          "day_rect": [
+            411,
+            806,
+            357,
+            249
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_left_appliances_day.png",
+          "night_rect": [
+            239,
+            721,
+            723,
+            355
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_left_appliances_night.png"
+        },
+        {
+          "id": "zr_right_table_stool",
+          "mode": "depth",
+          "day_z": 1042,
+          "night_z": 1040,
+          "day_rect": [
+            1769,
+            805,
+            457,
+            269
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_table_stool_day.png",
+          "night_rect": [
+            1748,
+            737,
+            469,
+            331
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_table_stool_night.png"
+        },
+        {
+          "id": "zr_right_tv_pile",
+          "mode": "depth",
+          "day_z": 1070,
+          "night_z": 1061,
+          "day_rect": [
+            2589,
+            876,
+            263,
+            194
+          ],
+          "day": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_tv_pile_day.png",
+          "night_rect": [
+            2292,
+            814,
+            545,
+            247
+          ],
+          "night": "res://assets/visual_polish/split_layers/zhang_repair_shop/zr_right_tv_pile_night.png"
+        }
+      ],
+      "StairwellA": [
+        {
+          "id": "st_chair",
+          "mode": "depth",
+          "day_z": 1063,
+          "night_z": 1063,
+          "day_rect": [
+            218,
+            806,
+            160,
+            257
+          ],
+          "day": "res://assets/visual_polish/split_layers/stairwell_a/st_chair_day.png",
+          "night_rect": [
+            218,
+            806,
+            160,
+            257
+          ],
+          "night": "res://assets/visual_polish/split_layers/stairwell_a/st_chair_night.png"
+        },
+        {
+          "id": "st_bicycles",
+          "mode": "depth",
+          "day_z": 1039,
+          "night_z": 1039,
+          "day_rect": [
+            357,
+            673,
+            647,
+            366
+          ],
+          "day": "res://assets/visual_polish/split_layers/stairwell_a/st_bicycles_day.png",
+          "night_rect": [
+            357,
+            673,
+            647,
+            366
+          ],
+          "night": "res://assets/visual_polish/split_layers/stairwell_a/st_bicycles_night.png"
+        },
+        {
+          "id": "st_green_door",
+          "mode": "highlight",
+          "day_z": -81,
+          "night_z": -81,
+          "hotspot_match": "防盗门",
+          "day_rect": [
+            877,
+            412,
+            248,
+            554
+          ],
+          "day": "res://assets/visual_polish/split_layers/stairwell_a/st_green_door_day.png",
+          "night_rect": [
+            877,
+            412,
+            248,
+            554
+          ],
+          "night": "res://assets/visual_polish/split_layers/stairwell_a/st_green_door_night.png"
+        },
+        {
+          "id": "st_stairs",
+          "mode": "highlight",
+          "day_z": -81,
+          "night_z": -81,
+          "hotspot_match": "楼梯",
+          "day_rect": [
+            1509,
+            321,
+            965,
+            692
+          ],
+          "day": "res://assets/visual_polish/split_layers/stairwell_a/st_stairs_day.png",
+          "night_rect": [
+            1509,
+            321,
+            965,
+            692
+          ],
+          "night": "res://assets/visual_polish/split_layers/stairwell_a/st_stairs_night.png"
+        }
+      ],
+      "TramCrossing": [
+        {
+          "id": "tr_left_pole",
+          "mode": "depth",
+          "day_z": 1077,
+          "night_z": 1089,
+          "day_rect": [
+            227,
+            0,
+            205,
+            1077
+          ],
+          "day": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_pole_day.png",
+          "night_rect": [
+            230,
+            0,
+            202,
+            1089
+          ],
+          "night": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_pole_night.png"
+        },
+        {
+          "id": "tr_left_signal",
+          "mode": "depth",
+          "day_z": 1109,
+          "night_z": 1080,
+          "day_rect": [
+            544,
+            365,
+            224,
+            744
+          ],
+          "day": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_signal_day.png",
+          "night_rect": [
+            550,
+            382,
+            215,
+            698
+          ],
+          "night": "res://assets/visual_polish/split_layers/tram_crossing/tr_left_signal_night.png"
+        },
+        {
+          "id": "tr_barrier",
+          "mode": "depth",
+          "day_z": 969,
+          "night_z": 972,
+          "day_rect": [
+            783,
+            874,
+            1627,
+            95
+          ],
+          "day": "res://assets/visual_polish/split_layers/tram_crossing/tr_barrier_day.png",
+          "night_rect": [
+            780,
+            876,
+            1615,
+            96
+          ],
+          "night": "res://assets/visual_polish/split_layers/tram_crossing/tr_barrier_night.png"
+        }
+      ],
+      "StairwellB": "@StairwellA"
     }
   },
   "ui_skin_v2": {
@@ -2644,6 +3696,8 @@
       1098.0
     ],
     "walk_speed_px_sec": 125.0,
+    "father_walk_start_sec": 55.5,
+    "father_walk_duration_sec": 3.0,
     "father_cutscene_pos": [
       1560.0,
       1096.0
@@ -2706,16 +3760,16 @@
     },
     "assets": {
       "pov_window_bg": "res://assets/ui/opening_cutscene/pov/op_pov_window_courtyard_bg.png",
-      "pov_window_fg": "res://assets/ui/opening_cutscene/pov/op_pov_window_ironbars_fg.png",
+      "pov_window_fg": "res://assets/visual_polish/opening/op_pov_window_ironbars_fg_clean.png",
       "pov_desk_bg": "res://assets/ui/opening_cutscene/pov/op_pov_desk_unwashed_cup_bg.png",
       "pov_milk_cup": "res://assets/ui/opening_cutscene/pov/op_pov_unwashed_milk_cup_prop.png",
-      "pov_hand_sheet": "res://assets/ui/opening_cutscene/pov/op_pov_hand_reach_grab_sheet.png",
+      "pov_hand_sheet": "res://assets/visual_polish/opening/op_pov_hand_reach_grab_sheet_clean.png",
       "fb_shop_window": "res://assets/ui/opening_cutscene/flashback/op_fb_shop_window_attract.png",
       "fb_pricetag": "res://assets/ui/opening_cutscene/flashback/op_fb_cassette_pricetag_closeup.png",
       "fb_empty_pocket": "res://assets/ui/opening_cutscene/flashback/op_fb_empty_pocket_sigh.png",
       "fb_vignette_frame": "res://assets/ui/opening_cutscene/flashback/op_fb_memory_vignette_frame.png",
       "chr_bed_wakeup": "res://assets/characters/player/zhiyong_bed_wakeup.png",
-      "chr_hold_cup_walk": "res://assets/characters/player/zhiyong_hold_cup_walk.png",
+      "chr_hold_cup_walk": "res://assets/visual_polish/sprites/zhiyong_hold_cup_walk_clean.png",
       "bust_zhiyong_plead": "res://assets/characters/portraits/he_zhiyong_bust_plead.png",
       "bust_heyigang_stern": "res://assets/characters/portraits/heyigang_bust_stern.png",
       "bust_zhengxiuxiu_weary": "res://assets/characters/portraits/zhengxiuxiu_bust_weary.png",
@@ -2939,9 +3993,9 @@
       1524,
       16,
       368,
-      138
+      148
     ],
-    "todo_y": 158,
+    "todo_y": 172,
     "assets": {
       "cal_tear_board_hd": "res://assets/ui/hud_calendar_v3/cal_tear_board_hd.png",
       "slot_stamp_past": "res://assets/ui/hud_calendar_v3/slot_stamp_past.png",
@@ -2992,143 +4046,823 @@
     "feather_px": 2,
     "scenes": {
       "ZhiyongHome": [
-        [
-          1354,
-          212,
-          136,
-          980
-        ],
-        [
-          0,
-          0,
-          368,
-          1296
-        ],
-        [
-          2956,
-          0,
-          68,
-          1296
-        ],
-        [
-          0,
-          1088,
-          3024,
-          208
-        ]
+        {
+          "day": [1354, 212, 132, 882],
+          "night": [1332, 212, 132, 882],
+          "z_index": 1320
+        },
+        {
+          "day": [0, 0, 368, 1296],
+          "night": [0, 0, 348, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [2954, 0, 70, 1296],
+          "night": [2932, 0, 92, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [0, 1094, 3024, 202],
+          "night": [0, 1094, 3024, 202],
+          "z_index": 1320
+        }
       ],
       "GulinHome": [
-        [
-          0,
-          0,
-          284,
-          1296
-        ],
-        [
-          2936,
-          0,
-          88,
-          1296
-        ],
-        [
-          0,
-          1076,
-          3024,
-          220
-        ]
+        {
+          "day": [0, 0, 282, 1296],
+          "night": [0, 0, 252, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [2934, 0, 90, 1296],
+          "night": [2920, 0, 104, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [0, 1086, 3024, 210],
+          "night": [0, 1034, 3024, 262],
+          "z_index": 1320
+        }
       ],
       "XuyaHome": [
-        [
-          0,
-          0,
-          294,
-          1296
-        ],
-        [
-          2936,
-          0,
-          88,
-          1296
-        ],
-        [
-          0,
-          1076,
-          3024,
-          220
-        ]
+        {
+          "day": [0, 0, 278, 1296],
+          "night": [0, 0, 282, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [2932, 0, 92, 1296],
+          "night": [2932, 0, 92, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [0, 1086, 3024, 210],
+          "night": [0, 1086, 3024, 210],
+          "z_index": 1320
+        }
       ],
       "ZhangRepairShop": [
-        [
-          0,
-          0,
-          158,
-          1296
-        ],
-        [
-          2952,
-          0,
-          72,
-          1296
-        ],
-        [
-          0,
-          1076,
-          3024,
-          220
-        ]
+        {
+          "day": [0, 0, 198, 1296],
+          "night": [0, 0, 186, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [2948, 0, 76, 1296],
+          "night": [2930, 0, 94, 1296],
+          "z_index": 1320
+        },
+        {
+          "day": [0, 1088, 3024, 208],
+          "night": [0, 1088, 3024, 208],
+          "z_index": 1320
+        }
       ],
       "StairwellA": [
-        [
-          1296,
-          168,
-          82,
-          902
-        ],
-        [
-          0,
-          0,
-          174,
-          1296
-        ],
-        [
-          2840,
-          0,
-          184,
-          1296
-        ],
-        [
-          0,
-          1078,
-          3024,
-          218
-        ]
+        [1296, 168, 82, 860],
+        [0, 0, 174, 1296],
+        [2840, 0, 184, 1296],
+        [0, 1088, 3024, 208]
       ],
       "StairwellB": [
-        [
-          1296,
-          168,
-          82,
-          902
-        ],
-        [
-          0,
-          0,
-          174,
-          1296
-        ],
-        [
-          2840,
-          0,
-          184,
-          1296
-        ],
-        [
-          0,
-          1078,
-          3024,
-          218
-        ]
+        [1296, 168, 82, 860],
+        [0, 0, 174, 1296],
+        [2840, 0, 184, 1296],
+        [0, 1088, 3024, 208]
       ]
     }
+  },
+  "scene_obstacles": {
+    "StreetResidentialA": [
+      {
+        "id": "a_clothes_rack",
+        "rect": [128, 1172, 182, 24],
+        "night_rect": [128, 1178, 184, 20]
+      },
+      {
+        "id": "a_wooden_table",
+        "rect": [1274, 1180, 290, 18],
+        "night_rect": [1274, 1180, 292, 18]
+      },
+      {
+        "id": "a_flowerbed_curb",
+        "rect": [1925, 1196, 395, 42]
+      },
+      {
+        "id": "a_right_stairs",
+        "rect": [2380, 1196, 436, 70]
+      }
+    ],
+    "StreetResidentialB": [
+      {
+        "id": "b_left_lamp",
+        "shape": "capsule",
+        "rect": [100, 1230, 38, 15],
+        "night_rect": [100, 1222, 38, 14]
+      },
+      {
+        "id": "b_bicycles",
+        "shape": "capsule",
+        "rect": [215, 1244, 795, 10],
+        "night_rect": [215, 1232, 795, 10]
+      },
+      {
+        "id": "b_pingpong",
+        "shape": "capsule",
+        "rect": [2088, 1210, 336, 8],
+        "night_rect": [2068, 1199, 334, 7]
+      },
+      {
+        "id": "b_fitness_right",
+        "shape": "capsule",
+        "rect": [2530, 1168, 394, 21],
+        "night_rect": [2545, 1155, 379, 32]
+      }
+    ],
+    "ZhiyongHome": {
+      "anchor_bounds": [415, 1064, 2450, 50],
+      "obstacles": [
+        {
+          "id": "zy_grocery_counter",
+          "shape": "capsule",
+          "rect": [671, 1040, 681, 16],
+          "night_rect": [665, 1040, 666, 16]
+        },
+        {
+          "id": "zy_dining_table",
+          "shape": "capsule",
+          "rect": [1650, 1040, 440, 8],
+          "night_rect": [1635, 1040, 434, 8]
+        },
+        {
+          "id": "zy_bed",
+          "shape": "capsule",
+          "rect": [2310, 1040, 551, 24],
+          "night_rect": [2289, 1040, 544, 24]
+        },
+        {
+          "id": "zy_potted_plants",
+          "shape": "capsule",
+          "rect": [2832, 1072, 34, 14],
+          "night_rect": [2830, 1072, 36, 14]
+        }
+      ]
+    },
+    "GulinHome": {
+      "night_y_offset": -50,
+      "night_floor_profile": [
+        [280, 986],
+        [2740, 986]
+      ],
+      "night_max_foot_y": 1022,
+      "obstacles": [
+        {
+          "id": "gl_dining_table",
+          "shape": "capsule",
+          "rect": [464, 1036, 516, 5],
+          "night_rect": [430, 986, 540, 5]
+        },
+        {
+          "id": "gl_bed",
+          "shape": "capsule",
+          "rect": [2405, 1036, 330, 7],
+          "night_rect": [2405, 986, 315, 5]
+        }
+      ]
+    },
+    "XuyaHome": [
+      {
+        "id": "xy_left_shelf",
+        "rect": [350, 1040, 8, 4],
+        "night_rect": [350, 1034, 8, 5]
+      },
+      {
+        "id": "xy_chairs",
+        "shape": "capsule",
+        "rect": [472, 1040, 490, 13],
+        "night_rect": [472, 1040, 490, 9]
+      },
+      {
+        "id": "xy_box_table",
+        "shape": "capsule",
+        "rect": [1348, 1040, 312, 7],
+        "night_rect": [1348, 1040, 312, 4]
+      },
+      {
+        "id": "xy_bed",
+        "shape": "capsule",
+        "rect": [2345, 1040, 315, 5]
+      },
+      {
+        "id": "xy_bedside_lamp",
+        "shape": "capsule",
+        "rect": [2676, 1040, 184, 9],
+        "night_rect": [2706, 1040, 154, 5]
+      }
+    ],
+    "ZhangRepairShop": [
+      {
+        "id": "zr_left_appliances",
+        "shape": "capsule",
+        "rect": [412, 1040, 356, 9],
+        "night_rect": [412, 1040, 548, 5]
+      },
+      {
+        "id": "zr_workbench_mid",
+        "shape": "capsule",
+        "rect": [1020, 1040, 480, 4]
+      },
+      {
+        "id": "zr_red_stool",
+        "shape": "capsule",
+        "rect": [1815, 1040, 90, 18],
+        "night_rect": [1815, 1040, 80, 16]
+      },
+      {
+        "id": "zr_work_desk",
+        "shape": "capsule",
+        "rect": [1905, 1040, 305, 4]
+      },
+      {
+        "id": "zr_right_tv_pile",
+        "shape": "capsule",
+        "rect": [2588, 1056, 28, 22],
+        "night_rect": [2575, 1054, 40, 18]
+      }
+    ],
+    "StairwellA": [
+      {
+        "id": "st_chair",
+        "shape": "capsule",
+        "rect": [250, 1036, 88, 18]
+      },
+      {
+        "id": "st_bicycles",
+        "shape": "capsule",
+        "rect": [375, 1036, 600, 5]
+      },
+      {
+        "id": "st_stair_pipes",
+        "shape": "capsule",
+        "rect": [1820, 1036, 580, 4]
+      }
+    ],
+    "StairwellB": [
+      {
+        "id": "st_chair",
+        "shape": "capsule",
+        "rect": [250, 1036, 88, 18]
+      },
+      {
+        "id": "st_bicycles",
+        "shape": "capsule",
+        "rect": [375, 1036, 600, 5]
+      },
+      {
+        "id": "st_stair_pipes",
+        "shape": "capsule",
+        "rect": [1820, 1036, 580, 4]
+      }
+    ],
+    "TramCrossing": [
+      {
+        "id": "tr_left_curb",
+        "rect": [340, 1194, 480, 8]
+      },
+      {
+        "id": "tr_crossing_seal_threshold",
+        "rect": [1120, 1194, 860, 8]
+      },
+      {
+        "id": "tr_right_curb_corner",
+        "rect": [2720, 1196, 204, 14]
+      }
+    ],
+    "SecondhandShop": [
+      {
+        "id": "sh_left_crates",
+        "rect": [395, 1068, 365, 18]
+      },
+      {
+        "id": "sh_appliances_rack_base",
+        "rect": [790, 1058, 360, 18]
+      },
+      {
+        "id": "sh_counter_base",
+        "rect": [1170, 1048, 825, 20]
+      },
+      {
+        "id": "sh_gramophone_table",
+        "rect": [2210, 1078, 410, 38]
+      },
+      {
+        "id": "sh_right_rack_jar",
+        "rect": [2630, 1078, 234, 34]
+      }
+    ]
+  },
+  "secondhand_shop": {
+    "shop_name": "日升二手商店",
+    "shopkeeper_id": "shopkeeper_risheng",
+    "shopkeeper_name": "日升老板",
+    "assets": {
+      "day_bg": "res://assets/scenes/secondhand_shop/secondhand_shop_day.png",
+      "night_bg": "res://assets/scenes/secondhand_shop/secondhand_shop_night.png",
+      "fg_day": "res://assets/scenes/secondhand_shop/fg_secondhand_shop_day.png",
+      "fg_night": "res://assets/scenes/secondhand_shop/fg_secondhand_shop_night.png",
+      "showcase_available": "res://assets/scenes/secondhand_shop/states/shop_counter_showcase_available.png",
+      "showcase_sold": "res://assets/scenes/secondhand_shop/states/shop_counter_showcase_sold.png",
+      "shopkeeper_counter_idle": "res://assets/characters/secondhand_shop/shopkeeper_risheng_counter_idle.png",
+      "shopkeeper_bust": "res://assets/characters/secondhand_shop/shopkeeper_risheng_bust.png",
+      "shopkeeper_avatar": "res://assets/characters/secondhand_shop/shopkeeper_risheng_avatar.png",
+      "fallback_bust": "res://assets/characters/portraits/zhaojianguo_bust.png"
+    },
+    "layout": {
+      "player_scale": 1.08,
+      "player_depth_scale_range": [1.02, 1.15],
+      "player_depth_y_range": [1078.0, 1280.0],
+      "counter_focus_rect": [1060, 1065, 980, 115],
+      "camera_base_zoom": 0.833333,
+      "camera_focus_zoom": 0.95,
+      "camera_focus_center": [1510, 690],
+      "fg_dof_blur_range": [0.6, 2.4],
+      "shopkeeper_pos": [
+        1510,
+        768
+      ],
+      "shopkeeper_scale": 0.66,
+      "shopkeeper_fps": 2.5,
+      "shopkeeper_frame_durations": [7.0, 1.2, 1.0, 4.5],
+      "showcase_rect": [
+        1590,
+        736,
+        320,
+        168
+      ],
+      "shopkeeper_offset": [
+        0,
+        -235
+      ],
+      "showcase_render_size": [
+        168,
+        76
+      ],
+      "counter_surface_y": 768,
+      "foreground_z": 1420
+    },
+    "hotspots": {
+      "exit_to_tram": [
+        240,
+        1040
+      ],
+      "appliances_rack": [
+        930,
+        940
+      ],
+      "counter_shop": [
+        1540,
+        930
+      ],
+      "gramophone": [
+        2360,
+        940
+      ]
+    }
+  },
+  "ui_visual": {
+    "npc_sandbox": {
+      "household_map_rects": {
+        "home_zhiyong": [
+          360,
+          520,
+          148,
+          46
+        ],
+        "home_cai": [
+          530,
+          540,
+          148,
+          46
+        ],
+        "home_xu": [
+          485,
+          415,
+          148,
+          46
+        ],
+        "home_gu": [
+          605,
+          345,
+          148,
+          46
+        ],
+        "home_zhou": [
+          805,
+          335,
+          148,
+          46
+        ],
+        "home_chen": [
+          930,
+          400,
+          148,
+          46
+        ],
+        "home_doudou": [
+          960,
+          480,
+          148,
+          46
+        ],
+        "home_zhao": [
+          745,
+          480,
+          148,
+          46
+        ],
+        "home_zhang": [
+          895,
+          620,
+          148,
+          46
+        ]
+      }
+    }
+  },
+  "suspicion_chase_cutscene": {
+    "enabled": true,
+    "fps": 60,
+    "skip_guard_sec": 0.4,
+    "skip_hint": "点击或按 Space / Enter 跳至结案封存",
+    "subtitle_text": "智勇，把门打开。",
+    "archive_reason": "父母怀疑值满溢，秘密暴露惨遭灭口",
+    "handoff_variant": "LOOP_MURDERED_EXPOSED",
+    "handoff_blood_stage": 1,
+    "handoff_start_at_shot2": true,
+    "assets": {
+      "parents_ambush": "res://assets/ui/suspicion_chase/scene/sc_parents_ambush_doorway.png",
+      "corridor_flee": "res://assets/ui/suspicion_chase/scene/sc_pov_corridor_flee.png",
+      "father_throw": "res://assets/ui/suspicion_chase/scene/sc_father_axe_throw_gap.png",
+      "father_charge": "res://assets/ui/suspicion_chase/scene/sc_father_axe_charge_gap.png",
+      "door_intact": "res://assets/ui/suspicion_chase/door/sc_bedroom_door_intact.png",
+      "door_frame_fg": "res://assets/ui/suspicion_chase/door/sc_bedroom_doorframe_fg.png",
+      "door_split_first": "res://assets/ui/suspicion_chase/door/sc_bedroom_door_split_first.png",
+      "door_cracked_fg": "res://assets/ui/suspicion_chase/door/sc_bedroom_door_cracked_fg.png",
+      "flying_axe_sharp": "res://assets/ui/suspicion_chase/door/sc_flying_axe_sharp.png",
+      "flying_axe_spin_blur": "res://assets/ui/suspicion_chase/door/sc_flying_axe_spin_blur.png",
+      "embedded_axe_blade": "res://assets/ui/suspicion_chase/door/sc_embedded_axe_blade.png",
+      "wood_splinters_sheet": "res://assets/ui/suspicion_chase/door/sc_wood_splinters_sheet.png",
+      "child_hands_fg": "res://assets/ui/suspicion_chase/door/sc_child_hands_door_fg.png",
+      "child_hand_right_grip_front": "res://assets/ui/suspicion_chase/door/sc_child_hand_right_grip_front.png",
+      "child_hand_right_grip_back": "res://assets/ui/suspicion_chase/door/sc_child_hand_right_grip_back.png",
+      "door_crack_inner_wall_bg": "res://assets/ui/suspicion_chase/door/sc_door_crack_inner_wall_bg.png",
+      "door_crack_right_splinter_mask_fg": "res://assets/ui/suspicion_chase/door/sc_door_crack_right_splinter_mask_fg.png",
+      "father_peep_lower_face_bridge": "res://assets/ui/suspicion_chase/climax/sc_father_peep_lower_face_bridge.png",
+      "father_pull_hand": "res://assets/ui/suspicion_chase/climax/sc_father_hand_pull_axe.png",
+      "father_arm_reach_bolt": "res://assets/ui/suspicion_chase/climax/sc_father_arm_reach_bolt.png",
+      "mother_eye_socket": "res://assets/ui/suspicion_chase/climax/sc_mother_eye_socket_peep.png",
+      "mother_eye_pupil": "res://assets/ui/suspicion_chase/climax/sc_mother_eye_pupil.png",
+      "exterior_night_room": "res://assets/scenes/zhiyong_home_night.png",
+      "father_room_bg": "res://assets/ui/suspicion_chase/scene/sc_father_room_bg.png",
+      "father_charge_body_fg": "res://assets/ui/suspicion_chase/scene/sc_father_charge_body_fg.png",
+      "father_charge_axe_arm_fg": "res://assets/ui/suspicion_chase/scene/sc_father_charge_axe_arm_fg.png",
+      "wall_lamp_alcove_fg": "res://assets/ui/suspicion_chase/door/sc_bedroom_wall_lamp_alcove_fg.png",
+      "door_unlocked_base": "res://assets/ui/suspicion_chase/door/sc_bedroom_door_unlocked_base.png",
+      "door_swing_unlocked": "res://assets/ui/suspicion_chase/door/sc_bedroom_door_swing_unlocked.png",
+      "iron_bolt_rod": "res://assets/ui/suspicion_chase/door/sc_iron_bolt_rod.png",
+      "iron_bolt_handle": "res://assets/ui/suspicion_chase/door/sc_iron_bolt_handle.png",
+      "iron_bolt_keeper_cap": "res://assets/ui/suspicion_chase/door/sc_iron_bolt_keeper_cap.png"
+    },
+    "timeline": {
+      "warning_duration_sec": 1.85,
+      "warning_skip_guard_sec": 0.35,
+      "preroll_end_sec": 0.4,
+      "shot1_hold_end_sec": 0.65,
+      "shot1_axe_look_end_sec": 1.58,
+      "shot1_whip_start_sec": 2.25,
+      "shot1_end_sec": 2.35,
+      "shot2_dash_start_sec": 4.31,
+      "shot2_end_sec": 4.45,
+      "shot3_push_start_sec": 4.92,
+      "shot3_hands_surge_sec": 4.92,
+      "shot3_swing_start_sec": 5.1,
+      "shot3_slam_start_sec": 5.1,
+      "shot3_slam_impact_sec": 5.48,
+      "shot3_slam_bounce_end_sec": 5.57,
+      "shot3_bolt_reach_start_sec": 5.56,
+      "shot3_bolt_slide_start_sec": 5.72,
+      "shot3_bolt_slide_end_sec": 5.91,
+      "shot3_bolt_drop_end_sec": 6.08,
+      "shot3_end_sec": 6.15,
+      "shot4_chop1_sec": 6.45,
+      "shot4_recoil_start_sec": 6.53,
+      "shot4_fall_start_sec": 6.55,
+      "shot4_hands_recoil_end_sec": 6.95,
+      "shot4_fall_end_sec": 7.02,
+      "shot4_chop2_sec": 7.15,
+      "shot4_axe_settle_sec": 7.7,
+      "shot4_end_sec": 9.45,
+      "shot5_shadow_start_sec": 9.45,
+      "shot5_silence_end_sec": 10.05,
+      "shot5_wrench_left_end_sec": 10.52,
+      "shot5_wrench_right_end_sec": 10.95,
+      "shot5_yank_start_sec": 11.32,
+      "shot5_axe_exit_end_sec": 11.85,
+      "shot5_end_sec": 12.12,
+      "shot5b_start_sec": 12.12,
+      "shot5b_thrust_end_sec": 12.44,
+      "shot5b_ram_end_sec": 14.02,
+      "shot5b_withdraw_start_sec": 14.2,
+      "shot5b_pull_hand_start_sec": 14.4,
+      "shot5b_end_sec": 14.55,
+      "shot6_corridor_cut_start_sec": 14.45,
+      "shot6_empty_end_sec": 14.55,
+      "shot6_corridor_cut_end_sec": 14.65,
+      "shot6_slide_end_sec": 15.0,
+      "shot6_saccade_start_sec": 15.02,
+      "shot6_scan_end_sec": 15.28,
+      "shot6_scan_hold_end_sec": 15.38,
+      "shot6_subtitle_start_sec": 15.45,
+      "shot6_subtitle_fade_end_sec": 16.0,
+      "shot6_lock_end_sec": 16.05,
+      "shot6_end_sec": 17.25,
+      "total_duration_sec": 17.7
+    },
+    "layout": {
+      "bleed_origin": [-64, -36],
+      "bleed_size": [2048, 1152],
+      "crack_screen_center": [960, 460],
+      "crack_ao_center_uv": [0.500, 0.426],
+      "crack_ao_radii_uv": [0.046, 0.215],
+      "crack_ao_slant": 0.206,
+      "crack_ao_strength": 0.90,
+      "shot1_axe_glint_pos": [676, 916],
+      "shot1_lamp_pos": [1060, 118],
+      "shot2_door_slit_screen": [930, 520],
+      "wall_lamp_pos": [496, 428],
+      "exterior_crop_rect": [840, 220, 1440, 810],
+      "father_room_bg_offset": [42, 0],
+      "father_charge_fg_start_offset": [148, 10],
+      "father_charge_fg_end_offset": [116, 22],
+      "door_swing_leaf_u_min": 0.2413,
+      "door_swing_leaf_u_max": 0.8048,
+      "door_swing_hinge_screen_x": 0.2413,
+      "door_swing_closed_right_screen_x": 0.8048,
+      "door_swing_open_angle_max_deg": 83.5,
+      "door_swing_persp_depth": 0.18,
+      "door_swing_horizon_v": 0.53,
+      "door_swing_door_top_v": 0.105,
+      "door_swing_door_top_v_right": 0.053,
+      "door_swing_edge_thickness_uv": 0.0155,
+      "door_swing_hardware_protrusion_uv": 0.0035,
+      "door_swing_hinge_slant": -0.0579,
+      "door_swing_right_jamb_slant": 0.0536,
+      "door_swing_full_frame_snap": 1.0,
+      "door_swing_uv_is_bleed": 1.0,
+      "door_left_palm": [0.16, 0.685],
+      "door_right_palm": [0.84, 0.662],
+      "bolt_unlocked_shift_px": -56.0,
+      "bolt_unlocked_rot_deg": -76.0,
+      "door_slide_start_x": -1920,
+      "door_slide_peek_x": -1480,
+      "child_hands_size": [1920, 600],
+      "child_hands_rest_y": 498,
+      "child_hands_push_peak_y": 492,
+      "child_hands_poised_y": 648,
+      "child_hands_hidden_y": 720,
+      "door_climax_impact_scale": 1.068,
+      "door_climax_seated_scale": 1.034,
+      "door_climax_seated_y": 22.0,
+      "door_climax_chop2_punch_scale": 0.054,
+      "embedded_blade_impact_center": [948, 456],
+      "embedded_blade_impact_size": 452,
+      "embedded_blade_exit_offset": [58, -20],
+      "embedded_blade_pivot": [0.42, 0.64],
+      "embedded_blade_pull_start_scale": 0.95,
+      "embedded_blade_exit_scale": 0.46,
+      "father_reach_base_center": [1195, 628],
+      "father_reach_base_size": 476,
+      "father_reach_base_rot_deg": 22.0,
+      "father_reach_entry_size": 392,
+      "father_reach_entry_rot_deg": 15.5,
+      "father_reach_entry_pullback_px": 135.0,
+      "father_reach_wrist_clip_u": 0.02,
+      "father_reach_wrist_feather_u": 0.04,
+      "father_reach_wrist_clip_slant": 0.04,
+      "father_reach_wrist_shadow_span": 0.07,
+      "father_reach_wood_rim_u": 0.24,
+      "father_reach_arm_cavity_vignette": 0.56,
+      "father_reach_cavity_center_y": 0.50,
+      "father_reach_cavity_pinch_y": 0.45,
+      "father_reach_rim_wood_ao": 0.40,
+      "father_reach_shadow_offset": [0.030, 0.040],
+      "father_reach_shadow_softness": 1.35,
+      "father_reach_shadow_strength": 0.74,
+      "shot5b_ram_times": [12.48, 12.82, 13.52],
+      "shot5b_ram_magnitudes": [0.65, 0.80, 1.00],
+      "iron_bolt_screen_pos": [1486, 646],
+      "father_hand_entry_center": [1050, 555],
+      "father_hand_entry_size": 314,
+      "father_hand_brace_center": [1072, 550],
+      "father_hand_brace_size": 338,
+      "father_hand_brace_rot_deg": 10.5,
+      "father_hand_wrist_clip_u": 0.195,
+      "father_hand_wrist_feather_u": 0.075,
+      "father_hand_wrist_clip_slant": 0.18,
+      "father_hand_wrist_shadow_span": 0.26,
+      "father_hand_wood_rim_u": 0.42,
+      "father_hand_shadow_offset": [0.018, 0.020],
+      "father_hand_shadow_strength": 0.66,
+      "splinter_cell_width": 170,
+      "splinter_cell_stride_x": 171,
+      "splinter_cell_height": 256,
+      "subtitle_rect": [320, 910, 1280, 68],
+      "subtitle_font_size": 30,
+      "skip_hint_rect": [1340, 1018, 530, 38],
+      "skip_hint_font_size": 20,
+      "chop1_shake_offsets": [
+        [16, -11],
+        [-14, 10],
+        [11, -8],
+        [-9, 6],
+        [6, -4],
+        [-4, 3],
+        [2, -1],
+        [0, 0]
+      ],
+      "chop1_shake_rotations_deg": [
+        1.05,
+        -0.88,
+        0.66,
+        -0.48,
+        0.32,
+        -0.18,
+        0.08,
+        0.0
+      ],
+      "impact_shake_offsets": [
+        [20, -14],
+        [-18, 13],
+        [15, -11],
+        [-12, 9],
+        [9, -7],
+        [-7, 5],
+        [5, -4],
+        [-3, 2],
+        [2, -1],
+        [0, 0]
+      ],
+      "impact_shake_rotations_deg": [
+        1.4,
+        -1.22,
+        0.98,
+        -0.78,
+        0.58,
+        -0.42,
+        0.28,
+        -0.16,
+        0.07,
+        0.0
+      ]
+    },
+    "eye_rig": {
+      "socket_size": [1024, 768],
+      "rig_width": 426,
+      "rig_screen_center": [955, 362],
+      "slide_offset": [34, 5],
+      "slide_start_scale": 0.93,
+      "pupil_offset_entry": [12, -2],
+      "pupil_offset_scan": [-10, -1],
+      "pupil_offset_lock": [-2.0, 1.5],
+      "pupil_focus_scale_end": 0.93,
+      "upper_lid_lock_drop_px": 2.0,
+      "climax_zoom_end": 1.18,
+      "eyelid_lock_openness_end": 0.54,
+      "left_eye": {
+        "pupil_center": [411.5, 429.5],
+        "pupil_width": 78,
+        "aperture": [
+          [352, 439], [359, 431], [370, 424], [384, 418], [398, 415], [412, 414],
+          [426, 416], [440, 420], [452, 427], [461, 435], [467, 441], [458, 446],
+          [445, 450], [430, 452], [413, 453], [396, 451], [378, 448], [364, 443]
+        ]
+      },
+      "right_eye": {
+        "pupil_center": [658.5, 431.0],
+        "pupil_width": 76,
+        "aperture": [
+          [600, 445], [608, 436], [618, 427], [630, 420], [643, 417], [657, 416],
+          [672, 418], [685, 423], [696, 429], [706, 436], [714, 442], [704, 447],
+          [690, 450], [675, 452], [659, 453], [642, 452], [626, 451], [611, 448]
+        ]
+      }
+    },
+    "colors": {
+      "warm_black": "#0e0b09",
+      "crimson_alert": "#6e1b19",
+      "subtitle": "#f4e4c1",
+      "skip_hint": "#9e9081",
+      "mother_shadow_entry": "#1a1c22",
+      "pupil_tint": "#ebb88f"
+    }
+  },
+  "gm_tools": {
+    "enabled": true,
+    "show_hud_button": true,
+    "show_startup_button": true,
+    "default_suppress_forced_events": true,
+    "scenes": [
+      {
+        "id": "S0",
+        "name": "A栋前街",
+        "world": "StreetResidentialA",
+        "spawn": "default",
+        "desc": "院门 · 小卖部外 · 公告栏"
+      },
+      {
+        "id": "S1",
+        "name": "智勇家 · 小卖部",
+        "world": "ZhiyongHome",
+        "spawn": "default",
+        "desc": "小卖部柜台 · 冰柜 · 监控"
+      },
+      {
+        "id": "S2",
+        "name": "智勇家 · 里屋",
+        "world": "ZhiyongHome",
+        "spawn": "S2",
+        "desc": "饭桌 · 卧室床铺 · 窗台"
+      },
+      {
+        "id": "S3",
+        "name": "A栋前街 · 花坛",
+        "world": "StreetResidentialA",
+        "spawn": "S3",
+        "desc": "花坛位置（D4损 / D7冲刷）"
+      },
+      {
+        "id": "S4",
+        "name": "许雅家",
+        "world": "XuyaHome",
+        "spawn": "default",
+        "desc": "B栋1楼室内横切面"
+      },
+      {
+        "id": "S5",
+        "name": "顾琳家",
+        "world": "GulinHome",
+        "spawn": "default",
+        "desc": "A栋3楼室内横切面"
+      },
+      {
+        "id": "S6",
+        "name": "B栋前院",
+        "world": "StreetResidentialB",
+        "spawn": "default",
+        "desc": "车棚 · 乒乓台 · 健身区"
+      },
+      {
+        "id": "S7",
+        "name": "A栋 · 商业街口",
+        "world": "StreetResidentialA",
+        "spawn": "S7",
+        "desc": "右端商业街 · 医院入口"
+      },
+      {
+        "id": "S8",
+        "name": "日升二手商店",
+        "world": "SecondhandShop",
+        "spawn": "S8",
+        "desc": "橱窗 · 柜台 · 留声机"
+      },
+      {
+        "id": "S9",
+        "name": "轻轨道口",
+        "world": "TramCrossing",
+        "spawn": "S9",
+        "desc": "铁道口（D1-9施工 / D10警戒）"
+      },
+      {
+        "id": "S10",
+        "name": "A栋单元楼道",
+        "world": "StairwellA",
+        "spawn": "default",
+        "desc": "A栋楼梯剖面"
+      },
+      {
+        "id": "S11",
+        "name": "B栋单元楼道",
+        "world": "StairwellB",
+        "spawn": "default",
+        "desc": "B栋楼梯剖面"
+      },
+      {
+        "id": "S12",
+        "name": "张师傅家电维修",
+        "world": "ZhangRepairShop",
+        "spawn": "default",
+        "desc": "B栋6楼维修台"
+      }
+    ]
   }
 }
