@@ -188,10 +188,9 @@ func _sync_sprite_foot_offset() -> void:
 
 
 func _clamp_ground_point(local_pt: Vector2, world: Node) -> Vector2:
-	var bounded: Vector2 = local_pt.clamp(walking_bounds.position, walking_bounds.end)
 	if world != null and world.has_method("clamp_character_to_ground"):
-		return world.call("clamp_character_to_ground", bounded)
-	return bounded
+		return world.call("clamp_character_to_ground", local_pt)
+	return local_pt.clamp(walking_bounds.position, walking_bounds.end)
 
 
 func _resolve_walkable_point(local_pt: Vector2, world: Node) -> Vector2:

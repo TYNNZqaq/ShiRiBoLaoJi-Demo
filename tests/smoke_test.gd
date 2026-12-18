@@ -196,6 +196,7 @@ func _run_all_tests() -> void:
 	_test_all_c_tasks()
 	_test_replacements()
 	_test_deduction()
+	_test_idle_sheet_inventory()
 	_test_monitor_and_npc_gates()
 	_test_ending_and_persistence()
 	await _test_scenes_and_ui()
@@ -728,7 +729,7 @@ func _w1_test_asset_matrix(cfg: Dictionary) -> void:
 			rig.call("sync_all_actors")
 			_expect(material is ShaderMaterial and avatar.material==material and actor.has_node("WetReflection"),"ready后幂等绑定角色材质与唯一倒影")
 			var marker: Node2D = actor.get_node("StoryMarker" if kind=="event" else "TaskMarker") as Node2D
-			_expect(marker.z_index==1500 and not marker.z_as_relative and is_equal_approx(marker.position.y,float(actor.get("caption_base_y"))-84),"NPC头顶标记位置与绝对Z "+kind)
+			_expect(marker.z_index==1500 and not marker.z_as_relative and is_equal_approx(marker.position.y,float(actor.get("caption_base_y"))-30),"NPC头顶标记位置与绝对Z "+kind)
 			player.position.x = actor.position.x
 			actor.call("refresh_proximity_prompt",true)
 			_expect(not marker.visible,"NPC标记进入交互半径时隐藏 "+kind)
@@ -1497,6 +1498,34 @@ func _test_deduction() -> void:
 	_expect(clue_mgr.try_deduce(["CLUE_A1", "CLUE_A2_1", "CLUE_A2_2", "CLUE_A3", "CLUE_A4"]).is_empty(), "超过四条拒绝")
 
 
+func _test_idle_sheet_inventory() -> void:
+	var sheets: Dictionary = config_mgr.get_section("scene_npcs").action_sheets
+	var paths := {}
+	for id in sheets:
+		var spec: Dictionary = sheets[id]
+		var path: String = spec.sheet_path
+		paths[path] = true
+		var tex := load(path) as Texture2D if ResourceLoader.exists(path,"Texture2D") else null
+		_expect(tex != null,"Idle texture " + path)
+		if not tex: continue
+		var cell := Vector2i(spec.cell_size[0],spec.cell_size[1])
+		var size := Vector2i(tex.get_size())
+		var valid := cell.x>0 and cell.y>0 and size.x%cell.x==0 and size.y%cell.y==0
+		_expect(valid,"Idle grid " + path)
+		if not valid: continue
+		for anim in spec.animations.values():
+			var cols := int(anim.get("columns",size.x/cell.x))
+			var rows := int(anim.get("rows",size.y/cell.y))
+			_expect(cols==size.x/cell.x and rows==size.y/cell.y and int(anim.row)*cols+int(anim.start_col)+int(anim.frame_count)<=cols*rows,"Idle frames " + path)
+	var folder := "res://assets/characters/idle_sheets/"
+	var files := DirAccess.get_files_at(folder)
+	_expect(not files.is_empty(),"Idle sheet directory")
+	for file in files:
+		if file.get_extension().to_lower()=="png":
+			_expect(paths.has(folder+file),"Orphan idle sheet " + file)
+	print("[SMOKE] NPC Idle inventory ",sheets.size()," configured")
+
+
 func _test_monitor_and_npc_gates() -> void:
 	print("[SMOKE] 7/9 监控扣费、医院连续探望及家门门槛")
 	_restart()
@@ -1586,7 +1615,7 @@ func _test_scenes_and_ui() -> void:
 	await process_frame
 	var world_a: Node = main_scene.get("current_world")
 	var player_a: Node2D = world_a.get_node("PlayerZhiyong") as Node2D
-	_expect(is_equal_approx(player_a.position.x, 2580.0), "S0 from_tram 出生点落位")
+	_expect(is_equal_approx(player_a.position.x, 2760.0), "S0 from_tram 出生点落位")
 	var far_hotspot: Area2D = null
 	var near_hotspot: Area2D = null
 	for hs: Node in world_a.get_node("Hotspots").get_children():
@@ -1604,13 +1633,13 @@ func _test_scenes_and_ui() -> void:
 	var world_tram: Node = main_scene.get("current_world")
 	var seal_label: Label = world_tram.get_node("SealOverlay/SealLabel") as Label
 	_expect(not seal_label.visible, "远离电车道口时封条文字隐藏")
-	(world_tram.get_node("PlayerZhiyong") as Node2D).position = Vector2(2050.0, 1080.0)
+	(world_tram.get_node("PlayerZhiyong") as Node2D).position = Vector2(1690.0, 1080.0)
 	world_tram.call("_update_seal_label_proximity", true)
 	_expect(seal_label.visible, "靠近电车道口时封条文字浮现")
 	# 验证楼梯间楼层选择面板（无场景禁选，有场景可选）
 	main_scene.call("change_world_scene", "S10", "from_gulin")
 	await process_frame
-	_expect(is_equal_approx((main_scene.get("current_world").get_node("PlayerZhiyong") as Node2D).position.x, 1660.0), "S10 from_gulin 出生点落位")
+	_expect(is_equal_approx((main_scene.get("current_world").get_node("PlayerZhiyong") as Node2D).position.x, 1800.0), "S10 from_gulin 出生点落位")
 	ui_mgr.call("show_stairwell_floor_menu", "A")
 	await process_frame
 	var floor_menu_a: Control = ui_mgr.overlay_stack.back()
@@ -4978,6 +5007,15 @@ func _test_system_settings_panel() -> void:
 	_frontend_group_result("SETTINGS 06/08 画面模式切换", before)
 
 	before = failures.size()
+	_settings_button(page,"HighButton").pressed.emit()
+	_settings_button(page,"ReducedButton").pressed.emit()
+	_expect(settings_mgr.get_lighting_quality()=="high" and settings_mgr.get_reduce_flicker(),"SETTINGS 光影与减闪独立切换")
+	settings_mgr.set_lighting_quality("low",false)
+	settings_mgr.set_reduce_flicker(false,false)
+	settings_mgr.load_settings()
+	_expect(settings_mgr.get_lighting_quality()=="high" and settings_mgr.get_reduce_flicker(),"SETTINGS 光影与减闪持久化")
+	_settings_button(page,"MediumButton").pressed.emit()
+	_settings_button(page,"StandardButton").pressed.emit()
 	var expected: Dictionary = settings_mgr.call("get_snapshot")
 	_expect(FileAccess.file_exists(path), "独立设置文件已生成")
 	var stored: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -5090,6 +5128,11 @@ func _secondhand_verify_boundary(path: String, integration: bool) -> void:
 		"shaders/portrait_edge_blend.gdshader",
 		"shaders/world_puddle_ripple.gdshader",
 	])
+	# Plan 40 Step 5: settings integration only, no asset exemptions.
+	var lighting_scripts := {
+		"scripts/autoload/SystemSettings.gd": "a125288215e6b21fc399b9c2bcd54d07d40bedd68c7d3402d04d8c97d9a44e28",
+		"scripts/ui/SystemSettingsOverlay.gd": "986463b0a698074de35cba4e5a7aee0310b0961a2eb8844374ccf481e55b317d"
+	}
 	# Plan 35 requires changes to these older locked scripts. Pin their integrated bytes.
 	var chase_scripts := {
 		"scripts/main/Main.gd": "ac3db4589dd86701aa4f3f37844930bed244036a56bc62417012e98df79f3b16",
@@ -5097,6 +5140,9 @@ func _secondhand_verify_boundary(path: String, integration: bool) -> void:
 		"scripts/ui/DemoDeathTransitionOverlay.gd": "e9352d7fa3cabc415e5e429c3f59c6c8d94bd92ab5c0e489070c874d9d1fa724",
 	}
 	for relative: String in locked:
+		if integration and lighting_scripts.has(relative):
+			_expect(FileAccess.get_sha256("res://" + relative) == lighting_scripts[relative], "Plan 40 画面设置集成脚本 " + relative)
+			continue
 		if integration and chase_scripts.has(relative):
 			_expect(FileAccess.get_sha256("res://" + relative) == chase_scripts[relative], "Plan 35 集成脚本 " + relative)
 			continue
@@ -5273,7 +5319,7 @@ func _test_secondhand_shop_scene() -> void:
 	await process_frame
 	world = main_scene.get("current_world") as Node2D
 	var enter: Node2D = _secondhand_hotspot(world, "scene", "scene_id", "S8")
-	_expect(enter != null and enter.position == Vector2(950, 940) and enter.get("payload").get("spawn_point") == "from_tram", "道口原商店热区已成为S8入口")
+	_expect(enter != null and enter.position == Vector2(2400, 940) and enter.get("payload").get("spawn_point") == "from_tram", "道口原商店热区已成为S8入口")
 	_secondhand_trigger(world, enter, true)
 	await create_timer(0.5).timeout
 	world = main_scene.get("current_world") as Node2D
@@ -5282,11 +5328,11 @@ func _test_secondhand_shop_scene() -> void:
 	_secondhand_trigger(world, _secondhand_hotspot(world, "scene", "scene_id", "S9"))
 	await create_timer(0.5).timeout
 	world = main_scene.get("current_world") as Node2D
-	_expect(world.get("scene_id") == "S9" and absf(world.get_node("PlayerZhiyong").position.x - 950.0) <= 40.0, "S8左出口返回S9店门口")
+	_expect(world.get("scene_id") == "S9" and absf(world.get_node("PlayerZhiyong").position.x - 2400.0) <= 40.0, "S8左出口返回S9店门口")
 	_secondhand_trigger(world, _secondhand_hotspot(world, "scene", "scene_id", "S0"))
 	await create_timer(0.5).timeout
 	world = main_scene.get("current_world") as Node2D
-	_expect(world.get("world_kind") == "StreetResidentialA" and is_equal_approx(world.get_node("PlayerZhiyong").position.x, 2580.0), "S9返回S7所在的A栋商业街口")
+	_expect(world.get("world_kind") == "StreetResidentialA" and is_equal_approx(world.get_node("PlayerZhiyong").position.x, 2760.0), "S9返回S7所在的A栋商业街口")
 	_secondhand_trigger(world, _secondhand_hotspot(world, "location", "scene_id", "S7"))
 	var menu: Control = ui_mgr.get("overlay_stack").back() as Control
 	_expect(_secondhand_button(menu, "前往轻轨道口") != null, "S7菜单保留独立的S9入口")

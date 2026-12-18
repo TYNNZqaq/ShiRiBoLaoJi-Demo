@@ -165,11 +165,17 @@ func _run() -> void:
 		if sid == "S3":
 			_expect(absf(player.position.x - 2160.0) <= 140.0, "S3 直达花坛附近 (x=%.1f)" % player.position.x)
 
-	# 3. 验证天数 / 时段 / 天气 / 昼夜 / 叙事状态实时切换及免强制事件
+	# 3. 验证「时间 / 事件」双页切换及天数 / 时段 / 天气 / 昼夜 / 叙事状态实时切换
 	_send_key(KEY_QUOTELEFT)
 	await process_frame
 	gm_page = ui_mgr.get("gm_overlay") as Control
 	_expect(gm_page != null and not hud.visible, "~ 键打开 GM 面板并暂时隐藏底层 HUD")
+	var time_page: Control = gm_page.find_child("TimePage", true, false) as Control
+	var event_page: Control = gm_page.find_child("EventPage", true, false) as Control
+	var tab_time_btn: Button = gm_page.find_child("TabTimeButton", true, false) as Button
+	var tab_event_btn: Button = gm_page.find_child("TabEventButton", true, false) as Button
+	_expect(time_page != null and event_page != null and tab_time_btn != null and tab_event_btn != null, "GM 面板包含时间与事件双界面页及切换按钮")
+	_expect(time_page.visible and not event_page.visible and String(gm_page.get("current_page")) == "time", "GM 面板默认展示时间页")
 
 	(gm_page.find_child("DayBtn_7", true, false) as Button).pressed.emit()
 	(gm_page.find_child("SlotBtn_6", true, false) as Button).pressed.emit()
@@ -179,6 +185,21 @@ func _run() -> void:
 	_expect(int(time_sys.get("current_day")) == 7 and int(time_sys.get("current_slot")) == 6, "GM 切换时间至 D7_6")
 	_expect(world.get_node("RainOverlay").visible and world.get_node("BackgroundNight").visible, "D7_6 实时激活暴雨层与夜景底图")
 	_expect(not bool(task_mgr.call("has_pending_forced_event")), "默认开启免强制事件，不被剧情弹窗打断看景")
+
+	# 3b. 点击切换至「事件」页，验证页面切换与事件页内控件交互
+	_send_click(tab_event_btn.get_global_rect().get_center())
+	await create_timer(0.2).timeout
+	_expect(not time_page.visible and event_page.visible and String(gm_page.get("current_page")) == "event", "点击事件页签正常切换至事件调试页")
+	await _shot("02b_gm_panel_events")
+	var money_before: float = float(save_mgr.call("get_money"))
+	var money_btn: Button = gm_page.find_child("GrantMoneyButton", true, false) as Button
+	_send_click(money_btn.get_global_rect().get_center())
+	await process_frame
+	_expect(absf(float(save_mgr.call("get_money")) - (money_before + 50.0)) <= 0.01, "事件页点击零花钱按钮即时生效")
+
+	_send_click(tab_time_btn.get_global_rect().get_center())
+	await create_timer(0.2).timeout
+	_expect(time_page.visible and not event_page.visible and String(gm_page.get("current_page")) == "time", "点击时间页签正常切回时间与场景页")
 
 	(gm_page.find_child("DayBtn_1", true, false) as Button).pressed.emit()
 	(gm_page.find_child("SlotBtn_2", true, false) as Button).pressed.emit()

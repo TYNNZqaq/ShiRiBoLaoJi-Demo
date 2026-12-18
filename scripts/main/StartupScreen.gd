@@ -13,6 +13,7 @@ const SPRITE_CELL_SIZE: int = 256
 const SHRIKE_FRAME_COUNT: int = 6
 
 var phase: Phase = Phase.WARM_BLACK
+var lighting_fx
 var bg_pan: float = 0.0
 var fg_pan: float = 120.0
 var _settings: Dictionary = {}
@@ -53,6 +54,12 @@ func _ready() -> void:
 	theme = UIManager.ui_theme
 	_settings = GameConfig.get_section("startup")
 	_build_ui()
+	var visuals := GameConfig.get_section("world_visual")
+	if visuals.lighting_v2.enabled and OS.get_environment("SHRIKE_LIGHTING")!="off":
+		lighting_fx = preload("res://scripts/main/StartupLightingFX.gd").new()
+		_world.add_child(lighting_fx)
+		_world.move_child(lighting_fx,_dim.get_index()+1)
+		lighting_fx.build(visuals)
 	LoopSaveManager.save_loaded.connect(_refresh_save_menu)
 	LoopSaveManager.loop_restarted.connect(_on_loop_restarted)
 	_refresh_save_menu()
@@ -256,6 +263,7 @@ func _set_night_progress(value: float) -> void:
 	var night_tint: Color = Color(float(tint_values[0]), float(tint_values[1]), float(tint_values[2]), float(tint_values[3]))
 	_night.show()
 	_night.modulate.a = u
+	if lighting_fx: lighting_fx.set_night(u)
 	_foreground.modulate = Color.WHITE.lerp(night_tint, u)
 	_shrike.modulate = _foreground.modulate
 	_corpse.modulate = _foreground.modulate
@@ -331,6 +339,7 @@ func _set_pan(value: float) -> void:
 	fg_pan = lerpf(float(_settings["fg_pan_start"]), float(_settings["fg_pan_end"]), inverse_lerp(start, end, bg_pan))
 	_day.position = Vector2(-bg_pan, 0.0)
 	_night.position = _day.position
+	if lighting_fx: lighting_fx.position = _day.position
 	_foreground.position = Vector2(-fg_pan, 0.0)
 	_update_shrike_position()
 

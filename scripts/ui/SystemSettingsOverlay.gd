@@ -17,6 +17,8 @@ var _resume_button: Button
 var _nav_buttons: Array[Button] = []
 var _tabs: Dictionary = {}
 var _rows: Dictionary = {}
+var _light_buttons := {}
+var _hint: Label
 var _mode_buttons: Dictionary = {}
 
 
@@ -261,11 +263,44 @@ func _build_display() -> void:
 		var button: Button = _button(row, "WindowedModeButton" if key == "windowed" else "FullscreenModeButton", "      " + String(_texts["mode_" + key]), _rect("mode_" + key), SystemSettings.set_window_mode.bind(key))
 		var indicator: TextureRect = UIManager.make_texture(button, String(_assets["toggle_off"]), Rect2(12, 24, 60, 30), "ModeIndicator")
 		_mode_buttons[key] = {"button": button, "indicator": indicator}
-	var hint: Label = UIManager.make_label(_display, String(_texts["display_hint"]), _rect("display_hint"), 21, Color("5c4431"))
-	hint.name = "DisplayHintLabel"
+	var grid := [[_mode_buttons.windowed.button,_mode_buttons.fullscreen.button]]
+	for field in ["lighting","flicker"]:
+		var strip := _container(_display,field.capitalize()+"Row",_rect(field+"_row"))
+		UIManager.make_skin_layer(strip,"choice_strip","res://assets/ui/retro_pack/bar_clue_strip.png",_rect("row_strip"),"RowPaper")
+		UIManager.make_label(strip,_texts[field],_rect("volume_label"),26,Color("30291f"))
+		var keys := ["high","medium","low"] if field=="lighting" else ["standard","reduced"]
+		var buttons := []
+		for key in keys:
+			var action := SystemSettings.set_lighting_quality.bind(key) if field=="lighting" else SystemSettings.set_reduce_flicker.bind(key=="reduced")
+			var box := Rect2(178+buttons.size()*194,2,180,82) if field=="lighting" else _rect("mode_windowed" if key=="standard" else "mode_fullscreen")
+			var button := _button(strip,key.capitalize()+"Button","      "+_texts[key],box,action)
+			var icon := UIManager.make_texture(button,_assets.toggle_off,Rect2(12,24,60,30),"ModeIndicator")
+			_light_buttons[key] = icon
+			buttons.append(button)
+		grid.append(buttons)
+	for y in grid.size():
+		var line: Array = grid[y]
+		for x in line.size():
+			var b: Button = line[x]
+			b.focus_neighbor_left = b.get_path_to(line[x-1])
+			b.focus_neighbor_right = b.get_path_to(line[(x+1)%line.size()])
+			b.focus_neighbor_top = b.get_path_to(_tabs.display if y==0 else grid[y-1][mini(x,grid[y-1].size()-1)])
+			b.focus_neighbor_bottom = b.get_path_to(_tabs.display if y==2 else grid[y+1][mini(x,grid[y+1].size()-1)])
+	_tabs.display.focus_neighbor_bottom = _tabs.display.get_path_to(grid[0][0])
+	_hint = UIManager.make_label(_display,"",_rect("display_hint"),21,Color("5c4431"))
+	_hint.name = "DisplayHintLabel"
 
 
 func _refresh(_snapshot: Dictionary) -> void:
+	var quality := SystemSettings.get_lighting_quality()
+	var reduced := SystemSettings.get_reduce_flicker()
+	_hint.text = _texts.display_hint % [_texts[quality],_texts.calm_hint if reduced else _texts.normal_hint]
+	for key in _light_buttons:
+		var selected: bool = key==quality or key==("reduced" if reduced else "standard")
+		var icon: TextureRect = _light_buttons[key]
+		icon.texture = load(_assets.toggle_on if selected else _assets.toggle_off)
+		icon.set_meta("active",selected)
+		icon.get_parent().modulate = Color.WHITE if selected else Color(.76,.70,.62)
 	for key: String in _rows:
 		var row: Dictionary = _rows[key]
 		var value: float = SystemSettings.get_master_volume() if key == "master" else SystemSettings.get_sfx_volume()

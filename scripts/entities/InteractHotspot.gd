@@ -117,17 +117,18 @@ func _set_caption_slide(value: float) -> void:
 
 
 func _get_effective_prompt_y_offset() -> float:
-	# NPCs keep their existing head-top caption and prompt geometry.
+	# NPCs anchor their prompt bottom at caption_base_y (just above the painted head).
 	if has_node("AvatarSprite"):
-		return -46.0
+		return -prompt.size.y
 	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	var close_to_head: bool = player != null and absf(player.global_position.x - global_position.x) < 160.0
 	var foot_y: float = float(player.call("get_foot_y")) if player != null else INF
 	var offset: float = -105.0 if global_position.y >= 970.0 or (close_to_head and global_position.y + caption_base_y > foot_y - 255.0) else 0.0
 	if close_to_head:
-		# Keep both the tag and the E row above the face, including the slide-in.
-		offset = minf(offset,foot_y - 190.0 - (global_position.y + caption_base_y + 46.0 + 10.0))
-		offset = minf(offset,_player_head_y(player) - 8.0 - (global_position.y + caption_base_y + 46.0 + 10.0))
+		# Keep both the tag and the E row cleanly above the face, including the slide-in.
+		var prompt_bottom_local: float = caption_base_y + prompt.size.y + _caption_slide
+		offset = minf(offset, foot_y - 190.0 - (global_position.y + prompt_bottom_local))
+		offset = minf(offset, _player_head_y(player) - 8.0 - (global_position.y + prompt_bottom_local))
 	return offset
 
 
@@ -277,10 +278,11 @@ func _sync_visual_prompts() -> void:
 	var distance: float = float(player.call("get_interaction_distance_to",self)) if player != null else INF
 	var limits: Array = GameConfig.get_section("world_visual").get("prompts",{}).get("glint_range",[330,900])
 	distant_glint.visible = distance >= float(limits[0]) and distance <= float(limits[1]) and not UIManager.has_modal()
-	distant_glint.position = Vector2(0,caption_base_y+35)
-	distant_glint.modulate.a = 0.28+0.10*sin(Time.get_ticks_msec()*0.0024)
+	var is_npc_anchor: bool = has_node("AvatarSprite")
+	distant_glint.position = Vector2(0, caption_base_y - 4.0 if is_npc_anchor else caption_base_y + 35.0)
+	distant_glint.modulate.a = 0.28 + 0.10 * sin(Time.get_ticks_msec() * 0.0024)
 	if story_marker != null:
-		story_marker.position.y = caption_base_y-84
+		story_marker.position.y = caption_base_y - 30.0
 		story_marker.visible = distance >= INTERACTION_RADIUS and not UIManager.has_modal()
 
 

@@ -5,9 +5,10 @@ uniform float sway_amp_px = 4.0;
 uniform float sway_freq = 1.0;
 uniform float sway_phase = 0.0;
 uniform float anchor_mode = 0.0;
+uniform float light_clock = -1.0;
 void vertex() {
 	float weight = smoothstep(0.08,1.0,anchor_mode < 0.5 ? UV.y : 1.0-UV.y);
-	VERTEX.x += sin(TIME*sway_freq*6.28318+sway_phase+UV.y*2.2)*sway_amp_px*weight;
+	VERTEX.x += sin((light_clock<0.?TIME:light_clock)*sway_freq*6.28318+sway_phase+UV.y*2.2)*sway_amp_px*weight;
 }
 void fragment() {
 	if (highlight_strength > 0.0) {

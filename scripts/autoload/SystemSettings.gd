@@ -1,9 +1,13 @@
 extends Node
 
+signal lighting_quality_changed(quality: String)
+signal reduce_flicker_changed(enabled: bool)
 signal settings_changed(snapshot: Dictionary)
 signal volume_changed(bus_key: String, linear_value: float)
 signal window_mode_changed(mode: String)
 
+var lighting_quality: String = "medium"
+var reduce_flicker: bool = false
 var storage_path: String = "user://system_settings.json"
 var autosave_enabled: bool = true
 var apply_display_hw: bool = true
@@ -49,8 +53,29 @@ func get_window_mode() -> String:
 	return window_mode
 
 
+func get_lighting_quality() -> String:
+	return lighting_quality
+
+
+func set_lighting_quality(value: String, persist: bool = true) -> void:
+	if value not in ["high","medium","low"]: return
+	lighting_quality = value
+	lighting_quality_changed.emit(value)
+	_changed(persist)
+
+
+func get_reduce_flicker() -> bool:
+	return reduce_flicker
+
+
+func set_reduce_flicker(enabled: bool, persist: bool = true) -> void:
+	reduce_flicker = enabled
+	reduce_flicker_changed.emit(enabled)
+	_changed(persist)
+
+
 func get_snapshot() -> Dictionary:
-	return {"version": 1, "master_volume": master_volume, "sfx_volume": sfx_volume, "window_mode": window_mode}
+	return {"version": 1, "master_volume": master_volume, "sfx_volume": sfx_volume, "window_mode": window_mode, "lighting_quality": lighting_quality, "reduce_flicker": reduce_flicker}
 
 
 func _apply_volume(key: String, value: float, persist: bool) -> void:
@@ -112,6 +137,9 @@ func load_settings() -> void:
 	var sfx: Variant = values.get("sfx_volume", 1.0)
 	set_master_volume(float(master) if master is float or master is int else float(defaults.get("master_volume", 0.8)), false)
 	set_sfx_volume(float(sfx) if sfx is float or sfx is int else float(defaults.get("sfx_volume", 1.0)), false)
+	var q: Variant = values.get("lighting_quality")
+	set_lighting_quality(q if q is String and q in ["low","medium","high"] else "medium",false)
+	set_reduce_flicker(values.get("reduce_flicker")==true if values.get("reduce_flicker") is bool else false,false)
 	set_window_mode(String(values.get("window_mode", "windowed")), false)
 
 

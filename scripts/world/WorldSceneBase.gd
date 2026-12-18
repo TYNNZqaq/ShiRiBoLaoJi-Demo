@@ -6,7 +6,7 @@ signal interaction_requested(payload: Dictionary)
 const HOTSPOT_SCENE: PackedScene = preload("res://scenes/entities/InteractHotspot.tscn")
 const NPC_SCENE: PackedScene = preload("res://scenes/entities/NpcAnchor.tscn")
 const SEAL_PROXIMITY_RADIUS: float = 380.0
-const TRAM_SEAL_POS: Vector2 = Vector2(2050.0, 1030.0)
+const TRAM_SEAL_POS: Vector2 = Vector2(1690.0, 1030.0)
 
 @export var scene_id: String = "S0"
 @export var world_kind: String = "StreetResidentialA"
@@ -21,6 +21,8 @@ var scene_obstacles: Node2D
 var _obstacles_disabled_for_opening: bool = false
 var _first_time_apply: bool = true
 var entry_push_tween: Tween
+var _stair_base_player_scale: float = 0.78
+var _stair_base_sprite_above_foot: float = 148.0
 
 @onready var camera: Camera2D = $SceneCamera
 @onready var player: PlayerZhiyong = $PlayerZhiyong
@@ -46,7 +48,18 @@ func _ready() -> void:
 	TaskManager.daily_pool_updated.connect(refresh_interactions)
 	seal_label.visible = false
 	seal_label.modulate.a = 0.0
+	if world_kind == "TramCrossing":
+		seal_label.position = Vector2(1190.0, 708.0)
+		seal_label.size = Vector2(1000.0, 60.0)
+		seal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		seal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		seal_label.add_theme_font_size_override("font_size", 42)
+		seal_label.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.06, 0.92))
+		seal_label.add_theme_constant_override("outline_size", 6)
 	_sync_walkable_bounds()
+	if player != null and player.sprite != null:
+		_stair_base_player_scale = maxf(0.01, player.sprite.scale.y)
+		_stair_base_sprite_above_foot = PlayerZhiyong.FOOT_OFFSET_Y - player.sprite.position.y
 	visual_rig = preload("res://scripts/world/WorldVisualRig.gd").new()
 	add_child(visual_rig)
 	visual_rig.build(self)
@@ -58,6 +71,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_sync_obstacle_opening_state()
+	_apply_stair_perspective_scale()
 	player.z_index = roundi(player.get_foot_y())
 	if not closeup_active and (camera_tween == null or not camera_tween.is_running()):
 		camera.position = Vector2(clampf(player.position.x, 1152.0, 1872.0), 648.0)
@@ -266,10 +280,88 @@ func _get_max_character_y() -> float:
 	return maxf(player.walking_bounds.position.y, max_y)
 
 
+func _stair_zones() -> Array:
+	var raw: Variant = _grounding_rules().get("stair_zones", [])
+	return raw as Array if raw is Array else []
+
+
+func _get_stair_x_bounds(zone: Dictionary, foot_y: float) -> Vector2:
+	var base_y: float = float(zone.get("base_foot_y", 1248.0))
+	var top_y: float = float(zone.get("top_foot_y", 678.0))
+	var bot_range: Array = zone.get("bottom_x_range", [2348.0, 2780.0])
+	var top_range: Array = zone.get("top_x_range", [2348.0, 2615.0])
+	var denom: float = maxf(1.0, base_y - top_y)
+	var t: float = clampf((base_y - foot_y) / denom, 0.0, 1.0)
+	return Vector2(
+		lerpf(float(bot_range[0]), float(top_range[0]), t),
+		lerpf(float(bot_range[1]), float(top_range[1]), t)
+	)
+
+
+func _get_stair_min_foot_y(x: float) -> float:
+	var best: float = INF
+	for raw: Variant in _stair_zones():
+		if not raw is Dictionary:
+			continue
+		var zone: Dictionary = raw as Dictionary
+		var base_y: float = float(zone.get("base_foot_y", 1248.0))
+		var top_y: float = float(zone.get("top_foot_y", 678.0))
+		var bot_range: Array = zone.get("bottom_x_range", [2348.0, 2780.0])
+		var top_range: Array = zone.get("top_x_range", [2348.0, 2615.0])
+		var bot_l: float = float(bot_range[0])
+		var bot_r: float = float(bot_range[1])
+		var top_l: float = float(top_range[0])
+		var top_r: float = float(top_range[1])
+		if x < minf(bot_l, top_l) - 0.01 or x > maxf(bot_r, top_r) + 0.01:
+			continue
+		var t_max: float = 1.0
+		if x < top_l and top_l > bot_l:
+			t_max = minf(t_max, clampf((x - bot_l) / (top_l - bot_l), 0.0, 1.0))
+		elif x < bot_l and bot_l > top_l:
+			continue
+		if x > top_r and bot_r > top_r:
+			t_max = minf(t_max, clampf((bot_r - x) / (bot_r - top_r), 0.0, 1.0))
+		elif x > bot_r and top_r > bot_r:
+			continue
+		best = minf(best, lerpf(base_y, top_y, t_max))
+	return best
+
+
+func _apply_stair_perspective_scale() -> void:
+	var zones: Array = _stair_zones()
+	if zones.is_empty() or player == null or player.sprite == null:
+		return
+	var foot_y: float = player.get_foot_y()
+	var scale_mul: float = 1.0
+	for raw: Variant in zones:
+		if not raw is Dictionary:
+			continue
+		var zone: Dictionary = raw as Dictionary
+		var base_y: float = float(zone.get("base_foot_y", 1248.0))
+		var top_y: float = float(zone.get("top_foot_y", 678.0))
+		var bot_range: Array = zone.get("bottom_x_range", [2348.0, 2780.0])
+		if foot_y < base_y and player.position.x >= float(bot_range[0]) - 40.0 and player.position.x <= float(bot_range[1]) + 40.0:
+			var t: float = clampf((base_y - foot_y) / maxf(1.0, base_y - top_y), 0.0, 1.0)
+			scale_mul = minf(scale_mul, lerpf(1.0, float(zone.get("top_scale_mul", 0.72)), t))
+	player.sprite.scale = Vector2.ONE * (_stair_base_player_scale * scale_mul)
+	player.sprite.position.y = PlayerZhiyong.FOOT_OFFSET_Y - _stair_base_sprite_above_foot * scale_mul
+	var shadow := player.get_node_or_null("GroundContactShadow") as Node2D
+	if shadow != null:
+		shadow.scale = Vector2.ONE * scale_mul
+	var reflection := player.get_node_or_null("WetReflection") as Node2D
+	if reflection != null:
+		var mirror: float = float(GameConfig.get_section("world_visual").get("rain", {}).get("reflection_scale_y", -0.45))
+		reflection.scale = player.sprite.scale * Vector2(1.0, mirror)
+		reflection.position.y = PlayerZhiyong.FOOT_OFFSET_Y + _stair_base_sprite_above_foot * scale_mul * absf(mirror)
+
+
 func _get_min_foot_y(x: float) -> float:
 	var min_fy: float = player.walking_bounds.position.y + PlayerZhiyong.FOOT_OFFSET_Y
 	if not _grounding_rules().is_empty() or (TimeSystem.is_night_slot() and _night_grounding_rules().has("night_floor_profile")):
 		min_fy = maxf(min_fy, get_ground_floor_y(x))
+	var stair_min_fy: float = _get_stair_min_foot_y(x)
+	if not is_inf(stair_min_fy):
+		min_fy = minf(min_fy, stair_min_fy)
 	return minf(min_fy, _get_max_foot_y())
 
 
@@ -297,6 +389,23 @@ func _is_valid_walkable_foot(cand: Vector2, foot_half_extents: Vector2) -> bool:
 func clamp_character_to_ground(point: Vector2) -> Vector2:
 	var min_pos: Vector2 = player.walking_bounds.position
 	var max_pos := Vector2(player.walking_bounds.end.x, _get_max_character_y())
+	var foot_y: float = point.y + PlayerZhiyong.FOOT_OFFSET_Y
+	var cur_foot_y: float = player.get_foot_y() if player != null else foot_y
+	for raw: Variant in _stair_zones():
+		if not raw is Dictionary:
+			continue
+		var zone: Dictionary = raw as Dictionary
+		var base_y: float = float(zone.get("base_foot_y", 1248.0))
+		var top_y: float = float(zone.get("top_foot_y", 678.0))
+		var bot_range: Array = zone.get("bottom_x_range", [2348.0, 2780.0])
+		var bot_l: float = float(bot_range[0])
+		var bot_r: float = float(bot_range[1])
+		var on_stairs_now: bool = player != null and cur_foot_y < base_y - 1.0 and player.position.x >= bot_l - 32.0 and player.position.x <= bot_r + 32.0 and point.x >= bot_l - 120.0 and point.x <= bot_r + 120.0
+		var entering_stairs: bool = foot_y < base_y and point.x >= bot_l and point.x <= bot_r
+		if foot_y < base_y and (on_stairs_now or entering_stairs):
+			var clamped_fy: float = clampf(foot_y, top_y, _get_max_foot_y())
+			var x_bounds: Vector2 = _get_stair_x_bounds(zone, clamped_fy)
+			return Vector2(clampf(point.x, x_bounds.x, x_bounds.y), clamped_fy - PlayerZhiyong.FOOT_OFFSET_Y)
 	var bounded: Vector2 = point.clamp(min_pos, max_pos)
 	if not _grounding_rules().is_empty() or (TimeSystem.is_night_slot() and _night_grounding_rules().has("night_floor_profile")):
 		bounded.y = minf(max_pos.y, maxf(bounded.y, get_ground_floor_y(bounded.x) - PlayerZhiyong.FOOT_OFFSET_Y))
@@ -429,6 +538,7 @@ func apply_spawn_point(spawn_point: String = "default") -> void:
 			point.y += float(night_rules["night_y_offset"])
 	player.position = resolve_walkable_position(point, player.get_foot_half_extents())
 	_ensure_player_clear_of_npcs()
+	_apply_stair_perspective_scale()
 	player.z_index = roundi(player.get_foot_y())
 	camera.position = Vector2(clampf(player.position.x, 1152.0, 1872.0), 648.0)
 	camera.reset_smoothing()
@@ -448,25 +558,27 @@ func _resolve_spawn_position(spawn_key: String) -> Vector2:
 				"S3":
 					return Vector2(2160.0, 1280.0)
 				"from_zhiyong":
-					return Vector2(540.0, 1120.0)
+					return Vector2(950.0, 1120.0)
 				"from_stairwell_a":
-					return Vector2(1240.0, 1120.0)
-				"from_tram", "S7":
-					return Vector2(2580.0, 1120.0)
+					return Vector2(1740.0, 1120.0)
+				"from_tram":
+					return Vector2(2760.0, 1120.0)
+				"S7":
+					return Vector2(2460.0, 702.0)
 				_:
 					return Vector2(220.0, 1120.0)
 		"TramCrossing":
 			match spawn_key:
 				"from_shop":
-					return Vector2(950.0, 1120.0)
+					return Vector2(2400.0, 1120.0)
 				"from_building_b", "S9":
-					return Vector2(2380.0, 1120.0)
+					return Vector2(2700.0, 1120.0)
 				_:
 					return Vector2(280.0, 1120.0)
 		"StreetResidentialB":
 			match spawn_key:
 				"from_stairwell_b":
-					return Vector2(1340.0, 1120.0)
+					return Vector2(1090.0, 1120.0)
 				_:
 					return Vector2(220.0, 1120.0)
 		"ZhiyongHome":
@@ -475,18 +587,20 @@ func _resolve_spawn_position(spawn_key: String) -> Vector2:
 			return Vector2(480.0, 1096.0)
 		"StairwellA":
 			if spawn_key == "from_gulin":
-				return Vector2(1660.0, 1090.0)
+				return Vector2(1800.0, 1090.0)
 			return Vector2(360.0, 1090.0)
 		"StairwellB":
 			match spawn_key:
 				"from_xuya":
 					return Vector2(1010.0, 1090.0)
 				"from_zhang":
-					return Vector2(1760.0, 1090.0)
+					return Vector2(1800.0, 1090.0)
 				_:
 					return Vector2(360.0, 1090.0)
-		"GulinHome", "XuyaHome":
-			return Vector2(440.0, 1090.0)
+		"GulinHome":
+			return Vector2(500.0, 1090.0)
+		"XuyaHome":
+			return Vector2(495.0, 1090.0)
 		"ZhangRepairShop":
 			return Vector2(440.0, 1094.0)
 		"SecondhandShop":
@@ -555,45 +669,45 @@ func refresh_interactions() -> void:
 		node.queue_free()
 	match world_kind:
 		"StreetResidentialA":
-			_hotspot("小卖部 / 家", Vector2(540, 960), {"kind": "scene", "scene_id": "S1", "spawn_point": "default"})
-			_hotspot("A栋单元门 · 进入楼道", Vector2(1240, 940), {"kind": "scene", "scene_id": "S10", "spawn_point": "default"})
-			_hotspot("公告栏 · 本时段事项", Vector2(880, 880), {"kind": "location", "scene_id": "S0"})
+			_hotspot("小卖部 / 家", Vector2(950, 940), {"kind": "scene", "scene_id": "S1", "spawn_point": "default"})
+			_hotspot("A栋单元门 · 进入楼道", Vector2(1740, 940), {"kind": "scene", "scene_id": "S10", "spawn_point": "default"})
+			_hotspot("公告栏 · 本时段事项", Vector2(1292, 920), {"kind": "location", "scene_id": "S0"})
 			_hotspot("花坛 · 放大检查", Vector2(2160, 1040), {"kind": "flowerbed"})
-			_hotspot("商业街 / 医院", Vector2(2560, 900), {"kind": "location", "scene_id": "S7"})
-			_hotspot("轻轨方向 →", Vector2(2760, 1040), {"kind": "scene", "scene_id": "S9", "spawn_point": "from_building_a"})
+			_hotspot("商业街 / 医院", Vector2(2460, 655), {"kind": "location", "scene_id": "S7"})
+			_hotspot("轻轨方向 →", Vector2(2860, 1040), {"kind": "scene", "scene_id": "S9", "spawn_point": "from_building_a"})
 		"StreetResidentialB":
 			_hotspot("← 轻轨", Vector2(200, 1040), {"kind": "scene", "scene_id": "S9", "spawn_point": "from_building_b"})
-			_hotspot("B栋单元门 · 进入楼道", Vector2(1340, 940), {"kind": "scene", "scene_id": "S11", "spawn_point": "default"})
+			_hotspot("B栋单元门 · 进入楼道", Vector2(1090, 920), {"kind": "scene", "scene_id": "S11", "spawn_point": "default"})
 		"ZhiyongHome":
-			_hotspot("← 离开家（居民楼 A）", Vector2(465, 960), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_zhiyong"})
-			_hotspot("小卖部柜台 / 看店", Vector2(780, 880), {"kind": "location", "scene_id": "S1"})
+			_hotspot("← 离开家（居民楼 A）", Vector2(470, 940), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_zhiyong"})
+			_hotspot("小卖部柜台 / 看店", Vector2(840, 880), {"kind": "location", "scene_id": "S1"})
 			_hotspot("监控回放", Vector2(1240, 740), {"kind": "monitor"})
-			_hotspot("饭桌", Vector2(1720, 920), {"kind": "meal"})
-			_hotspot("睡觉至次日", Vector2(2480, 920), {"kind": "sleep"})
+			_hotspot("饭桌", Vector2(1870, 920), {"kind": "meal"})
+			_hotspot("睡觉至次日", Vector2(2580, 920), {"kind": "sleep"})
 		"TramCrossing":
 			_hotspot("← 居民楼 A", Vector2(220, 1040), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_tram"})
-			_hotspot("日升二手商店 · 进入铺前", Vector2(950, 940), {"kind": "scene", "scene_id": "S8", "spawn_point": "from_tram"})
-			_hotspot("电车道口", Vector2(2050, 1030), {"kind": "tram"})
-			_hotspot("居民楼 B →", Vector2(2520, 1020), {"kind": "scene", "scene_id": "S6", "spawn_point": "default"})
+			_hotspot("日升二手商店 · 进入铺前", Vector2(2400, 940), {"kind": "scene", "scene_id": "S8", "spawn_point": "from_tram"})
+			_hotspot("电车道口", Vector2(1690, 1030), {"kind": "tram"})
+			_hotspot("居民楼 B →", Vector2(2800, 1020), {"kind": "scene", "scene_id": "S6", "spawn_point": "default"})
 		"StairwellA":
-			_hotspot("← 返回居民楼 A", Vector2(280, 980), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_stairwell_a"})
-			_hotspot("楼梯 · 选择楼层住户", Vector2(1660, 920), {"kind": "stairwell_menu", "building": "A"})
+			_hotspot("← 返回居民楼 A", Vector2(290, 940), {"kind": "scene", "scene_id": "S0", "spawn_point": "from_stairwell_a"})
+			_hotspot("楼梯 · 选择楼层住户", Vector2(1800, 900), {"kind": "stairwell_menu", "building": "A"})
 		"StairwellB":
-			_hotspot("← 返回居民楼 B", Vector2(280, 980), {"kind": "scene", "scene_id": "S6", "spawn_point": "from_stairwell_b"})
+			_hotspot("← 返回居民楼 B", Vector2(290, 940), {"kind": "scene", "scene_id": "S6", "spawn_point": "from_stairwell_b"})
 			_hotspot("1楼防盗门 · 小雅家", Vector2(1010, 880), {"kind": "enter_household", "npc_id": "xuya", "scene_id": "S4", "spawn_point": "default"})
-			_hotspot("楼梯 · 选择楼层住户", Vector2(1760, 920), {"kind": "stairwell_menu", "building": "B"})
+			_hotspot("楼梯 · 选择楼层住户", Vector2(1800, 900), {"kind": "stairwell_menu", "building": "B"})
 		"GulinHome":
-			_hotspot("← 返回 A栋楼道", Vector2(380, 960), {"kind": "scene", "scene_id": "S10", "spawn_point": "from_gulin"})
-			_hotspot("餐桌 / 客厅", Vector2(920, 920), {"kind": "household_room", "npc_id": "gulin"})
-			_hotspot("书房 / 练琴角", Vector2(2360, 920), {"kind": "location", "scene_id": "S5"})
+			_hotspot("← 返回 A栋楼道", Vector2(500, 920), {"kind": "scene", "scene_id": "S10", "spawn_point": "from_gulin"})
+			_hotspot("餐桌 / 客厅", Vector2(745, 920), {"kind": "household_room", "npc_id": "gulin"})
+			_hotspot("书房 / 练琴角", Vector2(2000, 900), {"kind": "location", "scene_id": "S5"})
 		"XuyaHome":
-			_hotspot("← 返回 B栋楼道", Vector2(390, 960), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_xuya"})
-			_hotspot("客厅茶几", Vector2(1480, 920), {"kind": "household_room", "npc_id": "xuya"})
-			_hotspot("卧室窗台", Vector2(2360, 920), {"kind": "location", "scene_id": "S4"})
+			_hotspot("← 返回 B栋楼道", Vector2(495, 920), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_xuya"})
+			_hotspot("客厅茶几", Vector2(1515, 920), {"kind": "household_room", "npc_id": "xuya"})
+			_hotspot("卧室窗台", Vector2(2670, 880), {"kind": "location", "scene_id": "S4"})
 		"ZhangRepairShop":
-			_hotspot("← 返回 B栋楼道", Vector2(380, 960), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_zhang"})
-			_hotspot("家电维修台", Vector2(1340, 900), {"kind": "location", "scene_id": "S12"})
-			_hotspot("旧电器工作桌", Vector2(2060, 920), {"kind": "household_room", "npc_id": "zhang_shifu"})
+			_hotspot("← 返回 B栋楼道", Vector2(380, 940), {"kind": "scene", "scene_id": "S11", "spawn_point": "from_zhang"})
+			_hotspot("家电维修台", Vector2(1330, 880), {"kind": "location", "scene_id": "S12"})
+			_hotspot("旧电器工作桌", Vector2(2030, 900), {"kind": "household_room", "npc_id": "zhang_shifu"})
 		"SecondhandShop":
 			var shop: Dictionary = GameConfig.get_section("secondhand_shop")
 			var points: Dictionary = shop.get("hotspots", {})

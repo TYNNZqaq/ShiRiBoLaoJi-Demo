@@ -23,6 +23,7 @@ var uses_action_sheet: bool = false
 var animated_avatar: AnimatedSprite2D = null
 var action_base_facing: String = "right"
 var _sheet_foot_from_center: float = IDLE_FOOT_FROM_CENTER
+var _idle_speed_scale: float = 1.0
 var _cutscene_anim_active: bool = false
 var _cutscene_facing: String = ""
 var _walking_active: bool = false
@@ -64,11 +65,11 @@ func _ready() -> void:
 		hit.size = Vector2(hit_width, world_height_px + 24.0)
 		collision.shape = hit
 		collision.position = Vector2(0.0, GROUND_OFFSET_Y - world_height_px * 0.5)
-		caption_base_y = GROUND_OFFSET_Y - world_height_px - 76.0
+		caption_base_y = GROUND_OFFSET_Y - world_height_px - 18.0
 	else:
 		avatar.scale = Vector2.ONE * 0.5
 		avatar.position = Vector2(0.0, GROUND_OFFSET_Y - 64.0)
-		caption_base_y = -240.0
+		caption_base_y = -170.0
 	if foot_collision != null and foot_collision.shape is CapsuleShape2D:
 		var foot_shape: CapsuleShape2D = foot_collision.shape.duplicate() as CapsuleShape2D
 		foot_shape.radius = (GROUP_FOOT_THICKNESS if is_group_alias else SINGLE_FOOT_THICKNESS) * 0.5
@@ -115,17 +116,36 @@ func _setup_action_sheet() -> void:
 		var row: int = int(anim.get("row", 0))
 		var start_col: int = int(anim.get("start_col", 0))
 		var count: int = int(anim.get("frame_count", 0))
-		if row < 0 or start_col < 0 or count <= 0 or (start_col + count) * cell_size.x > texture.get_width() or (row + 1) * cell_size.y > texture.get_height():
+		var columns: int = int(anim.get("columns", 0))
+		if row < 0 or start_col < 0 or count <= 0:
 			return
+		var atlas_frames: Array[AtlasTexture] = []
+		for idx: int in range(count):
+			var col_idx: int = (start_col + idx) % columns if columns > 0 else (start_col + idx)
+			var row_idx: int = row + int((start_col + idx) / columns) if columns > 0 else row
+			if (col_idx + 1) * cell_size.x > texture.get_width() or (row_idx + 1) * cell_size.y > texture.get_height():
+				return
+			var atlas: AtlasTexture = AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(Vector2(col_idx * cell_size.x, row_idx * cell_size.y), cell_size)
+			atlas.filter_clip = true
+			atlas_frames.append(atlas)
 		frames.add_animation(anim_name)
 		frames.set_animation_speed(anim_name, maxf(0.01, float(anim.get("fps", 6.0))))
 		frames.set_animation_loop(anim_name, bool(anim.get("loop", true)))
-		for col: int in range(count):
-			var atlas: AtlasTexture = AtlasTexture.new()
-			atlas.atlas = texture
-			atlas.region = Rect2(Vector2((start_col + col) * cell_size.x, row * cell_size.y), cell_size)
-			atlas.filter_clip = true
-			frames.add_frame(anim_name, atlas)
+		var sequence: Array = anim.get("frame_sequence", [])
+		var durations: Dictionary = anim.get("frame_durations", {})
+		if sequence.is_empty():
+			for idx: int in range(atlas_frames.size()):
+				var dur: float = maxf(0.05, float(durations.get(str(idx), 1.0)))
+				frames.add_frame(anim_name, atlas_frames[idx], dur)
+		else:
+			for raw_idx: Variant in sequence:
+				var idx: int = int(raw_idx)
+				if idx < 0 or idx >= atlas_frames.size():
+					return
+				var dur: float = maxf(0.05, float(durations.get(str(idx), 1.0)))
+				frames.add_frame(anim_name, atlas_frames[idx], dur)
 	if not frames.has_animation("idle"):
 		return
 	_sheet_foot_from_center = float(sheet.get("foot_from_center_px", IDLE_FOOT_FROM_CENTER))
@@ -141,7 +161,16 @@ func _setup_action_sheet() -> void:
 	move_child(animated_avatar, avatar.get_index())
 	avatar.hide()
 	uses_action_sheet = true
+	_idle_speed_scale = 1.0
 	animated_avatar.play("idle")
+	if bool(sheet.get("phase_desync", false)):
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = npc_id.hash()
+		var idle_count: int = frames.get_frame_count("idle")
+		if idle_count > 1:
+			animated_avatar.set_frame_and_progress(rng.randi() % idle_count, rng.randf())
+		_idle_speed_scale = rng.randf_range(0.90, 1.12)
+		animated_avatar.speed_scale = _idle_speed_scale
 
 
 func get_visual_sprite() -> Node2D:
@@ -190,7 +219,7 @@ func clear_cutscene_action() -> void:
 	_walking_active = false
 	_walk_arrived_callback = Callable()
 	if uses_action_sheet:
-		animated_avatar.speed_scale = 1.0
+		animated_avatar.speed_scale = _idle_speed_scale
 		animated_avatar.play("idle")
 	_reset_turn_squash()
 	_update_appearance()
@@ -225,6 +254,7 @@ func _advance_walk(delta: float) -> void:
 		if not _walk_end_facing.is_empty():
 			default_facing = _walk_end_facing
 		if uses_action_sheet:
+			animated_avatar.speed_scale = _idle_speed_scale
 			animated_avatar.play("idle")
 		var callback: Callable = _walk_arrived_callback
 		_walk_arrived_callback = Callable()

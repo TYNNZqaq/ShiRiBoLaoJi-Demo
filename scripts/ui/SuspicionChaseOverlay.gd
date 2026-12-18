@@ -165,7 +165,6 @@ var _first_split_door: Control
 var _cracked_door_fg: Control
 var _father_reach_arm: Control
 var _father_reach_material: ShaderMaterial
-var _inner_wall: Control
 var _splinter_mask: Control
 var _face_bridge: Control
 var _father_pull_hand: Control
@@ -580,7 +579,6 @@ func _build_scene() -> void:
 		uses_formal_door_split_first = false
 	_first_split_door.pivot_offset = bleed.size * 0.5
 
-	_inner_wall = _art_layer(_door_climax_stage, "CrackInnerWallBg", "door_crack_inner_wall_bg", bleed, "")
 	_cracked_door_fg = _art_layer(_door_climax_stage, "CrackedDoorFg", "door_cracked_fg", bleed, "door_cracked_fg")
 	_cracked_door_fg.pivot_offset = bleed.size * 0.5
 	uses_formal_door_cracked_fg = _cracked_door_fg is TextureRect
@@ -1260,7 +1258,6 @@ func _reset_sampled_state() -> void:
 	_first_split_door.modulate = Color.WHITE
 
 	_cracked_door_fg.visible = false
-	_inner_wall.hide()
 	_splinter_mask.hide()
 	_face_bridge.hide()
 	_cracked_door_fg.position = bleed.position
@@ -1867,7 +1864,6 @@ func _sample_door_climax(time: float) -> void:
 		_father_hand_material.set_shader_parameter("lamp_screen_uv", lamp_uv)
 
 	if is_broken_through:
-		_inner_wall.visible = time >= _time("shot4_end_sec") and _inner_wall is TextureRect
 		_splinter_mask.visible = time >= _time("shot5b_start_sec") and _splinter_mask is TextureRect
 		_sample_corridor_backdrop(time)
 		var axe_exit_end: float = _time_or("shot5_axe_exit_end_sec", 11.85)

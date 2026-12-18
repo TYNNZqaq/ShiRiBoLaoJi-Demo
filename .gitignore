@@ -16,11 +16,6 @@ pv_production/
 *.docx
 *.mp4
 
-# AI 方案、提示词与过程产出
-codex_plan/
-CodexPlan/
-AGENTS.md
-
 # 原始美术源目录（不随工程源码提交）
 场景不大全/
 场景/
@@ -41,6 +36,7 @@ AGENTS.md
 怀疑追击镜头优化/
 画面优化产出/
 npc_Idle_spirte_sheet/
+/npc_idle_sprite_sheet/
 
 # 测试过程日志、临时存档与验收截图（保留 smoke_test.gd）
 tests/*.log
@@ -50,3 +46,5 @@ tests/*.png
 tests/*.png.import
 tests/visual_smoke/
 tests/screenshots/
+/Lighting_Step*_Evidence/
+/Lighting_Step*_Recheck/

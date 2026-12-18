@@ -7,6 +7,8 @@ var world: Node2D
 var config: Dictionary = {}
 var narrative: Node
 var weather: Node
+var lighting: Node
+var sample_world := false
 var actors: Array[Node2D] = []
 var night_applied: bool = false
 var foreground_tween: Tween
@@ -40,7 +42,13 @@ func build(target: Node2D) -> void:
 	weather = preload("res://scripts/world/WorldWeatherRig.gd").new()
 	add_child(weather)
 	weather.build(world, config)
+	var opts: Dictionary = config.get("lighting_v2", {})
+	sample_world = opts.get("enabled", false) and opts.get("samples", {}).has(world.world_kind) and OS.get_environment("SHRIKE_LIGHTING") != "off"
 	_build_lighting()
+	if sample_world:
+		lighting = preload("res://scripts/world/WorldLightingRig.gd").new()
+		add_child(lighting)
+		lighting.build(self, opts)
 	_build_feedback()
 	on_actor_added(world.get("player"))
 	world.get("player").footstep.connect(_on_footstep)
@@ -198,18 +206,24 @@ func _update_cutaway(night: bool, transition: bool) -> void:
 			bg_snapshot.self_modulate = old_grade
 
 
+func _light_zones() -> Array:
+	var list := _resolve_ref("light_zones").duplicate(true)
+	if sample_world:
+		list.append_array(config.lighting_v2.extra_lights.get(world.world_kind,[]))
+	return list
+
 func _build_lighting() -> void:
 	var kind: String = String(world.get("world_kind"))
 	var sunlight: Dictionary = config.get("sunlight", {}).get(kind, {})
 	var front: Node = world.get_node("LightingFXFront")
 	var back: Node = world.get_node("LightingFXBack")
 	for beam: Array in sunlight.get("beams", []):
-		var sprite: Sprite2D = _sprite(front, "Sunbeam_%d" % front.get_child_count(), _tex("sunbeam_wedge"), Rect2(float(beam[0]), float(beam[1]), float(beam[2]), float(beam[3])), preload("res://shaders/world_sunbeam_sway.gdshader"))
+		var sprite: Sprite2D = _sprite(front, "Sunbeam_%d" % front.get_child_count(), _tex("sunbeam_wedge"), Rect2(float(beam[0]), float(beam[1]), float(beam[2]), float(beam[3])), preload("res://shaders/sample_wedge.gdshader") if sample_world else preload("res://shaders/world_sunbeam_sway.gdshader"))
 		sprite.rotation_degrees = float(beam[4])
 		sprite.set_meta("sunlit", true)
 	var leaf: Array = sunlight.get("leaf_rect", [])
 	if leaf.size() == 4:
-		var sprite: Sprite2D = _sprite(back, "LeafShadow", _tex("dappled_leaf_mask"), Rect2(float(leaf[0]),float(leaf[1]),float(leaf[2]),float(leaf[3])), preload("res://shaders/world_leaf_shadow.gdshader"))
+		var sprite: Sprite2D = _sprite(back, "LeafShadow", _tex("dappled_leaf_mask"), Rect2(float(leaf[0]),float(leaf[1]),float(leaf[2]),float(leaf[3])), preload("res://shaders/sample_canopy.gdshader") if sample_world else preload("res://shaders/world_leaf_shadow.gdshader"))
 		sprite.set_meta("sunlit", true)
 	var dust_rect: Array = sunlight.get("dust_rect", [])
 	if dust_rect.size() == 4:
@@ -229,11 +243,11 @@ func _build_lighting() -> void:
 		dust.scale_amount_max = 3.5/float(dust.texture.get_width())
 		dust.set_meta("sunlit", true)
 		front.add_child(dust)
-	for zone: Dictionary in _resolve_ref("light_zones"):
+	for zone: Dictionary in _light_zones():
 		var lamp: Array = zone["lamp"]
 		var halo_scale: float = float(zone.get("halo_scale", 1))
 		var halo_rect: Rect2 = Rect2(Vector2(float(lamp[0]), float(lamp[1])) - Vector2.ONE * 256.0 * halo_scale, Vector2.ONE * 512.0 * halo_scale)
-		var halo: Sprite2D = _sprite(front, "LampHalo_" + String(zone["id"]), _tex("tungsten_halo"), halo_rect, preload("res://shaders/world_lamp_flicker.gdshader"))
+		var halo: Sprite2D = _sprite(front, "LampHalo_" + String(zone["id"]), _tex("tungsten_halo"), halo_rect, preload("res://shaders/sample_lamp.gdshader") if sample_world else preload("res://shaders/world_lamp_flicker.gdshader"))
 		halo.set_meta("slots", zone.get("slots", []))
 		var mat: ShaderMaterial = halo.material as ShaderMaterial
 		mat.set_shader_parameter("glow_color", Color(String(zone["color"])))
@@ -383,6 +397,8 @@ func on_time_changed(_day: int, slot: int, night: bool, first: bool) -> void:
 				node.visible = _includes(node.get_meta("slots"),slot)
 			elif node.name == "IndoorVignette":
 				node.visible = night
+	if lighting:
+		lighting.refresh()
 	sync_all_actors()
 	world.get("player").apply_env_tint()
 	update_frame(world.get("camera"))
@@ -429,7 +445,7 @@ func _bind_actor(node: Node) -> void:
 	var uses_action_sheet: bool = not is_player and bool(node.get("uses_action_sheet"))
 	if is_player or bool(node.get("uses_idle_texture")) or uses_action_sheet:
 		var mat: ShaderMaterial = ShaderMaterial.new()
-		mat.shader = ACTOR_SHADER
+		mat.shader = preload("res://shaders/sample_character.gdshader") if sample_world else ACTOR_SHADER
 		var settings: Dictionary = config.get("character_shader",{})
 		var foot_local_y: float = float(settings.get("player_foot_local_y" if is_player else "npc_foot_local_y",190 if is_player else 364))
 		if not is_player and node.has_method("get_shader_foot_local_y"):
@@ -480,17 +496,21 @@ func sync_all_actors() -> void:
 		_sync_actor(actor)
 
 
-func _sync_actor(actor: Node2D) -> void:
+func _sync_actor(actor: Node2D, pose_only := false) -> void:
 	var sprite: Node2D = _actor_visual_sprite(actor)
 	if sprite == null:
 		return
 	var mat: ShaderMaterial = sprite.material as ShaderMaterial
-	if mat != null:
+	if lighting and lighting.active and mat != null:
+		lighting.bind_light(actor, sprite, mat)
+	elif mat != null:
+		if sample_world: mat.set_shader_parameter("managed",false)
+		mat.set_shader_parameter("rim_width_px",float(config.character_shader.get("rim_width_px",6)))
 		var strongest: float = 0.0
 		var fill: float = 0.0
 		var color: Color = Color.WHITE
 		var direction: float = 1.0
-		for zone: Dictionary in _resolve_ref("light_zones"):
+		for zone: Dictionary in _light_zones():
 			if not _includes(zone.get("slots",[]),TimeSystem.current_slot):
 				continue
 			var r: float = float(zone.get("radius",1))
@@ -506,12 +526,34 @@ func _sync_actor(actor: Node2D) -> void:
 		mat.set_shader_parameter("fill_strength",fill)
 		mat.set_shader_parameter("rim_color",color)
 		mat.set_shader_parameter("rim_dir",direction)
+	if pose_only:
+		var mirror: Node2D = actor.get_node("WetReflection")
+		# A scripted move can occur between physics and drawing.
+		if weather.outdoor and TimeSystem.is_rain_day() and mirror.get_meta("wet_position",Vector2.INF)!=actor.position:
+			_sync_wet_contact(actor,mirror)
+		_sync_mirror_pose(mirror,sprite)
+	else:
+		_sync_reflection(actor,sprite)
+
+
+func _sync_reflection(actor: Node2D, sprite: Node2D) -> void:
 	var reflection: Node2D = actor.get_node("WetReflection") as Node2D
-	reflection.visible = false
+	_sync_wet_contact(actor,reflection)
+	_sync_mirror_pose(reflection,sprite)
+
+
+func _sync_wet_contact(actor: Node2D, reflection: Node2D) -> void:
+	var wet := false
 	if TimeSystem.is_rain_day() and weather.outdoor:
+		if lighting: reflection.set_meta("wet_position",actor.position)
 		for puddle: Rect2 in weather.puddle_rects:
 			if puddle.has_point(Vector2(actor.position.x,float(actor.call("get_foot_y"))-world.global_position.y)):
-				reflection.visible = true
+				wet = true
+				break
+	reflection.visible = wet
+
+
+func _sync_mirror_pose(reflection: Node2D,sprite: Node2D) -> void:
 	reflection.set("flip_h",sprite.get("flip_h"))
 	if sprite is AnimatedSprite2D:
 		reflection.set("animation",sprite.animation)
@@ -528,6 +570,11 @@ func update_frame(camera: Camera2D) -> void:
 		var def: Dictionary = config.get("foreground",{})
 		fg.position = Vector2(-(camera.position.x-float(def.get("camera_center_x",1512)))*(float(def.get("factor",1.18))-1)-(display.x-3024)*0.5, -(display.y-1296)*0.5)
 	actors = actors.filter(func(actor: Node2D) -> bool: return is_instance_valid(actor) and actor.is_inside_tree() and not actor.is_queued_for_deletion())
+	if lighting and lighting.active:
+		# Physics callers require immediate wet contact, lighting waits for animation.
+		for actor in actors:
+			_sync_wet_contact(actor,actor.get_node("WetReflection"))
+		return
 	for actor: Node2D in actors:
 		_sync_actor(actor)
 
@@ -588,6 +635,8 @@ func _on_footstep(foot: Vector2) -> void:
 	var settings: Dictionary = config.get("footsteps",{})
 	particle.color = Color(String(settings.get("splash_color" if rain else "dust_color","#cbb89a")))
 	particle.color.a = float(settings.get("splash_alpha" if rain else "dust_alpha",0.35))
+	if lighting and rain:
+		particle.color = lighting.particles.splash(particle.position,particle.color)
 	particle.restart()
 	particle.emitting = true
 

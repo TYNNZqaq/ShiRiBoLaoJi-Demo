@@ -507,40 +507,359 @@
           "idle": {"row": 0, "start_col": 0, "frame_count": 7, "fps": 6.0, "loop": true},
           "walk": {"row": 1, "start_col": 0, "frame_count": 12, "fps": 9.0, "loop": true}
         }
+      },
+      "zhengxiuxiu": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhengxiuxiu_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "gulin": {
+        "sheet_path": "res://assets/characters/idle_sheets/gulin_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "wanqing": {
+        "sheet_path": "res://assets/characters/idle_sheets/wanqing_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "xuya": {
+        "sheet_path": "res://assets/characters/idle_sheets/xuya_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "wangxiufang": {
+        "sheet_path": "res://assets/characters/idle_sheets/wangxiufang_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "zhaojianguo": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhaojianguo_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "zhang_shifu": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhang_shifu_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "cai_ayi": {
+        "sheet_path": "res://assets/characters/idle_sheets/cai_ayi_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "chen_xiaowen": {
+        "sheet_path": "res://assets/characters/idle_sheets/chen_xiaowen_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "chen_parents": {
+        "sheet_path": "res://assets/characters/idle_sheets/chen_parents_idle_sheet.png",
+        "cell_size": [512, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 4, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 4, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"5": 0.78, "12": 0.78}}
+        }
+      },
+      "zhao_dazhuang": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhao_dazhuang_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "zhou_qingqing": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhou_qingqing_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "zhou_parents": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhou_parents_idle_sheet.png",
+        "cell_size": [512, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 4, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 4, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"5": 0.78, "12": 0.78}}
+        }
+      },
+      "lao_wu": {
+        "sheet_path": "res://assets/characters/idle_sheets/lao_wu_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "doudou": {
+        "sheet_path": "res://assets/characters/idle_sheets/doudou_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "xuya_parents": {
+        "sheet_path": "res://assets/characters/idle_sheets/xuya_parents_idle_sheet.png",
+        "cell_size": [512, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 4, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 4, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"5": 0.78, "12": 0.78}}
+        }
+      },
+      "gulin_parents": {
+        "sheet_path": "res://assets/characters/idle_sheets/gulin_parents_idle_sheet.png",
+        "cell_size": [512, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 4, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 4, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"5": 0.78, "12": 0.78}}
+        }
+      },
+      "gu_yiwei": {
+        "sheet_path": "res://assets/characters/idle_sheets/gu_yiwei_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "li_jingguan": {
+        "sheet_path": "res://assets/characters/idle_sheets/li_jingguan_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "tram_driver": {
+        "sheet_path": "res://assets/characters/idle_sheets/tram_driver_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "gulin_mother": {
+        "sheet_path": "res://assets/characters/idle_sheets/gulin_mother_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "gulin_father": {
+        "sheet_path": "res://assets/characters/idle_sheets/gulin_father_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "xuya_mother": {
+        "sheet_path": "res://assets/characters/idle_sheets/xuya_mother_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "xuya_father": {
+        "sheet_path": "res://assets/characters/idle_sheets/xuya_father_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "chen_mother": {
+        "sheet_path": "res://assets/characters/idle_sheets/chen_mother_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "chen_father": {
+        "sheet_path": "res://assets/characters/idle_sheets/chen_father_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "zhou_mother": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhou_mother_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "zhou_father": {
+        "sheet_path": "res://assets/characters/idle_sheets/zhou_father_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "right",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
+      },
+      "tang_hui": {
+        "sheet_path": "res://assets/characters/idle_sheets/tang_hui_idle_sheet.png",
+        "cell_size": [256, 512],
+        "content_height_px": 448.0,
+        "foot_from_center_px": 224.0,
+        "base_facing": "left",
+        "phase_desync": true,
+        "animations": {
+          "idle": {"row": 0, "start_col": 0, "columns": 8, "frame_count": 16, "fps": 6.5, "loop": true, "frame_sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "frame_durations": {"12": 0.78}}
+        }
       }
     },
     "positions": {
       "StreetResidentialA": {
         "doudou": [
-          1710,
-          1264
+          1595,
+          1282
         ],
         "lao_wu": [
           720,
           1246
         ],
         "zhao_dazhuang": [
-          1040,
+          530,
           1268
         ],
         "gulin": [
-          1390,
-          1266
+          1120,
+          1268
         ],
         "chen_xiaowen": [
-          1555,
-          1280
+          1435,
+          1282
         ],
         "xuya": [
-          1865,
-          1284
+          1870,
+          1288
         ],
         "wanqing": [
-          2020,
+          2025,
           1302
         ],
         "zhou_qingqing": [
-          2290,
+          2305,
           1302
         ],
         "cai_ayi": [
@@ -554,7 +873,7 @@
       },
       "StreetResidentialB": {
         "wangxiufang": [
-          1175,
+          1250,
           1234
         ],
         "chen_parents": [
@@ -608,7 +927,7 @@
       },
       "GulinHome": {
         "gu_yiwei": [
-          680,
+          910,
           1098
         ],
         "gulin_mother": [
@@ -634,7 +953,7 @@
       },
       "TramCrossing": {
         "li_jingguan": [
-          1760,
+          1860,
           1262
         ],
         "tram_driver": [
@@ -1150,8 +1469,28 @@
         "default": [
           520,
           1280
+        ],
+        "S7": [
+          2460,
+          702
         ]
       },
+      "stair_zones": [
+        {
+          "id": "a_right_stairs",
+          "base_foot_y": 1248,
+          "top_foot_y": 678,
+          "bottom_x_range": [
+            2348,
+            2780
+          ],
+          "top_x_range": [
+            2348,
+            2615
+          ],
+          "top_scale_mul": 0.72
+        }
+      ],
       "floor_profile": [
         [
           100,
@@ -1170,12 +1509,8 @@
           1248
         ],
         [
-          2380,
-          1276
-        ],
-        [
-          2820,
-          1276
+          2800,
+          1248
         ],
         [
           2924,
@@ -1443,6 +1778,846 @@
     "zhou_qingqing"
   ],
   "world_visual": {
+    "lighting_v2": {
+      "enabled": true,
+      "freeze_on_modal": false,
+      "highlight_guard_range_srgb": [
+        0.58,
+        0.9
+      ],
+      "face_shadow_min_mul": 0.84,
+      "rail_streak_max": 0.22,
+      "particle_budgets": {
+        "high": {
+          "cap": 160,
+          "back": 35,
+          "sun": 105,
+          "lamp": 32,
+          "home": 28,
+          "moths": 4,
+          "bugs": 10,
+          "rain": 110,
+          "glints": 40,
+          "enable_rain_cones": true,
+          "enable_thunder": true
+        },
+        "medium": {
+          "cap": 100,
+          "back": 20,
+          "sun": 68,
+          "lamp": 20,
+          "home": 18,
+          "moths": 3,
+          "bugs": 6,
+          "rain": 68,
+          "glints": 26,
+          "enable_rain_cones": true,
+          "enable_thunder": true
+        },
+        "low": {
+          "cap": 45,
+          "back": 7,
+          "sun": 35,
+          "lamp": 9,
+          "home": 8,
+          "moths": 0,
+          "bugs": 0,
+          "rain": 0,
+          "glints": 12,
+          "enable_rain_cones": false,
+          "enable_thunder": false
+        }
+      },
+      "fluff_ratio": 0.28,
+      "moth_trails": false,
+      "thunder_window_alpha": 0.072,
+      "indoor_thunder_windows": {
+        "ZhiyongHome": [
+          [2662, 474, 2746, 461, 2746, 618, 2663, 620],
+          [2764, 459, 2833, 450, 2820, 616, 2764, 617],
+          [2666, 637, 2746, 636, 2746, 780, 2671, 772],
+          [2766, 635, 2816, 634, 2815, 786, 2766, 783]
+        ],
+        "GulinHome": [
+          [1464, 484, 41, 76],
+          [1519, 484, 37, 102],
+          [1571, 483, 48, 140],
+          [2625, 404, 2678, 394, 2678, 550, 2625, 553],
+          [2703, 391, 2754, 380, 2753, 545, 2703, 548],
+          [2626, 571, 2678, 568, 2678, 697, 2626, 693],
+          [2704, 567, 2752, 565, 2752, 702, 2704, 699]
+        ],
+        "XuyaHome": [
+          [1482, 530, 39, 143],
+          [1535, 530, 31, 143],
+          [1584, 528, 46, 151],
+          [2609, 449, 2659, 437, 2659, 594, 2609, 597],
+          [2686, 433, 2725, 424, 2721, 589, 2686, 592],
+          [2610, 616, 2658, 613, 2658, 750, 2610, 747],
+          [2686, 612, 2719, 610, 2718, 754, 2686, 752]
+        ],
+        "ZhangRepairShop": [
+          [2645, 517, 2690, 511, 2691, 638, 2645, 637],
+          [2698, 569, 2727, 575, 2727, 636, 2698, 636]
+        ],
+        "StairwellA": [
+          [-48, 346, 54, 398, 30, 856, -48, 920]
+        ],
+        "StairwellB": [
+          [-48, 346, 54, 398, 30, 856, -48, 920]
+        ]
+      },
+      "thunder_seed": 479,
+      "particle_room_y": [
+        312,
+        1050
+      ],
+      "thunder_interval_sec": [
+        14,
+        28
+      ],
+      "thunder_max_alpha": 0.2,
+      "texture_overrides": {
+        "dust_particle": "",
+        "fluff_particle": "",
+        "moth_sprite": "",
+        "spark_streak": ""
+      },
+      "global_fallback": {
+        "fixture_type": "tungsten_pendant",
+        "inherit": {
+          "actor": 0.2,
+          "ground": 0.25,
+          "rain": 0.3,
+          "puddle": 0.3
+        }
+      },
+      "fixture_defaults": {
+        "tungsten_pendant": {
+          "inherit": {
+            "actor": 0.2,
+            "ground": 0.25,
+            "rain": 0.3,
+            "puddle": 0.3
+          }
+        },
+        "fluorescent_tube": {
+          "inherit": {
+            "actor": 0.25,
+            "ground": 0.3,
+            "rain": 0.35,
+            "puddle": 0.35
+          }
+        },
+        "mercury_streetlamp": {
+          "inherit": {
+            "actor": 0.2,
+            "ground": 0.25,
+            "rain": 0.3,
+            "puddle": 0.3
+          }
+        },
+        "rail_signal": {
+          "inherit": {
+            "actor": 0.85,
+            "ground": 0.9,
+            "rain": 1,
+            "puddle": 0.95
+          }
+        },
+        "crt_bounce": {
+          "inherit": {
+            "actor": 0.65,
+            "ground": 0.7,
+            "rain": 0,
+            "puddle": 0
+          }
+        },
+        "unstable_corridor": {
+          "inherit": {
+            "actor": 0.75,
+            "ground": 0.75,
+            "rain": 0,
+            "puddle": 0
+          }
+        }
+      },
+      "room_zones": {
+        "ZhiyongHome": {
+          "rooms": [
+            {
+              "id": "shop",
+              "x": [
+                330,
+                1410
+              ]
+            },
+            {
+              "id": "living_bed",
+              "x": [
+                1410,
+                2930
+              ]
+            }
+          ],
+          "doorways": [
+            {
+              "between": [
+                "shop",
+                "living_bed"
+              ],
+              "x": 1410,
+              "half_width": 65
+            }
+          ]
+        },
+        "GulinHome": {
+          "rooms": [
+            {
+              "id": "main",
+              "x": [
+                140,
+                2060
+              ]
+            },
+            {
+              "id": "bedroom",
+              "x": [
+                2060,
+                2890
+              ]
+            }
+          ],
+          "doorways": [
+            {
+              "between": [
+                "main",
+                "bedroom"
+              ],
+              "x": 2060,
+              "half_width": 65
+            }
+          ]
+        },
+        "XuyaHome": {
+          "rooms": [
+            {
+              "id": "main",
+              "x": [
+                150,
+                2060
+              ]
+            },
+            {
+              "id": "bedroom",
+              "x": [
+                2060,
+                2866
+              ]
+            }
+          ],
+          "doorways": [
+            {
+              "between": [
+                "main",
+                "bedroom"
+              ],
+              "x": 2060,
+              "half_width": 65
+            }
+          ]
+        },
+        "StairwellA": {
+          "rooms": [
+            {
+              "id": "entry_corridor",
+              "rect": [
+                120,
+                280,
+                1420,
+                820
+              ]
+            },
+            {
+              "id": "stair_bay",
+              "rect": [
+                1540,
+                240,
+                1340,
+                860
+              ]
+            }
+          ],
+          "doorways": [
+            {
+              "between": [
+                "entry_corridor",
+                "stair_bay"
+              ],
+              "x": 1540,
+              "half_width": 85
+            }
+          ]
+        },
+        "StairwellB": "@StairwellA"
+      },
+      "puddle_reflections": {
+        "TramCrossing": [
+          {
+            "puddle_index": 0,
+            "mirror_depth": 198,
+            "mirror_lift": 152,
+            "window_band_y": [
+              728,
+              550
+            ],
+            "reflections": [
+              {
+                "light_id": "signal_left",
+                "reflection_x": 1060,
+                "reflection_width": 240,
+                "reflection_length": 54,
+                "reflection_strength": 0.9
+              },
+              {
+                "light_id": "signal_right",
+                "reflection_x": 1940,
+                "reflection_width": 220,
+                "reflection_length": 52,
+                "reflection_strength": 0.85
+              }
+            ]
+          }
+        ],
+        "StreetResidentialA": [
+          {
+            "puddle_index": 0,
+            "mirror_depth": 185,
+            "mirror_lift": 147,
+            "window_band_y": [
+              720,
+              542
+            ],
+            "reflections": [
+              {
+                "light_id": "store_bulb",
+                "reflection_x": 963,
+                "reflection_width": 138,
+                "reflection_length": 52,
+                "reflection_strength": 0.47
+              }
+            ]
+          }
+        ],
+        "StreetResidentialB": [
+          {
+            "puddle_index": 0,
+            "mirror_depth": 185,
+            "mirror_lift": 147,
+            "window_band_y": [
+              720,
+              542
+            ],
+            "reflections": [
+              {
+                "light_id": "unit_door",
+                "reflection_x": 1060,
+                "reflection_width": 125,
+                "reflection_length": 52,
+                "reflection_strength": 0.47
+              },
+              {
+                "light_id": "street_lamp",
+                "reflection_x": 940,
+                "reflection_width": 105,
+                "reflection_length": 52,
+                "reflection_strength": 0.47
+              }
+            ]
+          }
+        ],
+        "SecondhandShop": [
+          {
+            "puddle_index": 0,
+            "mirror_depth": 185,
+            "mirror_lift": 147,
+            "window_band_y": [
+              720,
+              542
+            ],
+            "reflections": [
+              {
+                "light_id": "lintel_bulb_left",
+                "reflection_x": 1295,
+                "reflection_width": 155,
+                "reflection_length": 52,
+                "reflection_strength": 0.47
+              },
+              {
+                "light_id": "lintel_bulb_right",
+                "reflection_x": 1812,
+                "reflection_width": 140,
+                "reflection_length": 52,
+                "reflection_strength": 0.47
+              }
+            ]
+          }
+        ]
+      },
+      "narrative_indicators": {
+        "building_a_cctv_outdoor": {
+          "world_kind": "StreetResidentialA",
+          "kind": "monitor_camera_led",
+          "forbid_world_kinds": [
+            "StairwellB"
+          ],
+          "led_pos": [
+            2890,
+            364
+          ],
+          "led_radius_px": 5,
+          "led_color": "#d6362e",
+          "steady_alpha_day": 0.42,
+          "steady_alpha_night": 0.78,
+          "requires_body_asset": false,
+          "preserve_all_quality_tiers": true,
+          "affects_lighting_or_interaction": false,
+          "status_flags": {
+            "broken": "monitor_broken",
+            "repaired": "zhang_repaired_monitor"
+          }
+        },
+        "building_a_cctv_stairwell": {
+          "world_kind": "StairwellA",
+          "kind": "monitor_camera_led",
+          "forbid_world_kinds": [
+            "StairwellB"
+          ],
+          "led_pos": [
+            751,
+            395
+          ],
+          "led_radius_px": 3.4,
+          "led_color": "#d6362e",
+          "steady_alpha_day": 0.42,
+          "steady_alpha_night": 0.78,
+          "requires_body_asset": true,
+          "preserve_all_quality_tiers": true,
+          "affects_lighting_or_interaction": false,
+          "status_flags": {
+            "broken": "monitor_broken",
+            "repaired": "zhang_repaired_monitor"
+          },
+          "body_asset": "res://assets/visual_polish/lighting/stairwell_a_cctv_body.png",
+          "body_pos": [
+            719,
+            383
+          ]
+        }
+      },
+      "samples": {
+        "StreetResidentialA": {
+          "limits": [
+            0,
+            2250,
+            3024
+          ],
+          "ground": 1210,
+          "sun_lengths": [
+            105,
+            83,
+            65,
+            96,
+            130
+          ],
+          "fixtures": {
+            "store_bulb": "tungsten_pendant"
+          },
+          "beam": [
+            2590,
+            16,
+            1770,
+            1006
+          ],
+          "leaf": [
+            1490,
+            0,
+            1350,
+            1270
+          ]
+        },
+        "ZhiyongHome": {
+          "limits": [
+            330,
+            1410,
+            2930
+          ],
+          "ground": 1068,
+          "fixtures": {
+            "fridge_cooler_glow": "crt_bounce",
+            "store_bulb": "tungsten_pendant",
+            "bedside": "tungsten_pendant",
+            "dining_lamp": "tungsten_pendant"
+          },
+          "beam": [
+            2754,
+            425,
+            2150,
+            1035
+          ],
+          "sun_lengths": [
+            38,
+            29,
+            23,
+            32,
+            43
+          ],
+          "clip": [
+            1460,
+            290,
+            2902,
+            1035
+          ]
+        },
+        "TramCrossing": {
+          "limits": [
+            0,
+            3024
+          ],
+          "ground": 1205,
+          "fixtures": {
+            "signal_left": "rail_signal",
+            "signal_right": "rail_signal"
+          },
+          "beam": [
+            315,
+            12,
+            756,
+            1100
+          ],
+          "sun_lengths": [
+            95,
+            75,
+            52,
+            80,
+            112
+          ],
+          "leaf": [
+            0,
+            0,
+            1030,
+            1215
+          ],
+          "windows": [
+            [
+              974,
+              92,
+              106,
+              45
+            ],
+            [
+              1888,
+              308,
+              91,
+              92
+            ],
+            [
+              978,
+              615,
+              111,
+              70
+            ]
+          ]
+        },
+        "StreetResidentialB": {
+          "limits": [
+            0,
+            3024
+          ],
+          "ground": 1210,
+          "fixtures": {
+            "unit_door": "tungsten_pendant",
+            "street_lamp": "mercury_streetlamp"
+          },
+          "windows": [
+            [
+              183,
+              373,
+              102,
+              80
+            ],
+            [
+              821,
+              218,
+              146,
+              87
+            ],
+            [
+              1402,
+              359,
+              77,
+              93
+            ],
+            [
+              2168,
+              370,
+              74,
+              82
+            ]
+          ],
+          "beam": [
+            2670,
+            20,
+            2030,
+            1120
+          ],
+          "sun_lengths": [
+            95,
+            75,
+            52,
+            80,
+            112
+          ],
+          "leaf": [
+            1660,
+            0,
+            1364,
+            1250
+          ]
+        },
+        "GulinHome": {
+          "limits": [
+            140,
+            2060,
+            2890
+          ],
+          "ground": 1050,
+          "fixtures": {
+            "dining_lamp": "tungsten_pendant",
+            "living_lamp": "tungsten_pendant",
+            "crt_tv": "crt_bounce",
+            "bedside": "tungsten_pendant"
+          },
+          "beam": [
+            1540,
+            460,
+            1110,
+            1030
+          ],
+          "sun_lengths": [
+            38,
+            29,
+            23,
+            32,
+            43
+          ],
+          "beam2": [
+            2734,
+            430,
+            2160,
+            1030
+          ],
+          "clip": [
+            140,
+            290,
+            2890,
+            1050
+          ]
+        },
+        "XuyaHome": {
+          "limits": [
+            150,
+            2060,
+            2866
+          ],
+          "ground": 1050,
+          "fixtures": {
+            "dining_lamp": "tungsten_pendant",
+            "living_lamp": "tungsten_pendant",
+            "bedside": "tungsten_pendant"
+          },
+          "beam": [
+            1540,
+            460,
+            1110,
+            1030
+          ],
+          "sun_lengths": [
+            38,
+            29,
+            23,
+            32,
+            43
+          ],
+          "beam2": [
+            2665,
+            430,
+            2160,
+            1030
+          ],
+          "clip": [
+            150,
+            290,
+            2866,
+            1050
+          ]
+        },
+        "StairwellA": {
+          "limits": [
+            120,
+            1540,
+            2880
+          ],
+          "ground": 1060,
+          "fixtures": {
+            "wall_bulb": "unstable_corridor",
+            "meter_box": "crt_bounce"
+          }
+        },
+        "StairwellB": {
+          "limits": [
+            120,
+            1540,
+            2880
+          ],
+          "ground": 1060,
+          "fixtures": {
+            "wall_bulb": "unstable_corridor",
+            "meter_box": "crt_bounce"
+          }
+        },
+        "ZhangRepairShop": {
+          "limits": [
+            260,
+            2760
+          ],
+          "ground": 1030,
+          "fixtures": {
+            "work_tube": "fluorescent_tube",
+            "desk_bulb": "tungsten_pendant",
+            "bench_tube": "fluorescent_tube",
+            "pendant": "tungsten_pendant"
+          }
+        },
+        "SecondhandShop": {
+          "limits": [
+            0,
+            3024
+          ],
+          "ground": 1210,
+          "fixtures": {
+            "lintel_bulb_left": "tungsten_pendant",
+            "lintel_bulb_right": "tungsten_pendant",
+            "hanging_edison_bulb": "tungsten_pendant",
+            "gramophone_lamp": "tungsten_pendant"
+          },
+          "beam": [
+            2480,
+            10,
+            1710,
+            1120
+          ],
+          "sun_lengths": [
+            95,
+            75,
+            52,
+            80,
+            112
+          ]
+        }
+      },
+      "quality": "medium",
+      "reduce_flicker": false,
+      "extra_lights": {
+        "GulinHome": [
+          {
+            "id": "bedside",
+            "lamp": [
+              2885,
+              710
+            ],
+            "floor_x": 2770,
+            "radius": 250,
+            "color": "#ffc98a",
+            "rim": 0.4,
+            "fill": 0.08,
+            "slots": [
+              6,
+              7
+            ],
+            "halo_scale": 0.66,
+            "intensity": 0.33,
+            "downward_bias": 0.45,
+            "clip_rect": [
+              140,
+              285,
+              2890,
+              1080
+            ],
+            "flicker": 0.03
+          }
+        ],
+        "ZhangRepairShop": [
+          {
+            "id": "bench_tube",
+            "lamp": [
+              1155,
+              610
+            ],
+            "floor_x": 1155,
+            "radius": 265,
+            "color": "#dfe9ff",
+            "rim": 0.3,
+            "fill": 0.05,
+            "slots": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "halo_scale": 0.95,
+            "intensity": 0.21,
+            "downward_bias": 0.8,
+            "clip_rect": [
+              850,
+              580,
+              1450,
+              1000
+            ],
+            "flicker": 0.08
+          },
+          {
+            "id": "pendant",
+            "lamp": [
+              1070,
+              480
+            ],
+            "floor_x": 1070,
+            "radius": 235,
+            "color": "#e1ebff",
+            "rim": 0.4,
+            "fill": 0.06,
+            "slots": [
+              6,
+              7
+            ],
+            "halo_scale": 0.85,
+            "intensity": 0.24,
+            "downward_bias": 0.5,
+            "clip_rect": [
+              260,
+              302,
+              2760,
+              1060
+            ],
+            "flicker": 0.04
+          }
+        ]
+      }
+    },
     "version": 1,
     "z": {
       "slot_grade": -95,
@@ -3786,7 +4961,9 @@
       "windowed_size": [
         1280,
         720
-      ]
+      ],
+      "lighting_quality": "medium",
+      "reduce_flicker": false
     },
     "volume_step": 0.05,
     "buses": {
@@ -3821,12 +4998,21 @@
       "display_mode": "画面显示",
       "mode_windowed": "窗口模式",
       "mode_fullscreen": "全屏模式",
-      "display_hint": "基准画幅 1920×1080（等比保持黑边，切换立即生效）",
+      "display_hint": "1920×1080 等比显示　·　光影画质 %s　·　%s",
       "save_unimplemented_toast": "存档功能暂未开放",
       "load_unimplemented_toast": "读档功能暂未开放",
       "volume_minus": "-",
       "volume_plus": "+",
-      "volume_value_format": "%d%%"
+      "volume_value_format": "%d%%",
+      "lighting": "光影画质",
+      "flicker": "减弱闪烁",
+      "high": "高",
+      "medium": "中",
+      "low": "低",
+      "standard": "标准",
+      "reduced": "减弱",
+      "calm_hint": "已减弱闪烁，关闭远雷强闪",
+      "normal_hint": "标准闪烁，可开启减弱模式"
     },
     "layout": {
       "board": [
@@ -3963,9 +5149,9 @@
       ],
       "display_row": [
         410,
-        236,
+        224,
         840,
-        140
+        108
       ],
       "mode_windowed": [
         178,
@@ -3981,9 +5167,21 @@
       ],
       "display_hint": [
         420,
-        412,
+        586,
         820,
-        64
+        84
+      ],
+      "lighting_row": [
+        410,
+        344,
+        840,
+        108
+      ],
+      "flicker_row": [
+        410,
+        464,
+        840,
+        108
       ]
     }
   },
@@ -4147,10 +5345,6 @@
       {
         "id": "a_flowerbed_curb",
         "rect": [1925, 1196, 395, 42]
-      },
-      {
-        "id": "a_right_stairs",
-        "rect": [2380, 1196, 436, 70]
       }
     ],
     "StreetResidentialB": [
@@ -4412,20 +5606,20 @@
     },
     "hotspots": {
       "exit_to_tram": [
-        240,
-        1040
+        260,
+        960
       ],
       "appliances_rack": [
-        930,
-        940
+        1060,
+        920
       ],
       "counter_shop": [
-        1540,
+        1740,
         930
       ],
       "gramophone": [
-        2360,
-        940
+        2495,
+        920
       ]
     }
   },
